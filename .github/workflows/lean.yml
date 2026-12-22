@@ -1,0 +1,44 @@
+name: Lean
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build, audit and replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - name: Check out the selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Cross-check small sets and witnesses
+        working-directory: experiments
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          mkdir -p build
+          python3 -m unittest -v
+          c++ -std=c++17 -O3 -Wall -Wextra -pedantic independent.cpp -o build/independent
+          c++ -std=c++17 -O3 -Wall -Wextra -pedantic critical.cpp -o build/critical
+          python3 enumerate_sets.py --list {1..11} | sort > build/python.sorted
+          ./build/independent 11 | sort > build/cpp.sorted
+          cmp build/python.sorted build/cpp.sorted
+          test "$(wc -l < build/python.sorted)" -eq 19545
+          python3 minima.py build/critical --through 23
+      - name: Build project and audit the axiom dependencies
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lake-package-directory: lean
+          build: "true"
+          axiom-audit: "true"
+          axiom-audit-root: Erdos1189
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+
+      - name: Print the conclusions, check axioms and replay the local modules
+        run: bash verify.sh

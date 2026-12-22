@@ -1,0 +1,12 @@
+Parts of the declarations in Erdos1189.lean and in Erdos1189/{Simpson,
+Counts, Weighted, Sun}.lean adapt the definitions and problem statements
+from FormalConjectures/ErdosProblems/1189.lean at revision e67fd72.
+
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0. See FORMAL-CONJECTURES-LICENSE.
+https://github.com/google-deepmind/formal-conjectures/blob/e67fd72ee1f47cc0f1056536be90f642ba124d55/FormalConjectures/ErdosProblems/1189.lean
+
+Changes by Juan Rusakiewicz Serna, with OpenAI Codex (GPT-6), December 2026.
+The adapted declarations use Mathlib imports, local notation, explicit
+finite answers and proofs. This attribution concerns the adapted
+declarations. The linked project is not a dependency of the proofs.

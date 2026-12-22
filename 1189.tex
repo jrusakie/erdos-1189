@@ -1,0 +1,1202 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[inner=26mm,outer=26mm,top=27mm,bottom=28mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,xcolor,fancyhdr,microtype,hyperref,enumitem}
+\definecolor{ink}{HTML}{172C3C}
+\definecolor{accent}{HTML}{04645D}
+\definecolor{dim}{HTML}{4B6070}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\newtheorem{remark}[thm]{Remark}
+\setlist{itemsep=3pt,topsep=5pt,parsep=0pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dim}ERD\H OS PROBLEM \#\problemid}
+\fancyhead[R]{\small\sffamily\color{dim}\runningtitle}
+\fancyfoot[L]{\small\color{dim}J. Rusakiewicz Serna\enspace$\cdot$\enspace Research draft\enspace$\cdot$\enspace December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\topmatter}[2]{%
+\thispagestyle{fancy}
+\begin{flushleft}
+{\sffamily\bfseries\Large\color{ink}#1\par}
+\vspace{8pt}
+{\sffamily\color{accent}Juan Rusakiewicz Serna\quad\textnormal{\small with AI assistance, as described below}\par}
+\end{flushleft}
+\vspace{3pt}
+\noindent\textbf{Abstract.} #2\par\medskip}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\providecommand{\abs}[1]{\lvert#1\rvert}
+\providecommand{\set}[1]{\{#1\}}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=9000\clubpenalty=9000
+\raggedbottom
+\newcommand{\problemid}{1189}
+\newcommand{\runningtitle}{Irreducible covering sets}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\II}{\mathcal I}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\sppt}{\operatorname{supp}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\lii}{\operatorname{li}}
+\newcommand{\cost}{\Gamma}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Ek}{\mathcal E(k)}
+\newcommand{\Lk}{\log\log k}
+\newcommand{\dst}{\mathcal D}
+\hypersetup{pdftitle={Irreducible covering sets. Exact formulas and a refined count},
+pdfauthor={Juan Rusakiewicz Serna}}
+\begin{document}
+\topmatter{Irreducible covering sets\\[3pt]
+Exact formulas and a refined count}
+{A finite coefficient formula gives the number of irreducible covering sets of
+any prescribed size, both extreme values of the largest modulus, and the
+distribution of reciprocal sums. The formula accounts for arbitrary reassignment
+of residues after a deletion. A separate argument estimates the logarithm of
+the count to additive error $o(k)$, using a fractional knapsack integral
+and a factorial correction. It uses a local lemma for short restrictions and
+a prefix inequality for the first appearances of digits. For every sufficiently
+large $k$ a single construction gives largest modulus at most
+$k(\log k+\log\log k-1+o(1))$ and reciprocal sum at least
+$\frac12\log k+(\frac12+\gamma)\log\log k-O(1)$.
+A Lean development proves the exact formulas, the sharp maximum,
+the divisor construction and the adaptive splitting rule for listing.
+The asymptotic arguments are given on paper.}
+
+\section{The questions and the answers}
+
+For a finite set $A$ of distinct integers greater than one, a \emph{cover}
+chooses one residue modulo each $m\in A$ so that every integer lies in at
+least one chosen class. Call $A$ \emph{irreducible} if it admits a cover
+and no proper subset admits one. In particular, the remaining residues may
+all change on deletion. Write $\II_k$ for these sets of size $k$, and put
+\[
+ I(k)=|\II_k|,\quad m(k)=\min_{A\in\II_k}\max A,\quad
+ M(k)=\max_{A\in\II_k}\max A,\quad
+ R(k)=\max_{A\in\II_k}\sum_{d\in A}\frac1d.
+\]
+Use the extrema for nonempty classes. These are the size-indexed questions
+of Erd\H os problem 1189 \cite{Bloom,FC}. The survey \cite[p.~95]{Er}
+also motivates a reciprocal maximum under a cutoff on the largest modulus.
+The formulas below allow that cutoff as well.
+
+\begin{thm}[Exact values]\label{th:exact}
+Let $B_k=2^{k-1}$ for $k\ge1$. The arithmetic coefficient
+$H(k,x)$ of \eqref{eq:coeff}, involving only $k,x$, gives the answers
+\begin{align*}
+ I(k)&=H(k,B_k),\\
+ m(k)&=\sum_{0\le x<B_k}\ind_{H(k,x)=0},&
+ M(k)&=\sum_{0\le x<B_k}\ind_{H(k,x)<H(k,B_k)}.
+\end{align*}
+For $k\ge5$ both extrema exist and $M(k)=3\cdot2^{k-3}$.
+For $1\le k<5$, $I(k)=0$. Formula~\eqref{eq:recip} gives $R(k)$.
+\end{thm}
+
+Neither the coefficient nor its inputs use a test of coverability as an
+oracle. There is no sum over $k$-element sets of moduli or their possible
+assignments in the coefficient. Its expansion can be enormous. The method
+for the numerical tables is different. In particular, the exact expression
+for $m(k)$ leaves room for a simpler evaluation and a sharp growth law.
+
+\subsection{An approximation finer than the leading logarithm}
+Use natural logarithms. For each prime $p$ and each $e\in\N$, $e\ge1$, take
+one item of cost $c_p=p-1$ and value $v_e=\log(1+1/e)$. Arrange the items
+by nonincreasing $v_e/c_p$, using a fixed order on ties. Let $F(t)$ be
+the value of the first $t$ units of cost, taking a fraction of the last
+item as necessary. Let $\GG_k$ contain the complete items of this prefix.
+Define
+\begin{align}
+ J(k)&=\int_0^k F(t)\,dt, &
+ P(p,e)&=\log(c_p!)+c_p\log e+\tfrac12 c_p v_e. \label{eq:j}
+\end{align}
+The integral is a finite sum of trapezoid areas. Comparing two ratios here
+amounts to comparing integer powers of rationals.
+
+\begin{thm}[Refined enumeration]\label{th:log}
+As $k\to\infty$,
+\begin{equation}\label{eq:main}
+ \log I(k)= J(k)-\sum_{(p,e)\in\GG_k}P(p,e)
+ +O\!\left(\frac{k(\log\log k)^2}{\sqrt{\log k}}\right).
+\end{equation}
+In particular, for $\tau=\sum_{e\ge1}v_e^2$,
+\begin{align}
+ \log I(k)&=J(k)-\tfrac12 k\log(k\log k)+Ck+o(k), \label{eq:const}\\
+ C&=\tfrac32+\tfrac12\log\tau
+ -\frac1\tau\sum_{e\ge1} v_e^2\log\big(v_e\sqrt{e(e+1)}\big).\notag
+\end{align}
+Here $J(k)\sim (4\sqrt\tau/3)k^{3/2}/\sqrt{\log k}$.
+\end{thm}
+
+Keeping $J(k)$ in this form matters. Replacing it by its leading term
+would lose the precision in \eqref{eq:const}. The approximation is to the
+logarithm, with no assertion of a relative error $o(1)$ in $I(k)$ itself.
+An exact listing without repetition takes
+$I(k)\exp(O(k\log k))$ bit operations and polynomial space
+(Section~\ref{sec:list}).
+
+\begin{thm}[Extremal estimates]\label{th:small}
+As $k\to\infty$,
+\begin{align*}
+ \left(\frac{1}{1-\log 2}-o(1)\right) k
+ &\le m(k)\le k\big(\log k+\log\log k-1+o(1)\big),\\
+ \tfrac12\log k+(\tfrac12+\gamma)\log\log k-O(1)
+ &\le R(k)\le \big(\tfrac32-\log 2+o(1)\big)\log k ,
+\end{align*}
+where $\gamma$ is Euler's constant. The same set realizes the two
+constructive bounds for each sufficiently large $k$.
+\end{thm}
+
+\subsection{Context and scope}
+Simpson's inequality \cite{Simpson} gives the basic cutoff.
+Balister, Bollob\'as, Morris, Sahasrabudhe and Tiba \cite{BBMST} counted
+minimal systems with residue choices, and used a construction indexed by
+prime powers. They also developed a method of exploring restricted
+covers. Both ideas motivate this work. The distinction between minimal
+assignments and irreducible sets is substantive \cite{Ben}.
+Sun's divisor family \cite{Sun} settles the last question in \cite{Bloom}.
+
+The leading equivalent of $\log I(k)$, the value of $M(k)$, the estimate
+$m(k)\ll k(\log k)^2$ and the order $R(k)\asymp\log k$ appear in the work
+of Paratelligent Research Agent and Pickhardt \cite{PP}.
+See also the construction of van Doorn and the work of Snyder recorded
+in \cite{Review}, and Wijaya's prime-extension argument and formalization
+for the leading logarithm \cite{Wijaya}. We claim no priority for these
+conclusions. The smoothness obstruction for $m$ comes from the minimum
+number of multiples of an active prime, as used in \cite{Davis}.
+\"Ozt\"urk \cite{Ozturk} gave the upper constant for $R$, a subsequential
+lower constant $1/2$, and computational results. Our construction applies
+at every size and also controls the second term of its reciprocal sum.
+
+Our contribution to exact evaluation is the two zero tests and the
+weighted coefficient in Section~\ref{sec:exact}. For the finer count the
+key new points are the prefix rule and the estimates for restrictions
+with two live digits. These retain the factorials of unordered groups
+throughout an upper bound. The general theorems use no numerical search.
+
+
+\section{Digits and the finite cutoff}\label{sec:cut}
+For $N=\prod p^{a_p}$ define $\cost(N)=\sum_p a_p(p-1)$.
+A residue modulo $N$ is a word with coordinates $(p,j)$, $1\le j\le a_p$,
+using the $j$th digit of the residue modulo $p^{a_p}$, least significant
+first. Every word occurs, by the Chinese remainder theorem. A class
+modulo $d\mid N$ is a box specifying the coordinates
+\[
+ S(d)=\{(p,j):1\le j\le v_p(d)\}.
+\]
+Here and below $v_p(d)$ in a valuation denotes the exponent of $p$ in $d$,
+whereas $v_e$ without argument denotes the item value in \eqref{eq:j}.
+A cover by boxes is minimal for its fixed assignment if each box has a
+private point, a word in no other box. Every realization of an irreducible
+set is minimal.
+
+\begin{lem}[Strict expansion]\label{lem:expand}
+In a minimal cover of a finite product by boxes, take any nonempty set $U$
+of coordinates each specified by some box. If coordinate $j$ has $p_j\ge2$
+letters, more than $\sum_{j\in U}(p_j-1)$ boxes specify at least one member
+of $U$.
+\end{lem}
+\begin{proof}
+Suppose this fails, and choose a minimal nonempty offending $U$.
+Give coordinate $j$ a supply of $p_j-1$ slots. Match every box meeting
+$U$ to a slot of one of its specified coordinates in $U$. Indeed, if
+some nonempty group of these boxes sees just the coordinates $T\subseteq U$,
+it is disjoint from the boxes meeting $U\setminus T$. Subtracting the
+lower bound on the latter count from the upper bound on the former total
+gives Hall's condition. For $T=U$ use the upper bound alone.
+
+In each coordinate of $U$, take a letter missed by all boxes matched to
+it. This slice avoids the entire matched family. Boxes ignoring $U$ must
+cover the slice, hence the whole product. At least one box was matched,
+a contradiction.
+\end{proof}
+
+Taking $N=\lcm A$ gives Simpson's inequality $|A|\ge1+\cost(N)$,
+since every digit of $N$ is active. Thus
+\begin{equation}\label{eq:cut}
+ \max A\le N\le 2^{\cost(N)}\le B_k .
+\end{equation}
+A prime-power period cannot occur, since the finite sum of reciprocals
+of its distinct divisors above one is less than one. There is therefore
+an odd prime and at least one other prime. The factor $p/2^{p-1}$ of
+$N/2^{\cost(N)}$ is at most $3/4$ at every odd prime. This proves
+$M(k)\le 3\cdot2^{k-3}$. If $\cost(N)\le3$, the only possibility with
+two different primes is $6$, with just three divisors above one and a
+requirement of at least four classes. This excludes every $k<5$.
+
+\subsection{A construction used several times}
+Consider an ordering of the digits of $N$ increasing within each prime.
+At digit $(p,e)$ take $p-1$ distinct moduli
+\begin{equation}\label{eq:tags}
+ p^e d,\qquad d\mid \prod_{\substack{\text{earlier digits }(q,j)\\q\ne p}}q.
+\end{equation}
+Call them the tags of that digit. They have this digit as their last
+one, so tags from different steps are distinct. Assign to them, bijectively,
+the nonzero letters at $(p,e)$ and zeros at all their other digits.
+Every word other than the all-zero word is covered at its first nonzero
+digit. Add one further modulus, the centre, dividing $N$ and distinct
+from all tags, with residue zero.
+
+For a subfamily $A'$ put $N'=\lcm A'$. Its tags number at most
+$\cost(N')$, since a tag of a digit includes it.
+Consequently any minimal subcover, even with new residues, must contain
+the centre and \emph{all} tags of every digit of $N'$. It suffices to
+start with the centre and show that this requirement forces all digits.
+We will use this observation as the \emph{forcing rule}.
+
+For example, take $N=2^{k-3}3$ for $k\ge5$, order the first binary digit
+and the ternary digit first, followed by the remaining binary digits.
+Use $d=1,2$ at the ternary digit. At the final binary digit use $d=3$,
+elsewhere at binary digits use $d=1$. The centre $2^{k-3}$ forces the
+last tag $N$, proving the claimed $M(k)$.
+
+For completeness, in Sun's family \cite{Sun} let $p$ be any odd prime,
+use all $p-1$ binary digits before the $p$-digit and $N=2^{p-1}p$.
+Use $d=1$ on the binary digits, the $p-1$ seeds
+$2,4,\ldots,2^{p-1}$ on the $p$-digit, and centre $p$.
+These are exactly the divisors above one, and $p$ forces $N$.
+This proves the requested infinitude.
+
+\section{Two zero tests and one coefficient}\label{sec:exact}
+
+Fix $x\ge0$, let $D=\{2,\ldots,x\}$ and let $N$ be any positive common
+multiple of $D$, for example $x!$. Write $[N]=\{0,\ldots,N-1\}$.
+For $T\subseteq[N]$ set $u_T(d)=d-|\{t\bmod d:t\in T\}|$.
+A column $(a,u)$ consists of a signed integer $a$ and integer entries
+$u(d)$ indexed by $D$. Column lists add by concatenation. Scale a list
+by multiplying its coefficients. Multiply lists by taking all pairs of
+columns with product
+\[
+ (a,u)(b,v)=(ab,uv),\qquad (uv)(d)=u(d)v(d).
+\]
+Constants $s$ have one column $(s,\mathbf 1)$. Write $u_T^{[j]}$ for $u_T$
+with entry $j$ replaced by $1$. For $k\le |D|$ form the following lists
+\begin{align*}
+ C_0 &= \sum_{T\subseteq[N]} \big((-1)^{|T|},u_T\big),\\
+ C_1 &= \sum_{j\in D}\sum_{T\subseteq[N]}
+             \big((-1)^{|T|},u_T^{[j]}\big) - (|D|-k) C_0,\\
+ b&=(k+1)x^k,\qquad Z_b(C)=\prod_{r=1}^b(r-C),\qquad
+ W=Z_b(C_1)-Z_b(C_0).
+\end{align*}
+The sums here build lists, so equal columns are retained with multiplicity.
+For any integer weights $w(d)$ define
+\begin{equation}\label{eq:coeff}
+ H_w(k,x)=\frac{1}{b!}\,[z^{|D|-k}]
+  \sum_{(a,u)\in W} a\prod_{d\in D}\big(z+w(d)u(d)\big),
+ \qquad H=H_{\mathbf 1}.
+\end{equation}
+For $k>|D|$ take the result to be zero.
+
+\begin{prop}\label{prop:count}
+For every such $N$ and $w$,
+$\displaystyle H_w(k,x)=\sum_{A\in\II_k,\ A\subseteq D}\prod_{d\in A}w(d)$.
+\end{prop}
+\begin{proof}
+Evaluate a column on a subset $A$ by $a\prod_{d\in A}u(d)$ and sum over
+its list. This respects addition and multiplication. Inclusion-exclusion over
+the missed points of $[N]$ shows that $C_0(A)$ counts the covering choices
+of residues on $A$. For each $T$ the number of choices missing every point
+of $T$ is exactly $\prod_{d\in A}u_T(d)$. Periodicity makes this a test on
+all integers.
+
+For $|A|=k$, the masked column sum at $j$ gives $C_0(A\setminus\{j\})$,
+which equals $C_0(A)$ if $j\notin A$. Thus
+$C_1(A)=\sum_{j\in A}C_0(A\setminus\{j\})$ counts all covering assignments
+on single deletions. A cover on any proper subset extends to such a
+deletion by arbitrary residues. Also $C_0(A)=0$ forces $C_1(A)=0$.
+Both integers are in $[0,b]$, since each summand counts at most $x^k$
+choices for $x\ge1$ (the empty-domain case is immediate).
+On these integers $Z_b$ evaluates to $b!$ at zero and vanishes elsewhere.
+Therefore $W(A)/b!$ is precisely the indicator of irreducibility. Expanding
+the indicated coefficient proves the proposition.
+\end{proof}
+
+The cutoff \eqref{eq:cut} proves the count assertion of Theorem~\ref{th:exact}.
+For a nonempty class $H(k,x)=0$ exactly until $x=m(k)$, and
+$H(k,x)<I(k)$ exactly until $x=M(k)$. This proves both formulas.
+
+\paragraph{Recovering all the reciprocal sums.}
+Take $b_0=2^{|D|}+1$ and $w(d)=b_0^{x!/d}$. In base $b_0$ the digit at
+position $j$, starting from zero, counts the sets of reciprocal sum
+$j/x!$. There are at most $2^{|D|}$ sets and hence no carries. With
+$\operatorname{ilog}_a t=\max\{j:a^j\le t\}$ for $t\ge1$, and value zero
+at $t=0$, we obtain
+\begin{equation}\label{eq:recip}
+ R(k)=\frac{\operatorname{ilog}_{b_0} H_w(k,x)}{x!},
+ \qquad x=B_k .
+\end{equation}
+For the cutoff version of the question replace $H_w(k,x)$ by
+$\sum_{k=1}^{|D|}H_w(k,x)$ at the given $x$. Distinct sizes contribute
+disjoint sets, so the same base suffices. This completes
+Theorem~\ref{th:exact}.
+
+
+\section{The fractional envelope}\label{sec:price}
+
+For the rest of the count proof let $k$ be large and write
+\[
+ L=\log k,\qquad X=\sqrt{kL},\qquad \Ek=k(\log L)^2/\sqrt L .
+\]
+An item $(p,e)$ has efficiency $v_e/c_p$. Above any positive efficiency
+there are finitely many items, since $v_e\le1/e$. Let $\lambda_t$ be
+the right slope of $F$ at $t$, and $D_t=1/\lambda_t$. The usual fractional
+knapsack identity is
+\begin{equation}\label{eq:dual}
+ F(t)=\lambda_t t+\sum_{p,e}(v_e-\lambda_t c_p)_+.
+\end{equation}
+It follows by summing the positive excess over the price of the capacity.
+Every fractional selection of total cost at most $t$ has value at most
+this expression. In particular,
+\begin{equation}\label{eq:loss}
+ F(t)-\sum_i f_i v_i =
+ \lambda_t\left(t-\sum_i f_i c_i\right)
+ +\sum_{v_i>\lambda_t c_i}(1-f_i)(v_i-\lambda_t c_i)
+ +\sum_{v_i<\lambda_t c_i}f_i(\lambda_t c_i-v_i)
+\end{equation}
+for fractions $0\le f_i\le1$, using $i$ to index items and $c_i,v_i$
+for their costs and values.
+
+\begin{lem}\label{lem:price}
+As $t\to\infty$,
+\[
+ D_t\sim\sqrt{t\log t/\tau},\quad
+ F(t)\sim 2\sqrt{\tau t/\log t},\quad
+ J(t)\sim \frac{4\sqrt\tau}{3}\frac{t^{3/2}}{\sqrt{\log t}}.
+\]
+In particular $\lambda_t\asymp 1/X$ throughout $k/2\le t\le k$.
+\end{lem}
+\begin{proof}
+At reciprocal price $D$, the available cost with efficiency at least $1/D$
+is
+\[
+ A(D)=\sum_{e\ge1}\sum_{p-1\le Dv_e}(p-1)
+ \sim\frac{\tau D^2}{2\log D}.
+\]
+Indeed, for each fixed $e$ this follows from partial summation of the prime
+number theorem. For $e\le\sqrt D$ the inner sum is
+$O(D^2/(e^2\log D))$ by $1/(e+1)\le v_e\le 1/e$ and the prime counting
+upper bound. For $e>\sqrt D$ even summing over all positive integer costs
+gives $O(D^{3/2})$ in total. The same proof holds with strict inequality.
+These two versions bracket $t$ at $D=D_t$. Inverting gives the first
+formula. Integrate the slope and then integrate $F$, or compare with
+derivatives of the displayed equivalents.
+\end{proof}
+
+\subsection{The correction in terms of a constant}
+In this paragraph let $D=D_k$. The cost of the missing fractional part
+at $k$ is $O(D)$ and $|\GG_k|=O(D\log D)$, by the bound
+$e\le D/(p-1)$. By Stirling's estimate,
+\[
+ \sum_{\GG_k}P(p,e)=
+ \sum_{\GG_k}c_p\big(\log D-1+\log(e v_e)+v_e/2+
+                           \log(c_p/(D v_e))\big)+o(k).
+\]
+Replacing $\GG_k$ by \emph{all} items with $c_p\le Dv_e$ in the bounded
+terms and the last logarithm costs $o(k)$, by the strict and weak
+estimates for $A(D)$ and the vanishing of the logarithm on the boundary.
+For the common $\log D-1$ term keep the actual prefix cost $k+O(D)$.
+
+With cost weights divided by $k$, the limiting mass at $e$ is $v_e^2/\tau$.
+For fixed $e$ the limiting conditional distribution of $c_p/(Dv_e)$
+has density $2u$ on $(0,1)$, by the same prime sum at $u Dv_e$.
+The mean of $\log u$ is $-1/2$. To justify the logarithmic integration
+uniformly, put $Y=Dv_e$. For $Y\ge2$,
+\[
+ \sum_{p-1\le Y} (p-1)\log\frac{Y}{p-1}
+ =\int_1^Y\frac{1}{y}\sum_{p-1\le y}(p-1)\,dy
+ \sim \frac{Y^2}{4\log Y}.
+\]
+The bound $O(Y^2/\log(2Y))$ for $Y\ge1$ permits exactly the split at
+$\sqrt D$ above. The other summand $\log(e v_e)+v_e/2$ is bounded.
+Consequently
+\[
+ \frac1k\sum_{\GG_k}P(p,e)=
+ \log D-\frac32+\frac{1}{\tau}\sum_{e\ge1}v_e^2
+       \log\big(v_e\sqrt{e(e+1)}\big)+o(1).
+\]
+Lemma~\ref{lem:price} gives \eqref{eq:const} once \eqref{eq:main} is established.
+
+\section{Lower bound by ordered tags}\label{sec:lower}
+Take the complete prefix at cost $k-2$, of total cost $s$. Append
+$r=k-1-s\ge1$ more binary digits. Then $r=O(X)$ by
+Lemma~\ref{lem:price} and $c_p\le D_{k-2}v_e$ for the next item.
+This is a valid digit ordering, since the items of each fixed prime come
+in increasing order of $e$. Let $N$ be the resulting product of the primes
+in the list, counted with multiplicity. For large $k$ it has an odd factor.
+At each step other than the last, choose any $c_p$ distinct seeds allowed
+by \eqref{eq:tags}. At the last binary step take the entire odd part of $N$
+as seed and take the full binary part as centre. This forces $N$, as before.
+All choices give different sets. The last digit of each tag identifies its
+step, and the centre is known in advance.
+
+If the preceding product is $U$ and $d(U)$ is its divisor count, the
+number of available seeds at $(p,e)$ is $b_i=d(U)/e$. For a prime of rank
+$j$ all smaller primes precede its first item, whence $b_i\ge2^{j-1}$.
+Bertrand's postulate gives $p_j-1\le2^{j-1}$ by induction from $p_1=2$,
+using $p_{j+1}\le2p_j-1$. Thus there are enough seeds even initially.
+
+Write $V_{i-1}=\log d(U)$, the sum of the preceding values. On the prefix
+we claim
+\begin{equation}\label{eq:binom}
+ \sum_{i\text{ in prefix}}\log\binom{b_i}{c_i}
+ =\sum_{i\text{ in prefix}}\big(c_i V_{i-1}-c_i\log e_i-\log(c_i!)\big)
+ +O(\Ek).
+\end{equation}
+Indeed, for $p\le L^2$ the total cost is $O(XL^2)$, since each prime
+contributes at most $D_{k-2}$. The error per unit of cost is at most
+$\log c_i$ by $\binom{b}{c}\ge (b/c)^c$. For larger $p$ the prime number
+theorem and the rank bound on $b_i$ give $b_i\ge k^4$ for all large $k$.
+Expanding the falling factorial then costs $O(c_i^2/b_i)$ per item.
+
+On each complete prefix item,
+$\int F(t)\,dt=c_i V_{i-1}+c_i v_i/2$, with the integral over its own
+cost interval. Also $V_{\rm end}=F(s)$ at the end of the prefix. Each of the
+$r-1$ freely added binary tags has at least $\exp(F(s))/(k+1)$ choices
+by discarding the binary factor of the divisor count.
+By Lemma~\ref{lem:price},
+\[
+ \int_s^k F(t)\,dt=(k-s)F(s)+O((k-s)^2/X).
+\]
+Losing two copies of $F(s)$ and $O(X L)$ in the binary step is within
+$O(\Ek)$. Equations \eqref{eq:j} and \eqref{eq:binom}, and the
+nonnegativity of any further penalties up to cost $k$, give the lower
+bound in \eqref{eq:main}.
+
+
+\section{Choosing a coordinate to split}\label{sec:split}
+
+We need control of how many digits can remain unspecified by a traversal
+when a modulus is recorded. In a product of finite alphabets, the
+\emph{arity} of a box is the number of coordinates it specifies. In a
+restriction we count only the coordinates still free in the product.
+Call the coordinates that appear in the current boxes active. Fix the
+following thresholds using the \emph{original} $k$ throughout,
+\[
+ d_0=\lceil4\log_2 k\rceil,\quad s_0=\lceil k^{2/5}\rceil,\quad
+ b_1=\lceil\sqrt k/L^3\rceil,\qquad a=\lceil10\sqrt k\rceil .
+\]
+Call a coordinate heavy in a restriction if at least $k/L^8$ of its
+boxes have arity two. There are at most $2L^8$ heavy coordinates at
+any one time. A letter at $j$ is represented by a box if it specifies
+that letter at $j$.
+
+\begin{lem}[Short restrictions]\label{lem:local}
+Suppose at most $k$ boxes of positive arity cover a product and $k$ is
+sufficiently large. Some active coordinate $j$ satisfies all the following
+conditions.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+ \item At most one letter lacks a representative of arity at most $d_0$.
+ \item Fewer than $s_0$ letters lack a representative of arity at most two.
+ \item If $j$ is not heavy, fewer than $b_1$ letters lack a representative
+ of arity one or an arity-two representative whose other coordinate is heavy.
+ \item Fewer than $a$ letters lack a representative of arity one.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Suppose every active coordinate violates at least one test. For each
+coordinate choose one failed test, and restrict its allowed letters to,
+respectively, $2,s_0,b_1,a$ of the missing letters in that test.
+Sample independently and uniformly from these lists. Ignore boxes of
+probability zero. For each remaining box $H$ of arity $r$ put
+$z_H=e^{r/4}\Pr(H)$. We show that at every coordinate $j$,
+\begin{equation}\label{eq:lll}
+ \sum_{H\text{ specifying }j} z_H\le 1/20 .
+\end{equation}
+There are no surviving unary boxes. Boxes touching a coordinate of
+type (i) have $r>d_0$, contributing in total at most
+$k(e^{1/4}/2)^{d_0}=o(1)$. For the others all lists have size at least
+$k^{2/5}$ once $k$ is large, so those of arity at least three contribute
+at most $k(e^{1/4} k^{-2/5})^3=o(1)$.
+
+A surviving pair has no endpoint of type (i) or (ii). If one endpoint
+is of type (iii), both endpoints are nonheavy, by its failed test.
+The contribution from such pairs at any coordinate is at most
+$(k/L^8)e^{1/2}/b_1^2=o(1)$. Pairs with both endpoints of type (iv)
+contribute at most $k e^{1/2}/a^2\le e^{1/2}/100$. This proves
+\eqref{eq:lll}.
+
+Join boxes sharing a coordinate. This is a dependency graph by independence
+of the letters. For every $H$ we have $0<z_H\le1/20$ and
+\[
+ z_H\prod_{H'\sim H}(1-z_{H'})
+ \ge z_H\exp\left(-2\sum_{H'\sim H}z_{H'}\right)
+ \ge z_H e^{-r/10}\ge\Pr(H).
+\]
+The asymmetric Lov\'asz local lemma \cite{AS} gives positive probability
+of avoiding every box, a contradiction.
+\end{proof}
+
+At this coordinate take one representative at each of $p_j-1$ letters.
+Use the best available representative in the nested classes (iv), (iii)
+when applicable, (ii), (i), and omit a worst letter. This always gives
+arity at most $d_0$, fewer than $s_0$ representatives of arity above two,
+and fewer than $a$ of arity above one. At a nonheavy coordinate fewer
+than $b_1$ choices fall outside the class in (iii).
+
+\section{A prefix inequality for first appearances}\label{sec:prefix}
+
+Start with any minimal cover by $k$ boxes, retaining a distinct original
+index on each box. At a node with active coordinates there is no box of
+arity zero by minimality. Split on a coordinate from Lemma~\ref{lem:local}
+and select representatives as above. Make one child per letter, taking
+in each slice any minimal subcover from the surviving restricted boxes.
+Visit the children in depth-first order with the omitted letter first.
+At a node without active coordinates stop. The tree is finite.
+
+Each box of a node survives in at least one child, by taking a private
+point and following its letter. Thus every coordinate active at a node
+is split somewhere in its subtree. Along one path a coordinate is split
+at most once. In particular every coordinate of the initial cover has a
+unique \emph{first node} in depth-first preorder. List the coordinates by
+these nodes as $j_1,\ldots,j_h$. Write $p_i$ for the alphabet size there,
+$c_i=p_i-1$ and $U_t=\{j_1,\ldots,j_t\}$.
+Say an original box is complete at time $t$ if all its original
+coordinates belong to $U_t$.
+
+\begin{lem}[Prefix inequality]\label{lem:prefix}
+Let $A_t$ consist of all boxes complete at time $t$ together with the
+original indices of the selected representatives at the first $t$ first
+nodes. Count each index only once. Then
+\[
+ |A_t|\ \ge\ \sum_{i\le t}c_i .
+\]
+\end{lem}
+\begin{proof}
+Stop the traversal just after selecting representatives at the $t$th first
+node, before entering any of its children. The assertion at $t=0$ is
+immediate. In each visited subtree let $R$ be the set of coordinates
+whose first node is in the visited portion of that subtree.
+We show that its root family contains at least
+$\sum_{j\in R}(p_j-1)$ indices of $A_t$ whose original supports meet $R$,
+where $p_j$ here denotes the alphabet size of coordinate $j$.
+
+A completed subtree has every box of its root family complete. Indeed
+its originally specified coordinates are ancestor splits or active
+coordinates of that family, all visited. If $R$ is nonempty, its coordinates
+are active there and Lemma~\ref{lem:expand} gives even one more than
+required. If $R$ is empty there is no demand. At the stopping node the
+selected representatives suffice.
+
+Now move up the path from the stopping node. There are completed children,
+one current child on the path, and unvisited children. From each completed
+child with nonempty $R$ use the strengthened count, and from the current
+child use induction. These indices are disjoint across the children.
+In fact the ones taken from a later child touch a coordinate first met
+there. No box of any earlier completed child can specify that coordinate,
+since it would already have been met.
+
+If the current parent is not a first node, we are done. Otherwise we must
+supply another $p-1$ indices, where $p$ is the size of its split coordinate.
+Every completed child with nonempty $R$ has already supplied one extra.
+In each completed child with empty $R$ take one of its boxes specifying
+the parent split. Such a box must occur, since a subcover ignoring that
+split would cover the entire parent, contradicting minimality there.
+It is complete, specifies that child's letter, and so is distinct from
+boxes in every other child. For each unvisited child take the parent's
+selected representative for that letter. This exists because the omitted
+letter is visited first, and these indices too are distinct from those
+in the visited children. All these extras meet the parent's $R$. The
+completed and unvisited children together number $p-1$. This proves the
+induction and the assertion at the root.
+\end{proof}
+
+\paragraph{Consequences for recording an unordered set.}
+Since $A_t$ increase, at step $i$ we can assign exactly $c_i$ as yet
+unassigned indices of $A_i$ to that step, assigning the remaining indices
+at the end. Give priority to the selected unary representatives at the
+current first node. Call $Q$ the number of nonunary selections at first
+nodes, counted with multiplicity. At most $2Q$ of the assigned slots
+before the end fail to be current unary selections. In fact there are $Q$
+nonunary selections, and a current unary selection already assigned at an
+earlier step could only have been assigned as a nonunary selection there.
+It contains the current new coordinate, so was not complete earlier.
+It is now complete and cannot be selected at another later first node.
+This accounts for at most $Q$ further losses.
+
+We also need a bound on how often a heavy split is first. A given
+original index contributes to the arity-two incidence count of at most
+two first nodes \emph{at their split coordinates}. At the earliest such
+node, all its original coordinates except the two still live ones are
+ancestor splits. Any later first node it contributes to must split the
+other live coordinate. Thus at most $2L^8$ first nodes split a coordinate
+heavy at that time.
+
+
+\section{Upper bound for the count}\label{sec:upper}
+Apply the previous two sections to one realization of each irreducible
+set. From now on $j_i$ is a prime-power digit over $p_i$. Let $e_i$ be
+the number of times this prime has occurred through step $i$.
+This \emph{occurrence number} need not be the digit's natural depth.
+Put $v_i=v_{e_i}$,
+$V_i=\sum_{\ell\le i}v_\ell$ and $t_i=\sum_{\ell\le i}c_\ell$,
+with $V_0=t_0=0$. Let $W(t)$ traverse the items $(p_i,e_i)$ in this order,
+taking fractions linearly, and stay constant from $t_h$ to $k$. We have
+$t_h=\cost(N)< k$ and $W(t)\le F(t)$. The basic encoding cost is
+\begin{equation}\label{eq:base}
+ S=\sum_i c_i V_{i-1}+(k-t_h)V_h
+  =\int_0^k W(t)\,dt-\tfrac12\sum_i c_i v_i .
+\end{equation}
+
+\subsection{Coarse bound and discarded orders}
+The intersection of a modulus support with $U_i$ has at most
+$\exp(V_i)$ possibilities. For each prime it is an initial segment
+in the natural depth order of the digits \emph{already seen} for that
+prime. If there are $u$ such digits, they give $u+1$ possibilities,
+exactly the telescoping factor from $v_1,\ldots,v_u$.
+Every modulus assigned at step $i$ is complete there or was selected at a
+first node at or before $i$, so has at most $d_0$ further digits.
+Thus its support can be recorded with logarithmic cost
+$V_{i-1}+O(L^2)$, including any extra digits. A support determines a
+modulus. End slots cost at most $V_h$ each. There are at most $k!$
+orders and $2^{k-1}$ possibilities for $N$. With ordered slots this gives
+an upper bound whose logarithm is at most
+\[
+ \max S+O(kL^2),
+\]
+with the maximum over the orders under consideration. This counts only
+sets. No choice of residues or traversal trees need be recorded.
+
+Call an item good if $v_i/c_i\ge\lambda_k/2$ and let
+$\Delta=k-\sum_{\rm good} c_i$ include the unused capacity. On
+$[k-\Delta/2,k]$ the sum of unused capacity at $t$ and cost spent on
+other items is at least $\Delta/2$. By \eqref{eq:loss} and
+$\lambda_t\ge\lambda_k$,
+\begin{equation}\label{eq:def}
+ J(k)-\int_0^k W(t)\,dt\gg \Delta^2/X.
+\end{equation}
+We may discard orders with $\Delta>k^{4/5}$, since this loss dominates
+$kL^2$ and the desired penalty is $O(kL)$.
+
+One more reduction will let us transfer the penalty from the observed
+order to the greedy order. Let $m_*$ be the cost of items of $\GG_k$
+absent from the entire observed order and of efficiency
+$\ge (1+L^{-3})\lambda_k$. Applying \eqref{eq:loss} at capacity $k$ to
+the selection at $t\le k$ gives
+$F(k)-W(t)\ge\lambda_k m_*/L^3$. For $t\ge k/2$ we have
+$F(k)-F(t)\ll(k-t)/X$. Integrating on the last $\eta m_*/L^3$ units,
+with fixed sufficiently small $\eta>0$, gives loss
+$\gg m_*^2/(XL^6)$. We can therefore also discard $m_*>k/L^2$.
+
+For each $e\le D_k$ the remaining band of efficiencies from $\lambda_k$
+to $(1+L^{-3})\lambda_k$ corresponds to an interval of integer costs
+of length $O(X/(eL^3))$ below $O(X/e)$. Even ignoring primality, its
+total cost over all $e$ is
+\[
+ O\left(\sum_{e\le D_k}\frac{X}{e}
+           \left(1+\frac{X}{eL^3}\right)\right)=O(k/L^2).
+\]
+Since $0\le P(p,e)\ll c_p L$ on the greedy list, for every retained order
+\begin{equation}\label{eq:transfer}
+ \sum_{i=1}^h P(p_i,e_i)\ \ge\ \sum_{\GG_k}P(p,e)-O(k/L).
+\end{equation}
+
+\subsection{Numbers of exceptional slots}
+For a good item $c_i e_i\le 2D_k\ll X$. The number $G$ of good
+items is $O(X\log L)$ by the Mertens bound for $\sum_{p\le y}1/p$.
+Bad items and the end slots together cost at most $k^{4/5}$. Among
+the good items those with $p_i\le a$ have total cost
+$O(X\pi(a))=O(k/\sqrt L)$. By Lemma~\ref{lem:local}, it follows that
+\begin{equation}\label{eq:qbound}
+ Q\ll k^{4/5}+X\pi(a)+a X\!\!\sum_{a<p\le C_0 X}\frac{1}{p-1}
+ \ll \frac{k\log L}{\sqrt L}=:Q_0 ,
+\end{equation}
+where $C_0$ is an absolute constant. In the last step use the prime
+counting upper bound on dyadic blocks. There are $O(\log L)$ blocks and
+each contributes $O(1/L)$ to the prime sum.
+
+At every split on a prime $p>a$ a unary representative exists. All digits
+of $p$ of lower natural depth than this split are in its original support
+and have already been split on the path to the node. In particular for
+this prime the first nodes occur in natural order. Call an assigned slot
+\emph{regular} when its step $i$ is good with $p_i>a$ and the modulus is
+one of the current unary selections. Let $r_i$ be the number of such slots.
+The number of other slots, including the end, is $O(Q_0)$ by the last
+paragraph of Section~\ref{sec:prefix} and the preceding estimates.
+
+\subsection{Counting unordered groups}
+We give details of the encoding since recording a permutation of all $k$
+boxes here would lose the correction term. Specify $N$ by its prime
+factorization and record the order of its $h$ digits. Primes and depths
+are at most $k$ by the slot bound. Record which steps are good, which
+split heavy coordinates and the list of heavy coordinates at each first
+node, using indices in the order. The latter lists have length at most
+$2L^8$. Record a bounded number of group sizes per step, each at most
+$k$. All of this has logarithmic cost
+\[
+ O(h L^9)=o(\Ek),\qquad h\le G+k^{4/5}.
+\]
+The remaining data will be unordered groups of \emph{moduli}. Reconstructing
+their union suffices. For each group with $u$ entries from a domain of
+size at most $B$, we use
+$\log\binom{\lfloor B\rfloor}{u}\le u\log B-\log(u!)$.
+
+\paragraph{Regular groups.}
+At step $i$ a regular modulus has at most $\exp(V_{i-1})/e_i$
+possibilities. Its new digit is present, all preceding digits of that
+prime are present, and no future digit occurs. Thus regular groups cost
+at most
+\begin{equation}\label{eq:regular}
+ \sum_i \big(r_i V_{i-1}-r_i\log e_i-\log(r_i!)\big).
+\end{equation}
+For a good step, changing the penalty here from $r_i$ to $c_i$ costs
+at most $(c_i-r_i)\log(c_i e_i)\le(c_i-r_i)\log(C_1 X)$.
+For bad steps the full penalties $\log(c_i!)+c_i\log e_i$ cost
+$O(k^{4/5}L)$ altogether. We next recover most of the factorial saving
+on the nonregular slots.
+
+\paragraph{Where to record a nonregular modulus.}
+If complete at its assigned time $i$, record it there as a filler, with
+domain at most $2\exp(V_{i-1})$. For an end slot use $\exp(V_h)$.
+Otherwise it was selected at some first node $j\le i$. Record it at one
+such origin $j$. It was nonunary there. Its part up to that origin has
+at most $2\exp(V_{j-1})$ possibilities and
+$V_{j-1}\le V_{i-1}$. No mapping from origins to assigned slots is
+needed. For every realizable description these contributions to the
+logarithmic cost, together with the $r_iV_{i-1}$ terms in
+\eqref{eq:regular}, are bounded by $S+O(Q_0)$.
+
+Treat fillers at good steps as ordinary groups. Also use one ordinary
+group per good nonheavy origin for pairs whose other coordinate is heavy
+there. There are only $2L^8$ possible other coordinates in such a list,
+so the additional logarithmic cost of all ordinary groups is $O(Q_0\log L)$
+before the factorial savings. The other cases are as follows.
+\begin{itemize}
+ \item End slots, fillers at bad steps and records at bad origins have
+ total number $O(k^{4/5})$. Even $O(L^2)$ extra per entry suffices by
+ the arity bound.
+ \item At good origins at most $G s_0$ selected boxes have arity above two,
+ with the same $O(L^2)$ overhead each.
+ \item For pairs from good heavy origins there are at most $2L^8 a$ entries,
+ by the final observation in Section~\ref{sec:prefix}. For pairs from
+ good nonheavy origins with a nonheavy partner there are at most $G b_1$.
+ Each partner can be recorded with $O(L)$ extra cost.
+\end{itemize}
+These estimates apply to origins of actual selections, even if a modulus
+could have been recorded at several different nodes. For all the exceptional
+groups just listed we may even order their entries. Their total overhead,
+including $O(L)$ in missed penalties per entry, is
+\[
+ O\big((k^{4/5}+G s_0)L^2+(2L^8a+G b_1)L\big)=O(\Ek).
+\]
+
+\paragraph{The factorial saving.}
+Let the ordinary nonregular groups have sizes $q_j$, of total $q\ll Q_0$,
+in at most $2G$ groups. Their remaining possible penalty loss, after
+taking the unordered choices into account, is at most
+\[
+ q\log(C_1 X)-\sum_j\log(q_j!)
+ \ \le\ q\log(2\mathrm e C_1 X G/q)=O(\Ek).
+\]
+Use zero for the expression if $q=0$. The inequality follows from
+convexity of $y\log y$ and $\log(n!)\ge n\log n-n$.
+For the bound, replace $G$ by $O(X\log L)$ and use
+$q\log(Q_0/q)\le Q_0/\mathrm e$. The loss estimate also holds if some
+of the $q$ entries were originally assigned at bad steps, since then
+fewer good penalties are missing.
+
+Combining the description counts with \eqref{eq:base} gives for the
+retained orders the logarithmic upper bound
+\[
+ \max\left(\int_0^k W(t)\,dt-\sum_{i=1}^h P(p_i,e_i)\right)+O(\Ek).
+\]
+Now use $W\le F$ and \eqref{eq:transfer}. The discarded descriptions
+were already below this upper bound by the estimates of
+Section~\ref{sec:upper}. This proves \eqref{eq:main} and hence
+Theorem~\ref{th:log}.
+
+
+\section{An exact listing algorithm}\label{sec:list}
+
+\begin{prop}
+There is a deterministic algorithm listing all of $\II_k$ without
+repetition, using polynomial space and
+$I(k)\exp(O(k\log k))$ bit operations as $k\to\infty$.
+\end{prop}
+\begin{proof}
+For this purpose we give a different split rule that uses only integer
+bounds. At each active coordinate $j$ order its $p_j$ letters by
+\emph{decreasing} minimum arity of a representative, putting infinity
+first if necessary. At some coordinate the $\ell$th such minimum is at most
+$\lfloor\log_\ell k\rfloor$ simultaneously for $2\le\ell\le p_j$.
+Otherwise, at each coordinate choose an offending $\ell_j$ and sample
+uniformly from its first $\ell_j$ letters, independently. For a box of
+positive arity $r$ with nonzero probability, every specified coordinate
+satisfies $\ell_j^r>k$. Thus $\prod_{j\text{ specified}}\ell_j>k$.
+Each such box has probability below $1/k$, impossible for a cover by
+at most $k$ boxes.
+
+At this split take one minimum representative at every letter except the
+first, visiting the first letter first. Lemma~\ref{lem:prefix} applies
+unchanged. For an assigned modulus at step $i$ count its coordinates
+outside $U_i$ as extras. For the end slots there are none. Each modulus
+with extras is one of the selections made by time $i$, and different
+moduli use different selections. Hence the total number of extras is
+bounded by
+\begin{equation}\label{eq:extra}
+ T=\sum_i\sum_{\ell=2}^{p_i}\lfloor\log_\ell k\rfloor .
+\end{equation}
+Always $T=O(kL)$. For $\Delta\le k^{4/5}$ we have $T=O(k)$.
+Indeed for $p_i>k^{1/4}$ the inner sum is $O(p_i)$, by splitting at
+$\sqrt{p_i}$. The good steps with smaller primes have total cost
+$O(Xk^{1/4})$, and the other small steps cost at most $k^{4/5}$.
+
+Loop over $N\le2^{k-1}$ of cost less than $k$, digit orders and an
+ordered array of $k$ slots as in Section~\ref{sec:prefix}. For each
+step slot specify its intersection with $U_i$ by prefix lengths per prime
+in natural depth order. Specify all extra positions by increasing lists
+of total length at most $T$. For the end slots use $U_h$.
+Discard noninitial supports in the full natural depth order, moduli
+equal to one, repetitions, and incorrect least common multiples.
+There are at most $\exp(S+O(kL+TL))$ choices per order, since
+$V_i-V_{i-1}\le\log 2$ and lengths and extra indices can be given in
+$O(L)$ bits each. For $\Delta>k^{4/5}$, \eqref{eq:def} absorbs even
+$O(kL^2)$ overhead. Thus over all orders the count is
+$\exp(J(k)+O(kL))$. These are upper bounds for the loops. They require
+no evaluations of real logarithms or comparisons of asymptotic cutoffs.
+
+For each resulting set keep only the lexicographically first valid
+description. Trying all digit orders and bijections of its elements to the
+slots costs $\exp(O(kL))$, since these determine all lists and prefix
+lengths. This check is independent of whether the description itself
+arose from a traversal.
+
+Finally check whether the set covers and each single deletion fails to
+cover. Given $u>0$ classes still to assign and a nonempty uncovered set
+of residues modulo $N$, some class in a successful completion must hit
+at least $1/u$ of that set. Try every remaining modulus and each residue
+meeting that threshold. For each modulus there are at most $u$ such
+residues by disjointness. This bounds the search by
+$(k!)^2\operatorname{poly}(k)$ nodes per test. A node can rescan the
+period and even try every residue separately in $2^{O(k)}$ time,
+retaining only the path and loop counters. Trial factorization and all
+other preliminary loops obey the stated bounds as well. Theorem~\ref{th:log}
+now gives the time estimate. Polynomial space follows by depth-first
+generation and streaming the output.
+\end{proof}
+
+For the minimum alone one may instead increase $x$ and test the $k$-sets
+with largest element $x$, first discarding periods that violate
+\eqref{eq:cut}. By Theorem~\ref{th:small} this takes $\exp(O(k\log k))$
+bit operations. The exact coefficient formula need never be expanded.
+
+\section{A construction at every size}\label{sec:small}
+We prove Theorem~\ref{th:small}. The two main constraints are to have
+enough small seeds at each prime and to force all the extra prime powers
+without using a tag of excessive size.
+
+\subsection{An exact budget}
+For a prime $P$ put $Y=P^{1/4}$ and let
+\[
+ H(P)=\sum_{q\le P}(q-1)+
+ \sum_{\substack{q^b\le Y\\ b\ge2}}(q-1),
+\]
+where $q$ runs over primes. Choose the largest prime $P$ with $H(P)\le k-1$.
+For its successor $P'<2P$ the second sum at $P'$ is $O(P^{1/4}\log P)$
+by summing over $q\le (2P)^{1/8}$. Hence
+$0\le k-1-H(P)<3P$ for large $k$.
+Put $B=3\sqrt{P\log P}$. The costs $q-1$ for primes $q\le B$ have sum
+$\sim B^2/(2\log B)>3P$. Their subset sums fill the whole integer
+interval from zero to the total. To see the complete-sequence condition,
+the first costs are $1,2,4,6,10,12$. For a prime $q$ the next cost is at
+most $2(q-1)$ by Bertrand's postulate. Once the sum of all earlier
+costs is at least $q-2$, adding $q-1$ gives at least $2(q-1)-1$.
+Induction, starting with the displayed costs, gives the assertion.
+
+Begin with all the levels counted in $H(P)$. Add one further level at
+each of a subset of the primes up to $B$ realizing the exact deficit.
+Let the final depths be $a_q$, with $N=\prod_{q\le P}q^{a_q}$.
+Thus $\cost(N)=k-1$ and $a_P=1$. Every prime of depth above one is at
+most $B$. For $q\le Y$ its highest power is at most $Y^2$, and for
+$Y<q\le B$ at most $B^2$. Order the primes increasingly and each
+prime's levels from lowest to highest.
+
+\subsection{Making enough seeds available}
+Before a prime $q$ its available seeds are all divisors of
+$\prod_{u<q}u^{a_u}$. Let $b_u$ denote the depth before the adjustment of
+the budget. The omitted multiples from insufficient depth have relative
+density bounded, even on an initial interval of integers, by
+\begin{equation}\label{eq:thin}
+ \rho=\sum_{u\le P}\frac{1}{u^{b_u+1}}=O(Y^{-1/2}).
+\end{equation}
+For $u\le\sqrt Y$ each summand is below $1/Y$, and for larger $u$ sum
+$1/u^2$. In particular among $1,\ldots,q-1$ at most $\rho q$ seeds
+are unavailable. There are at least $q-1$ available seeds, even excluding
+$1$ at $q=P$, below
+\[
+ q+O(1+\rho q).
+\]
+Indeed for large $q$ also take the next $\lceil 10(1+\rho q)\rceil$
+integers beginning at $q$. They lie below $2q$, and each even one has
+every prime factor below $q$. At most $\rho$ times the upper endpoint
+are excluded by the insufficient depths. Bounded $q$ have all seeds
+below $q$ available for sufficiently large $P$.
+
+Take tags as in \eqref{eq:tags}, by default using the smallest available
+seeds. Make two modifications.
+\begin{enumerate}
+ \item At $P$ use centre $P$, omit seed $1$, and prescribe among its
+ $P-1$ seeds every prime $q<P$.
+ \item Fix a prime $r$ with $2B<r<4B$. At $r$ prescribe as seeds
+ the powers $q^{a_q}$ for all $q$ with $a_q>1$.
+\end{enumerate}
+These primes are different for large $k$. Each prescription fits in
+its number of slots, and all prescribed factors are available. Complete
+the two lists to the required sizes by the smallest unused seeds.
+The centre forces all $P$-tags, hence all first digits. It then forces
+all $r$-tags, hence the higher digits too. The forcing rule proves
+irreducibility with exactly $k$ moduli.
+
+For $q>B$ the ordinary tags and those prescribed at $P$ are at most
+$P^2+O(P+\rho P^2)$. At $q\le B$ the ordinary tags are $O(B^3)$, as are
+the special tags at $r$. Thus the maximum is at most
+$P^2+O(P^{2-1/8})$. By partial summation using the prime number theorem
+with its classical remainder,
+\[
+ k=\sum_{q\le P}(q-1)+O(P)=
+ \frac{P^2}{2\log P}\left(1+\frac{1}{2\log P}
+                    +O((\log P)^{-2})\right).
+\]
+Thus $P^2/k=\log(P^2)-1+O(1/\log P)$ and
+$\log(P^2)=\log k+\log\log k+o(1)$. This proves the claimed upper bound
+for $m(k)$.
+
+\subsection{Reciprocal mass of the same family}
+At any $q\ne r,P$ the first-level tags use every available seed below
+$q$. By summing the reciprocals of excluded multiples of $u^{b_u+1}$,
+their contribution is at least
+$(1-\rho)H_{q-1}^{\rm harm}/q$, where
+$H_n^{\rm harm}=\sum_{d=1}^n1/d$. Omitting $r,P$ costs $o(1)$ in this
+sum. Since $H_{q-1}^{\rm harm}=\log q+\gamma+O(1/q)$, the Mertens
+estimates give a total at least
+\[
+ \log P+\gamma\log\log P-O(1)
+ =\tfrac12\log k+(\tfrac12+\gamma)\log\log k-O(1).
+\]
+The term lost to $\rho$ is $o(1)$ by \eqref{eq:thin}.
+
+\subsection{The opposite inequalities}
+We include the short obstructions to specify the constants.
+For a family of maximum $x$, each prime $p$ in its period divides
+at least $p$ moduli by Lemma~\ref{lem:expand}, so $p^2\le x$.
+No integer up to $x$ has two prime factors above $\sqrt x$. Following
+the smoothness count in \cite{Davis}, we obtain
+\[
+ k\le x-\sum_{\sqrt{x}<p\le x}\lfloor x/p\rfloor
+       =(1-\log 2+o(1))x.
+\]
+For the upper bound on $R$ we give the elementary sum underlying the
+constant in \cite{Ozturk}. Moduli above $k$ contribute at most one.
+Put $y=\sqrt{k\log k}$. The primes above $y$ in the period have
+$\sum 1/p\ll k/y^2$ by $\sum_{p\mid N}(p-1)<k$.
+Their multiples up to $k$ therefore contribute $O(1)$. The rest
+contribute at most
+\[
+ H_k^{\rm harm}-\sum_{y<p\le k}\frac1p H_{\lfloor k/p\rfloor}^{\rm harm}
+ = \log k-\sum_{y<p\le k}\frac{\log(k/p)}p+O(1),
+\]
+since $y>\sqrt k$. Mertens' estimates make the subtracted sum
+$(\log 2-\tfrac12+o(1))\log k$. This completes Theorem~\ref{th:small}.
+
+
+\clearpage
+\section{Small values and verification}\label{sec:data}
+
+Two exact searches gave the following table. They used different assignment
+tests, and the complete sorted lists agreed, including multiplicities.
+The column $\delta=1$ counts families with $k-\cost(\lcm A)=1$.
+\begin{center}
+\begin{tabular}{r|r r|r r r}
+$k$ & $I(k)$ & $\delta=1$ & $m(k)$ & $M(k)$ & $R(k)$\\ \hline
+ 5 & 1 & 1 & 12 & 12 & $4/3$\\
+ 6 & 4 & 4 & 24 & 24 & $17/12$\\
+ 7 & 15 & 15 & 36 & 48 & $35/24$\\
+ 8 & 65 & 65 & 36 & 96 & $14/9$\\
+ 9 & 318 & 316 & 30 & 192 & $17/10$\\
+10 & 2\,102 & 2\,074 & 30 & 384 & $109/60$\\
+11 & 17\,040 & 16\,740 & 36 & 768 & $28/15$\\
+12 & 186\,568 & 182\,611 & 36 & 1\,536 & $353/180$\\
+13 & 2\,268\,482 & 2\,199\,521 & 36 & 3\,072 & $91/45$
+\end{tabular}
+\end{center}
+In particular the minimum can fall when the prescribed size rises. As a
+further computation, using witnesses and a smaller exclusion search, we get
+\begin{center}
+\begin{tabular}{c|rrrrrrr}
+ $k$ & 14 & 15 & 16 & 17--23 & 24--25 & 26 & 27\\ \hline
+ $m(k)$ &36&45&48&56&60&70&72
+\end{tabular}
+\end{center}
+
+\paragraph{Contraction and reassignment.}
+The Python program generates periods by their prime costs. In the search
+one may encounter indexed families with repeated moduli, including $1$.
+Suppose $p^b$ is the exact power in the period, and $B$ consists of
+the entries divisible by $p^b$. If $|B|<p$, no minimal subcover can use
+any of $B$ by Lemma~\ref{lem:expand}, so discard them when testing
+coverability. If $|B|=p$, replace them by a single entry
+\[
+ d_*=\lcm_{d\in B}(d/p).
+\]
+Coverability is unchanged. If the other entries leave any word uncovered
+in the smaller product, every one of its $p$ extensions must be covered.
+Thus the $p$ entries exhaust the letters, and that word must belong to
+all their projections. These projections intersect in a class of modulus
+$d_*$. Conversely expand a class of modulus $d_*$ by projecting it
+onto the $d/p$ and using different final letters. In the case $|B|=p$
+irreducibility is unchanged as well. A proper covering subfamily either
+contains all $p$ entries and contracts, or can dispense with them all.
+A proper covering subfamily after contraction expands to a proper one.
+
+When no contraction applies at deficiency one, the Python program uses
+Kullmann's Lemma~2.5.4 \cite{Kullmann}. In a minimal cover the complements
+of the boxes are a minimally unsatisfiable generalized clause-set, with
+domain sizes $p_j$ and deficiency $k-\sum_j(p_j-1)$. The lemma supplies a
+variable with each of its letters occurring just once, provided there
+is a variable. If this digit is below the highest digit of its prime,
+the highest has at most as many occurrences and at least $p$ by
+Lemma~\ref{lem:expand}. A contraction is therefore possible.
+The remaining direct assignment tests use translation symmetry.
+After a prefix with period $v$, translation by a multiple of $v$
+fixes that prefix and is transitive on each residue modulo $\gcd(v,d)$
+among choices modulo $d$. Search uses integer bitsets of holes.
+
+\paragraph{Independent enumeration.}
+The C++ program scans all periods under \eqref{eq:cut}, tests strict
+expansion on the digits outside each proper divisor, and excludes
+supersets of earlier irreducible families by a Boolean subset transform.
+Thus every cover still sought must be minimal. At each occupied lower
+prefix of a $p$-digit all $p$ letters must occur. Indeed take a private
+word of an entry using that prefix and digit. Vary that digit. Entries
+ignoring the digit cannot help, and every entry specifying it must use
+the same lower prefix to hit this fibre. The $p$ subtrees at each prefix
+can be permuted independently, preserving the box structure of every
+modulus. We order letters by first appearance. At each step the sum of
+the best individual gains on the remaining holes bounds what the
+unassigned entries can cover. These tests use neither contraction nor
+the deficiency-one result.
+
+\paragraph{Additional minima.}
+The file \code{upper.txt} gives an attaining cover for each size in the
+second table. For each deletion and for the remaining lower-bound cases
+we test for a cover allowing arbitrary reassignment. To exclude smaller
+maxima, begin with every integer in $[2,x-1]$ for the proposed answer
+$x$. Whenever a highest power $p^b$ in their least common multiple has
+fewer than $p$ multiples left, remove those multiples by
+Lemma~\ref{lem:expand}. Enumerate the $k$-sets left, retaining those
+passing the cost and top-digit tests. A proper subcover from
+\code{blockers.txt} rules out a candidate immediately. All witness
+congruences in both files are checked over their periods.
+
+For each remaining coverability query, try every possible period $N'$
+of a minimal subcover and retain all available entries dividing $N'$.
+The expansion tests are necessary on this larger list for the digits of
+$N'$. To use the occupied-prefix rule with optional entries, extend a
+minimal subcover of period $N'$ to the list. At each prime of an extra
+entry copy the needed digits from an entry of maximal depth in the
+subcover. This introduces no new occupied prefix. We may thus impose
+the rule and first-appearance symmetry while allowing zero immediate gain.
+The reported negative answers are exhaustive searches. CaDiCaL was
+used in finding witnesses. The published checks require only the
+standard libraries of Python and C++.
+
+\paragraph{Scope of the formal verification.}
+The Lean files treat congruences on $\mathbb Z$ and allow all integer
+residues. They give a self-contained verification of the finite formulas,
+the sharp maximum and the divisor question. The theorem
+\code{erdos\_1189.parts.ii} uses the existence hypothesis in
+\cite{FC}. A separate theorem characterizes this hypothesis exactly by
+$k\ge5$. The table below lists representative declarations in the
+namespace \code{Erdos1189}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+Mathematical result & Lean declaration\\ \hline
+Expansion of active coordinates & \code{strict\_expansion}\\
+Prime-power multiplicity & \code{prime\_multiplicity}\\
+Maximum-modulus search filter & \code{power\_bound}\\
+Existence for given size & \code{admissible\_size}\\
+Sharp maximum & \code{sharp\_maximum}\\
+Sun's family and infinitude & \code{erdos\_1189.parts.iv}\\
+Single deletions and reassignment & \code{test\_iff}\\
+Exact count & \code{erdos\_1189\_count}\\
+Both extrema & \code{erdos\_1189.parts.ii}\\
+Weighted coefficient & \code{weighted\_eq}\\
+Reciprocal maximum & \code{erdos\_1189\_reciprocal}\\
+Split rule of Section~\ref{sec:list} & \code{bounded\_split}
+\end{tabular}
+\end{center}
+
+Theorem~\ref{th:log}, Theorem~\ref{th:small}, the running-time analysis,
+and the numerical searches are outside this formalization. In particular
+the split theorem in the last row is the elementary rule for the listing
+algorithm. Lemma~\ref{lem:local} uses a stronger rule for the asymptotic.
+The repository includes a dependency lock, axiom checks, kernel replay
+commands and instructions for reproducing the tables.
+
+\clearpage
+\paragraph{Authorship and assistance.}
+This research draft is released by Juan Rusakiewicz Serna.
+OpenAI Codex (GPT-6) developed the arguments and the programs, prepared
+the Lean development and wrote the draft with the author's research
+goals and prior problem selection. The draft is offered for independent
+review. Its external mathematical inputs are cited below.
+
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{6pt}
+\bibitem{AS} N.~Alon and J.~H.~Spencer,
+ \emph{The Probabilistic Method}, 4th ed., Wiley, 2016, Chapter~5.
+\bibitem{BBMST} P.~Balister, B.~Bollob\'as, R.~Morris, J.~Sahasrabudhe
+ and M.~Tiba, The structure and number of Erd\H os covering systems,
+ \emph{J. Eur. Math. Soc.} \textbf{26} (2024), 75--109.
+ \href{https://arxiv.org/abs/1904.04806v2}{arXiv:1904.04806v2}.
+\bibitem{Ben} M.~Benyovszky, Moduli of minimal covering systems need
+ not form irreducible covering sets, 2026.
+ \href{https://doi.org/10.5281/zenodo.25182507}{Zenodo 25182507}.
+\bibitem{Bloom} T.~F.~Bloom, \href{https://www.erdosproblems.com/1189}{Erd\H os Problem 1189}
+ and \href{https://www.erdosproblems.com/forum/thread/1189}{discussion}.
+\bibitem{Davis} C.~Davis, Martins's sharp counting question for minimal
+ covering systems, Section~1, 2026.
+ \href{https://itsdavis.com/solved-conjectures/results/erdos-1188-covering-systems/proof/}{Online proof}.
+\bibitem{Er} P.~Erd\H os, A survey of problems in combinatorial number
+ theory, \emph{Ann. Discrete Math.} \textbf{6} (1980), 89--115.
+ \href{https://www.renyi.hu/~p_erdos/1980-03.pdf}{Scanned survey}.
+\bibitem{FC} The Formal Conjectures Authors,
+ \href{https://github.com/google-deepmind/formal-conjectures/blob/e67fd72ee1f47cc0f1056536be90f642ba124d55/FormalConjectures/ErdosProblems/1189.lean}{Formal Conjectures, Erd\H os 1189},
+ revision \code{e67fd72}.
+\bibitem{Kullmann} O.~Kullmann, Constraint satisfaction problems in
+ clausal form, 2011, Lemma~2.5.4.
+ \href{https://arxiv.org/abs/1103.3693v1}{arXiv:1103.3693v1}.
+\bibitem{Ozturk} E.~\"Ozt\"urk, Irreducible covering systems,
+ the largest modulus, the maximal reciprocal sum, and exact values for
+ at most nineteen moduli, 2 September 2026.
+ \href{https://www.researchgate.net/publication/413884122_IRREDUCIBLE_COVERING_SYSTEMS_THE_LARGEST_MODULUS_THE_MAXIMAL_RECIPROCAL_SUM_AND_EXACT_VALUES_FOR_AT_MOST_NINETEEN_MODULI}{Manuscript}, especially Section~6.
+\bibitem{PP} Paratelligent Research Agent and J.~Pickhardt,
+ \href{https://paratelligent.com/research/papers/irreducible-covering-sets-a-solution-of-erds-problem-1189-N4zQ0x6W}{Irreducible covering sets of a given size},
+ version~1, 28 July 2026. See also
+ \href{https://www.erdosproblems.com/forum/thread/1189/proof-claims}{the forum claims}.
+\bibitem{Review} Plasma, \href{https://erdosproblems.ai/wiki/problems/covering_systems/E1189}{Problem 1189, state of the problem and review of prior work},
+ consulted December 2026.
+\bibitem{Simpson} R.~J.~Simpson, Regular coverings of the integers by
+ arithmetic progressions, \emph{Acta Arith.} \textbf{45} (1985), 145--152.
+\bibitem{Sun} Z.-W.~Sun, On covering numbers, \emph{Integers}
+ \textbf{7} (2007), no.~2, A33, Theorem~1.4 and Corollary~1.3.
+ \href{https://arxiv.org/abs/math/0601017}{arXiv:math/0601017}.
+\bibitem{Wijaya} R.~M.~Wijaya, Counting irreducible covering sets by
+ prime extensions, 20 December 2026.
+ \href{https://doi.org/10.5281/zenodo.25438616}{Zenodo 25438616}.
+\end{thebibliography}
+\end{document}
