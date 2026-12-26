@@ -1,0 +1,74 @@
+{
+  "assumptions_sha256": "a78a5f9fdb0e5373d557c0fdb4f67e1005f3a0fa3788e1ba43388053173d2096",
+  "checked_path_edges": 4447,
+  "compiler_only": 173,
+  "components": 85935,
+  "declarations": 88696,
+  "differences_sha256": "d7115c2444ef8a9afee73365c4b5f6ee8a9aa9c8498769e600ee2aad818bd502",
+  "discrepancies": 13,
+  "graph_files": {
+    "edges.tsv": "cec805ea1f8822478e0aa9d7ebebe8f658e5f91bdc1f45d6305e2cb55e5965aa",
+    "nodes.tsv": "71a381ca5280e8f0f1c6e101841ba8960c395c2cf84d9b44da13bfd561d6b791"
+  },
+  "kernel_reader_sha256": "0d378d930d37cf4a6ac731e7fff3a99d56c24d3f12bd472be8067f7e40f8ab0e",
+  "largest_component": 11,
+  "local": 14127,
+  "local_axioms": {
+    "Classical.choice,Quot.sound,propext": 13037,
+    "Quot.sound": 2,
+    "Quot.sound,propext": 2560,
+    "none": 851,
+    "propext": 682
+  },
+  "local_differences_by_kind": {
+    "ctor": 3,
+    "def": 1,
+    "ind": 5,
+    "thm": 4
+  },
+  "local_map_sha256": "6564263779493694e4bf1df5ff187647bc0ad46b9c192fe75bda2cc20a587273",
+  "local_names": 17132,
+  "local_summary": {
+    "Classical.choice,Quot.sound,propext": 13026,
+    "Quot.sound": 2,
+    "Quot.sound,propext": 2569,
+    "none": 853,
+    "propext": 682
+  },
+  "modules": 3367,
+  "nat_find": 56,
+  "prohibited_paths": 9203,
+  "proof_manifest_sha256": "9134fb2410a8f7e896f6a1e2354c42086cd1b2618ba70899cb96d794ca1b326d",
+  "raw_root_axioms": {
+    "Classical.choice,Quot.sound,propext": 7837,
+    "Quot.sound": 2,
+    "Quot.sound,propext": 296,
+    "none": 128,
+    "propext": 66
+  },
+  "reader_sha256": "2b89314d544e2b3f1d3c4b67846ad856f905637d9c1423642c26b26d1d744679",
+  "references": 3787037,
+  "required_paths": 12511,
+  "reverse_targets": 2809,
+  "root_axioms": {
+    "Classical.choice,Quot.sound,propext": 7843,
+    "Quot.sound": 2,
+    "Quot.sound,propext": 290,
+    "none": 128,
+    "propext": 66
+  },
+  "root_discrepancies": [
+    "Erdos1189.Dense.Dc.Data.Admissible",
+    "Erdos1189.Dense.Good",
+    "Erdos1189.Dense.Kc.Extend",
+    "Erdos1189.Dense.Kc.Shared",
+    "Erdos1189.Dense.Kl.Contract",
+    "Erdos1189.Dense.Kl.Input"
+  ],
+  "root_map_sha256": "61618ccd903711375f43e05c110afe7444a691a69ef0a06daf95561c2686f5ec",
+  "roots": 8329,
+  "scope": "Checks recorded syntax, reachability and claims. No new replay or test of logical independence.",
+  "sources": 295,
+  "status": "GRAPH CONSISTENT",
+  "witnessed_omissions": 15
+}

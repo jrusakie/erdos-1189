@@ -1,0 +1,67 @@
+{
+  "additions": [
+    ".github/workflows/lean.yml",
+    "CITATION.cff",
+    "REPRODUCIBILITY.md",
+    "paper/author.tex",
+    "paper/decoding.tex",
+    "provenance/measured.sha256",
+    "provenance/paper-edits.json",
+    "tools/assumptions.lean.txt",
+    "tools/closure.py",
+    "tools/continuity.py",
+    "tools/inspect.lean.txt",
+    "tools/replay.py",
+    "tools/report.py",
+    "tools/reproduce.py"
+  ],
+  "changes": [
+    "NOTICES.md",
+    "README.md",
+    "paper/1189.pdf",
+    "paper/1189.tex",
+    "paper/filters.pdf",
+    "paper/filters.tex",
+    "paper/meter.pdf",
+    "paper/meter.tex",
+    "paper/opening.tex",
+    "paper/rate.pdf",
+    "paper/rate.tex"
+  ],
+  "current_count": 1232,
+  "current_manifest_sha256": "2500a2a1acff5eb8b59f3013c5ad40d41950d164a1a8e3f21cb05c4bf49413ce",
+  "groups": {
+    "byte_identical": {
+      "count": 1207,
+      "sha256": "5bf6fdbecab7c6fb1b3a488567f6e0134538f308fff62a5c9786c58e630c9b01"
+    },
+    "lean_sources": {
+      "count": 1080,
+      "sha256": "f151165a4fe359629d92d8f6575e330502982d0b0a972625b6f6de76ac3ab609"
+    },
+    "lean_tree": {
+      "count": 1100,
+      "sha256": "ebc74113e4d5e59e22a4307dc8a6c311a51ab9a3e4f07160e1ceec25460ecbaf"
+    },
+    "proof_and_checks": {
+      "count": 1157,
+      "sha256": "99a54b679a54fae851afe39f1ef61ca427191e676913c0e792bfd1a0efca1272"
+    },
+    "retained_tex": {
+      "count": 55,
+      "sha256": "f4dab0f730ad01e00bff1539348c48f3df36dcec7da7562808a0f4071dd4cf26"
+    }
+  },
+  "measured_archive_sha256": "3be069c6b18d3e19c516b4d2e02e1a4c1844a7a2aba07237b2ae654a39f932f9",
+  "measured_manifest_sha256": "9134fb2410a8f7e896f6a1e2354c42086cd1b2618ba70899cb96d794ca1b326d",
+  "new_mathematics": "paper/decoding.tex",
+  "new_mathematics_sha256": "19eefd6a6ab1d87e05b9afc85264a419b6491339b7bcb09b295de05e87a2e404",
+  "previous_count": 1218,
+  "recovered_tex": [
+    "paper/1189.tex",
+    "paper/filters.tex",
+    "paper/meter.tex",
+    "paper/opening.tex",
+    "paper/rate.tex"
+  ]
+}

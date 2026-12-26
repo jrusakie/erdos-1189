@@ -1,0 +1,134 @@
+SHA256 OK 1218 files 9134fb2410a8f7e896f6a1e2354c42086cd1b2618ba70899cb96d794ca1b326d
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+PINS proof Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release) 9 packages
+BEGIN build
+EXIT build 0 2836.11 s 52452 log bytes
+CLEAN BUILD OK 1074 modules
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+BEGIN origins
+EXIT origins 0 1.06 s 154250 log bytes
+REJECTED origins altered path
+ORIGINS OK origins 1074
+BEGIN axioms
+EXIT axioms 0 6.77 s 732615 log bytes
+REJECTED empty axiom log
+REJECTED missing first theorem
+REJECTED additional dependency
+REJECTED duplicate result
+REJECTED sorry
+REJECTED admit
+REJECTED axiom
+REJECTED native_decide
+REJECTED debug.skipKernelTC
+REJECTED unsafe
+REJECTED decide +native
+BEGIN inventory
+EXIT inventory 0 7.42 s 1830495 log bytes
+REJECTED duplicate entry
+REJECTED same module equation
+REJECTED missing shared copy
+REJECTED changed equation origin
+AXIOMS OK 8329 roots, 17132 local declarations, 173 compiler only.
+BEGIN trials
+EXIT trials 0 57.2 s 555 log bytes
+BEGIN negative
+EXIT negative 0 4.08 s 714 log bytes
+BEGIN leanchecker
+EXIT leanchecker 0 1618.7 s 32017 log bytes
+REPLAY OK 1074 modules
+REJECTED empty replay
+REJECTED one missing module
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+BEGIN check_folded
+EXIT check_folded 0 0.06 s 281 log bytes
+BEGIN check_packed
+EXIT check_packed 0 0.6 s 488 log bytes
+BEGIN check_tape
+EXIT check_tape 0 1.21 s 770 log bytes
+BEGIN check_sweep
+EXIT check_sweep 0 0.04 s 343 log bytes
+BEGIN check_cross
+EXIT check_cross 0 0.46 s 1263 log bytes
+BEGIN check_modular
+EXIT check_modular 0 0.67 s 299 log bytes
+BEGIN check_spectrum
+EXIT check_spectrum 0 0.02 s 151 log bytes
+BEGIN check_patterns
+EXIT check_patterns 0 0.11 s 380 log bytes
+BEGIN check_stream
+EXIT check_stream 0 3.13 s 339 log bytes
+BEGIN check_fixed
+EXIT check_fixed 0 0.19 s 305 log bytes
+BEGIN check_sieved
+EXIT check_sieved 0 0.51 s 595 log bytes
+BEGIN read_sieved
+EXIT read_sieved 0 0.09 s 91 log bytes
+REJECTED wrong sieve node count
+BEGIN check_direct
+EXIT check_direct 0 0.05 s 249 log bytes
+BEGIN check_peel
+EXIT check_peel 0 0.03 s 159 log bytes
+BEGIN check_catalogue
+EXIT check_catalogue 0 0.02 s 76 log bytes
+BEGIN check_minimax
+EXIT check_minimax 0 1.36 s 357 log bytes
+BEGIN check
+EXIT check 0 3.77 s 2478 log bytes
+BEGIN check_scalar
+EXIT check_scalar 0 0.1 s 359 log bytes
+BEGIN check_positive
+EXIT check_positive 0 0.09 s 435 log bytes
+BEGIN check_adaptive
+EXIT check_adaptive 0 0.08 s 416 log bytes
+BEGIN check_wide
+EXIT check_wide 0 0.15 s 700 log bytes
+BEGIN check_fusion
+EXIT check_fusion 0 0.11 s 633 log bytes
+PYTHON CROSS-CHECKS OK 21
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+PINS official Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release) 11 packages
+BEGIN compare
+EXIT compare 0 57.85 s 4533 log bytes
+BEGIN official-origins
+EXIT official-origins 0 1.59 s 360 log bytes
+REJECTED official-origins altered path
+ORIGINS OK official-origins 2
+EXTERNAL STATEMENT OK 14 definitional equalities and 7 controls
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+BEGIN fresh
+EXIT fresh 0 115.36 s 310877 log bytes
+REJECTED unknown excluded dependency
+GRAPH OK 8329 roots, 88696 declarations, 3787037 arcs, both directions.
+BEGIN nanoda-build
+EXIT nanoda-build 0 17.85 s 1720 log bytes
+BEGIN export-build
+EXIT export-build 0 9.89 s 204 log bytes
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+BEGIN export
+EXIT export 0 59.28 s 0 log bytes
+NDJSON 745425539 bytes
+EXPORTED 88696 declarations with 8329 roots, matched names, kinds and levels.
+Both controls affect Pinned1189.erdos_1189.parts.ii only.
+BEGIN nanoda-main
+EXIT nanoda-main 0 63.67 s 42 log bytes
+NANODA OK 88696 declarations with matching inventory
+BEGIN nanoda-wrongtype
+EXIT nanoda-wrongtype 101 7.67 s 175 log bytes
+REJECTED wrongtype in nanoda
+BEGIN nanoda-wrongarg
+EXIT nanoda-wrongarg 101 7.1 s 175 log bytes
+REJECTED wrongarg in nanoda
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+SHA256 OK 1218 files 9134fb2410a8f7e896f6a1e2354c42086cd1b2618ba70899cb96d794ca1b326d
+REJECTED empty graph digest inventory
+REJECTED altered export inventory digest
+ALL CHECKS PASSED 8329 roots, 88696 reachable declarations.

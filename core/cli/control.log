@@ -1,0 +1,11 @@
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+BUILT 1074 modules + FormalConjectures.ErdosProblems.1189 Compare
+REPLAY OK 1074 modules
+BEGIN Erdos1189 -v --fresh 2026-12-26T14:24:25.356+00:00
+EXIT Erdos1189 0 556.05 s RSS 3068821504 bytes
+BEGIN FCBridge -v --fresh 2026-12-26T14:33:41.659+00:00
+EXIT FCBridge 0 599.287 s RSS 3256762368 bytes
+FC bridge matches 8f84fd162a92a990c2d6cc564481a95e86dd31ec5ebc853a63770897a1cbb2c3 | 7 completed statements, 7 definition equalities, 2 answer equalities
+INPUTS OK 8329 pinned roots, 1074 modules
+BOTH FULL REPLAYS PASSED Erdos1189 FCBridge 1074 objects unchanged

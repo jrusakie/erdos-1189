@@ -1,0 +1,18 @@
+{
+  "checked_commit": "4c80f3fd8d0bcce0315f3b36421172d3f3c76e6c",
+  "checked_tree": "bff19a79150a825b4c0db588fb96d5fb567e538e",
+  "clean_checkout": true,
+  "clean_export": true,
+  "files": 1233,
+  "git": "git version 2.56.0",
+  "git_blobs_sha256": "35a85797b5e1a2f636fcb4adc3d308b95a9244f633162a01a38504b4ecebdca0",
+  "initial_lake_dirs": 0,
+  "initial_oleans": 0,
+  "lean_sha256": "f151165a4fe359629d92d8f6575e330502982d0b0a972625b6f6de76ac3ab609",
+  "lean_sources": 1080,
+  "manifest_sha256": "2500a2a1acff5eb8b59f3013c5ad40d41950d164a1a8e3f21cb05c4bf49413ce",
+  "requested_commit": "4c80f3fd8d0bcce0315f3b36421172d3f3c76e6c",
+  "requested_manifest": "2500a2a1acff5eb8b59f3013c5ad40d41950d164a1a8e3f21cb05c4bf49413ce",
+  "requested_tree": "bff19a79150a825b4c0db588fb96d5fb567e538e",
+  "timestamp": "2026-12-26T15:01:59.497+00:00"
+}

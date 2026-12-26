@@ -1,0 +1,934 @@
+{
+  "Erdos1189.Dense.Dc.Data.Admissible": {
+    "kind": "ind",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.DcScene",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Dc.Data.Admissible",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Dc.Data.Admissible.mk"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Data.Admissible.mk",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.Dc.Data.circuits"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Data.circuits",
+          "def",
+          "value",
+          "Multiset.instAddCancelCommMonoid"
+        ],
+        [
+          "Multiset.instAddCancelCommMonoid",
+          "def",
+          "value",
+          "Multiset.instAddCancelCommMonoid._proof_3"
+        ],
+        [
+          "Multiset.instAddCancelCommMonoid._proof_3",
+          "thm",
+          "value",
+          "Multiset.add_right_inj"
+        ],
+        [
+          "Multiset.add_right_inj",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": true
+  },
+  "Erdos1189.Dense.Dc.Data.Admissible.pure": {
+    "kind": "thm",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.DcScene",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Dc.Data.Admissible.pure",
+          "thm",
+          "type",
+          "Erdos1189.Dense.Dc.Data.Admissible"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Data.Admissible",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Dc.Data.Admissible.mk"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Data.Admissible.mk",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.Dc.Data.circuits"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Data.circuits",
+          "def",
+          "value",
+          "Multiset.instAddCancelCommMonoid"
+        ],
+        [
+          "Multiset.instAddCancelCommMonoid",
+          "def",
+          "value",
+          "Multiset.instAddCancelCommMonoid._proof_3"
+        ],
+        [
+          "Multiset.instAddCancelCommMonoid._proof_3",
+          "thm",
+          "value",
+          "Multiset.add_right_inj"
+        ],
+        [
+          "Multiset.add_right_inj",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  },
+  "Erdos1189.Dense.Dc.Key.digit": {
+    "kind": "ctor",
+    "lean_summary": [],
+    "module": "Erdos1189.DcData",
+    "paths": {
+      "Quot.sound": [
+        [
+          "Erdos1189.Dense.Dc.Key.digit",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.Dc.Key"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Key",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Dc.Key.direct"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Key.direct",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.BandSet"
+        ],
+        [
+          "Erdos1189.Dense.BandSet",
+          "def",
+          "value",
+          "Finset"
+        ],
+        [
+          "Finset",
+          "ind",
+          "constructor",
+          "Finset.mk"
+        ],
+        [
+          "Finset.mk",
+          "ctor",
+          "type",
+          "Multiset.Nodup"
+        ],
+        [
+          "Multiset.Nodup",
+          "def",
+          "value",
+          "Multiset.Nodup._proof_1"
+        ],
+        [
+          "Multiset.Nodup._proof_1",
+          "thm",
+          "value",
+          "List.Perm.nodup_iff"
+        ],
+        [
+          "List.Perm.nodup_iff",
+          "thm",
+          "value",
+          "List.Perm.pairwise_iff"
+        ],
+        [
+          "List.Perm.pairwise_iff",
+          "thm",
+          "value",
+          "List.pairwise_middle"
+        ],
+        [
+          "List.pairwise_middle",
+          "thm",
+          "value",
+          "forall_congr"
+        ],
+        [
+          "forall_congr",
+          "thm",
+          "value",
+          "funext"
+        ],
+        [
+          "funext",
+          "thm",
+          "value",
+          "Quot.sound"
+        ]
+      ],
+      "propext": [
+        [
+          "Erdos1189.Dense.Dc.Key.digit",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.Dc.Key"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Key",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Dc.Key.direct"
+        ],
+        [
+          "Erdos1189.Dense.Dc.Key.direct",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.BandSet"
+        ],
+        [
+          "Erdos1189.Dense.BandSet",
+          "def",
+          "value",
+          "Finset"
+        ],
+        [
+          "Finset",
+          "ind",
+          "constructor",
+          "Finset.mk"
+        ],
+        [
+          "Finset.mk",
+          "ctor",
+          "type",
+          "Multiset.Nodup"
+        ],
+        [
+          "Multiset.Nodup",
+          "def",
+          "value",
+          "Multiset.Nodup._proof_1"
+        ],
+        [
+          "Multiset.Nodup._proof_1",
+          "thm",
+          "value",
+          "propext"
+        ]
+      ]
+    },
+    "reachable": [
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  },
+  "Erdos1189.Dense.Good": {
+    "kind": "ind",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.DenseGrid",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Good",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Good.mk"
+        ],
+        [
+          "Erdos1189.Dense.Good.mk",
+          "ctor",
+          "type",
+          "Finset.instSetLike"
+        ],
+        [
+          "Finset.instSetLike",
+          "def",
+          "value",
+          "Finset.instSetLike._proof_1"
+        ],
+        [
+          "Finset.instSetLike._proof_1",
+          "thm",
+          "value",
+          "Multiset.Nodup.ext"
+        ],
+        [
+          "Multiset.Nodup.ext",
+          "thm",
+          "value",
+          "List.perm_ext_iff_of_nodup"
+        ],
+        [
+          "List.perm_ext_iff_of_nodup",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": true
+  },
+  "Erdos1189.Dense.Good.large": {
+    "kind": "thm",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.DenseGrid",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Good.large",
+          "thm",
+          "type",
+          "Erdos1189.Dense.Good"
+        ],
+        [
+          "Erdos1189.Dense.Good",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Good.mk"
+        ],
+        [
+          "Erdos1189.Dense.Good.mk",
+          "ctor",
+          "type",
+          "Finset.instSetLike"
+        ],
+        [
+          "Finset.instSetLike",
+          "def",
+          "value",
+          "Finset.instSetLike._proof_1"
+        ],
+        [
+          "Finset.instSetLike._proof_1",
+          "thm",
+          "value",
+          "Multiset.Nodup.ext"
+        ],
+        [
+          "Multiset.Nodup.ext",
+          "thm",
+          "value",
+          "List.perm_ext_iff_of_nodup"
+        ],
+        [
+          "List.perm_ext_iff_of_nodup",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  },
+  "Erdos1189.Dense.Kc.Extend": {
+    "kind": "ind",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.KcIndex",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Kc.Extend",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Kc.Extend.mk"
+        ],
+        [
+          "Erdos1189.Dense.Kc.Extend.mk",
+          "ctor",
+          "type",
+          "Finset.instSetLike"
+        ],
+        [
+          "Finset.instSetLike",
+          "def",
+          "value",
+          "Finset.instSetLike._proof_1"
+        ],
+        [
+          "Finset.instSetLike._proof_1",
+          "thm",
+          "value",
+          "Multiset.Nodup.ext"
+        ],
+        [
+          "Multiset.Nodup.ext",
+          "thm",
+          "value",
+          "List.perm_ext_iff_of_nodup"
+        ],
+        [
+          "List.perm_ext_iff_of_nodup",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": true
+  },
+  "Erdos1189.Dense.Kc.Shared": {
+    "kind": "ind",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.KcSeat",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Kc.Shared",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Kc.Shared.mk"
+        ],
+        [
+          "Erdos1189.Dense.Kc.Shared.mk",
+          "ctor",
+          "type",
+          "Finset.instSetLike"
+        ],
+        [
+          "Finset.instSetLike",
+          "def",
+          "value",
+          "Finset.instSetLike._proof_1"
+        ],
+        [
+          "Finset.instSetLike._proof_1",
+          "thm",
+          "value",
+          "Multiset.Nodup.ext"
+        ],
+        [
+          "Multiset.Nodup.ext",
+          "thm",
+          "value",
+          "List.perm_ext_iff_of_nodup"
+        ],
+        [
+          "List.perm_ext_iff_of_nodup",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": true
+  },
+  "Erdos1189.Dense.Kc.Shared.reg": {
+    "kind": "thm",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.KcSeat",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Kc.Shared.reg",
+          "thm",
+          "type",
+          "Erdos1189.Dense.Kc.Shared"
+        ],
+        [
+          "Erdos1189.Dense.Kc.Shared",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Kc.Shared.mk"
+        ],
+        [
+          "Erdos1189.Dense.Kc.Shared.mk",
+          "ctor",
+          "type",
+          "Finset.instSetLike"
+        ],
+        [
+          "Finset.instSetLike",
+          "def",
+          "value",
+          "Finset.instSetLike._proof_1"
+        ],
+        [
+          "Finset.instSetLike._proof_1",
+          "thm",
+          "value",
+          "Multiset.Nodup.ext"
+        ],
+        [
+          "Multiset.Nodup.ext",
+          "thm",
+          "value",
+          "List.perm_ext_iff_of_nodup"
+        ],
+        [
+          "List.perm_ext_iff_of_nodup",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  },
+  "Erdos1189.Dense.Kl.Contract": {
+    "kind": "def",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.KlData",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Kl.Contract",
+          "def",
+          "value",
+          "Erdos1189.Dense.Kl.Input"
+        ],
+        [
+          "Erdos1189.Dense.Kl.Input",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Kl.Input.mk"
+        ],
+        [
+          "Erdos1189.Dense.Kl.Input.mk",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.supplyTags"
+        ],
+        [
+          "Erdos1189.Dense.supplyTags",
+          "def",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": true
+  },
+  "Erdos1189.Dense.Kl.Input": {
+    "kind": "ind",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.KlData",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Kl.Input",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Kl.Input.mk"
+        ],
+        [
+          "Erdos1189.Dense.Kl.Input.mk",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.supplyTags"
+        ],
+        [
+          "Erdos1189.Dense.supplyTags",
+          "def",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": true
+  },
+  "Erdos1189.Dense.Kl.Input.card": {
+    "kind": "thm",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.KlData",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Dense.Kl.Input.card",
+          "thm",
+          "type",
+          "Erdos1189.Dense.Kl.Input"
+        ],
+        [
+          "Erdos1189.Dense.Kl.Input",
+          "ind",
+          "constructor",
+          "Erdos1189.Dense.Kl.Input.mk"
+        ],
+        [
+          "Erdos1189.Dense.Kl.Input.mk",
+          "ctor",
+          "type",
+          "Erdos1189.Dense.supplyTags"
+        ],
+        [
+          "Erdos1189.Dense.supplyTags",
+          "def",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  },
+  "Erdos1189.Transport.Digits.Reached.start": {
+    "kind": "ctor",
+    "lean_summary": [
+      "Quot.sound",
+      "propext"
+    ],
+    "module": "Erdos1189.DigitStates",
+    "paths": {
+      "Classical.choice": [
+        [
+          "Erdos1189.Transport.Digits.Reached.start",
+          "ctor",
+          "type",
+          "Erdos1189.Transport.Digits.Reached"
+        ],
+        [
+          "Erdos1189.Transport.Digits.Reached",
+          "ind",
+          "constructor",
+          "Erdos1189.Transport.Digits.Reached.step"
+        ],
+        [
+          "Erdos1189.Transport.Digits.Reached.step",
+          "ctor",
+          "type",
+          "Finset.instPartialOrder"
+        ],
+        [
+          "Finset.instPartialOrder",
+          "def",
+          "value",
+          "Finset.instSetLike"
+        ],
+        [
+          "Finset.instSetLike",
+          "def",
+          "value",
+          "Finset.instSetLike._proof_1"
+        ],
+        [
+          "Finset.instSetLike._proof_1",
+          "thm",
+          "value",
+          "Multiset.Nodup.ext"
+        ],
+        [
+          "Multiset.Nodup.ext",
+          "thm",
+          "value",
+          "List.perm_ext_iff_of_nodup"
+        ],
+        [
+          "List.perm_ext_iff_of_nodup",
+          "thm",
+          "value",
+          "Classical.propDecidable"
+        ],
+        [
+          "Classical.propDecidable",
+          "def",
+          "value",
+          "Classical.choice"
+        ]
+      ]
+    },
+    "reachable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  },
+  "Erdos1189.Transport.Reply.dry": {
+    "kind": "ctor",
+    "lean_summary": [],
+    "module": "Erdos1189.Adaptive",
+    "paths": {
+      "Quot.sound": [
+        [
+          "Erdos1189.Transport.Reply.dry",
+          "ctor",
+          "type",
+          "Erdos1189.Transport.Reply"
+        ],
+        [
+          "Erdos1189.Transport.Reply",
+          "ind",
+          "constructor",
+          "Erdos1189.Transport.Reply.found"
+        ],
+        [
+          "Erdos1189.Transport.Reply.found",
+          "ctor",
+          "type",
+          "Erdos1189.Grid.Mask"
+        ],
+        [
+          "Erdos1189.Grid.Mask",
+          "def",
+          "value",
+          "Finset"
+        ],
+        [
+          "Finset",
+          "ind",
+          "constructor",
+          "Finset.mk"
+        ],
+        [
+          "Finset.mk",
+          "ctor",
+          "type",
+          "Multiset.Nodup"
+        ],
+        [
+          "Multiset.Nodup",
+          "def",
+          "value",
+          "Multiset.Nodup._proof_1"
+        ],
+        [
+          "Multiset.Nodup._proof_1",
+          "thm",
+          "value",
+          "List.Perm.nodup_iff"
+        ],
+        [
+          "List.Perm.nodup_iff",
+          "thm",
+          "value",
+          "List.Perm.pairwise_iff"
+        ],
+        [
+          "List.Perm.pairwise_iff",
+          "thm",
+          "value",
+          "List.pairwise_middle"
+        ],
+        [
+          "List.pairwise_middle",
+          "thm",
+          "value",
+          "forall_congr"
+        ],
+        [
+          "forall_congr",
+          "thm",
+          "value",
+          "funext"
+        ],
+        [
+          "funext",
+          "thm",
+          "value",
+          "Quot.sound"
+        ]
+      ],
+      "propext": [
+        [
+          "Erdos1189.Transport.Reply.dry",
+          "ctor",
+          "type",
+          "Erdos1189.Transport.Reply"
+        ],
+        [
+          "Erdos1189.Transport.Reply",
+          "ind",
+          "constructor",
+          "Erdos1189.Transport.Reply.found"
+        ],
+        [
+          "Erdos1189.Transport.Reply.found",
+          "ctor",
+          "type",
+          "Erdos1189.Grid.Mask"
+        ],
+        [
+          "Erdos1189.Grid.Mask",
+          "def",
+          "value",
+          "Finset"
+        ],
+        [
+          "Finset",
+          "ind",
+          "constructor",
+          "Finset.mk"
+        ],
+        [
+          "Finset.mk",
+          "ctor",
+          "type",
+          "Multiset.Nodup"
+        ],
+        [
+          "Multiset.Nodup",
+          "def",
+          "value",
+          "Multiset.Nodup._proof_1"
+        ],
+        [
+          "Multiset.Nodup._proof_1",
+          "thm",
+          "value",
+          "propext"
+        ]
+      ]
+    },
+    "reachable": [
+      "Quot.sound",
+      "propext"
+    ],
+    "root": false
+  }
+}
