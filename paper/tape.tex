@@ -1,0 +1,252 @@
+\section[Factored certificates]{Checking a minimum by local matrix identities}\label{sec:tape}
+
+Theorem~\ref{th:vouchers} needs only short positive certificates,
+but the separation pass can still use many groups. We now give a
+different certificate. Its verification time is polynomial in the
+printed representation and the numerical parameters $k,x,r$. There
+is no verification loop over all supports, placements, exponent
+words or points of the period. The size of an adequate representation
+is a separate issue. We give an unconditional bound on its width.
+
+\subsection{The two identities}
+Take $U=V_x$, $n=|U|$, $L=\lcm U$ and $q$ as in
+\eqref{eq:stock}. Fix an order on $U$. For each $i$ there are three
+input letters,
+\[
+   0\le e_i\le r+1,\qquad 0\le c_i\le i,\qquad 0\le z_i<i .
+\]
+The word $c$ skips $i$ at zero and marks it at $c_i-1$ otherwise.
+The digit word $z$ represents the integer
+$N(z)=\sum_{i\in U}z_i\prod_{j\text{ before }i}j$.
+These are the mixed-radix representations of the integers
+in $[0,\prod_{i\in U} i-1]$, by successive divisions.
+In particular they represent every residue modulo $L$.
+
+Propose $A\subseteq U$, $|A|=k$, with $x\in U$.
+For $C=\supp c$ let $J(e,c)$ be the indicator that
+$C\subseteq\supp e$ and
+\begin{equation}\label{eq:policy}
+      (|C|<k\ \text{and}\ C\not\subseteq A)
+        \quad\text{or}\quad (|C|=k\ \text{and}\ x\in C).
+\end{equation}
+The containment $C\subseteq\supp e$ is required in both cases.
+In $\mathbb F_q$ put
+\begin{align*}
+ h(c,z)&=\sum_{i\in C}\bbone_{\{N(z)\equiv c_i-1\bmod i\}},\\
+ g(e)&=\bbone_{\{|\supp e|>k\}}+
+       \sum_{p\mid L,\ p\ {\rm prime}}\bbone_{\{p^{v_p(L)}\nmid W(e)\}} .
+\end{align*}
+Whenever $J=1$, the integer hit count is at most $k$. The integer
+fault count is at most $k$ since every prime divisor is in $[2,k]$.
+Their reductions cannot hide a positive count. In particular
+$g(e)=0$ exactly on rows of $B_r(U,k)$.
+
+Supply three functions over $\mathbb F_q$, denoted by $w(b)$ for
+$0\le b_i\le r$, $Q(e)$ and $R(e,c,z)$. Now allow all words, with
+no support restrictions built into the alphabets. Set
+\[
+  \lambda(e,c,z)=J(e,c)\,h(c,z)\,R(e,c,z),\qquad
+  F(e)=\sum_c \lambda(e,c,0).
+\]
+Require
+\begin{align}
+  \lambda(e,c,z)&=\lambda(e,c,0) &&\text{for all }e,c,z,\label{eq:invar}\\
+  D_w(e)&=F(e)+g(e)Q(e)          &&\text{for all }e. \label{eq:resid}
+\end{align}
+Here the sum defining $D_w$ uses every neighbour in the full
+alphabet, even on rows with excessive support. Finally supply
+\begin{equation}\label{eq:reveal}
+        \text{one word } e^*\quad\text{with}\quad
+        \supp e^*\subseteq A,\qquad F(e^*)\ne 0.
+\end{equation}
+
+\begin{thm}[Factored criterion]\label{th:tape}
+Conditions \eqref{eq:invar}--\eqref{eq:reveal} hold for some
+functions if and only if $A$ is irreducible of height $x=m(k)$
+and depth $r$ is adequate at $(k,x)$. In particular use $r=k+1$
+for an unconditional characterization. The functions may be given
+as weighted layered programs.
+\end{thm}
+\begin{proof}
+Whenever $F(e)\ne0$, one of the terms is nonzero. Its marks obey
+\eqref{eq:policy} and cover all integers, since \eqref{eq:invar}
+forces $h(c,z)\ne0$ for every digit word. By \eqref{eq:reveal}
+this gives $C=A$ and $x\in A$. Moreover, \emph{every} winner of
+size at most $k$ has a balanced row in it with $D_w(e)\ne0$, by
+the argument of Theorem~\ref{th:one}. At such a row $g(e)=0$,
+so there is a winner in that support obeying \eqref{eq:policy}.
+For an irreducible this must be the irreducible itself. It follows
+that no proper subset of $A$ can win. An irreducible $k$-set of
+smaller height would lie in $U$ and violate \eqref{eq:policy}.
+Also $w$ satisfies \eqref{eq:one} with the true antichain, proving
+adequacy.
+
+Conversely, let $A$ be optimal and take $w$ from adequacy, extending
+it by zero wherever necessary. Every irreducible in the box through
+size $k$ obeys \eqref{eq:policy}. Define $Q(e)=D_w(e)/g(e)$ when
+$g(e)\ne0$, setting $Q=0$ otherwise. On the good rows with
+$D_w(e)\ne0$, the support contains a member of the antichain.
+Choose one such member and covering marks $c$ on it. Put
+$R(e,c,z)=D_w(e)/h(c,z)$ there for this $c$ and all $z$. Put zero
+elsewhere. The two identities follow. As $A$ covers, a suitable
+$e^*$ follows from the same evaluation argument. Finite tables
+always have weighted realizations, for instance by a sum of
+indicators of single words.
+\end{proof}
+More generally replace \eqref{eq:policy} by any policy on supports
+implying size at most $k$. Drop \eqref{eq:reveal}. At adequate
+depth the identities characterize precisely the policies obeyed by
+every irreducible through size $k$ in the pool. The minimal supports
+among the words with $F(e)\ne0$ are exactly those irreducibles,
+since every such word contains a winner and every irreducible
+gives such a word on its own support.
+\form{\lname{Tape.hits_cover}, \lname{fault_zero}, \lname{contributor},
+\lname{detects}, \lname{universal}, \lname{recover}, \lname{catalogue},
+\lname{implies_record}, \lname{at_depth}, \lname{same_depth},
+\lname{by_outputs} and \lname{returns}.}
+
+\subsection{Polynomial verification in the length of the description}
+A program supplies vectors $l,t$ and one matrix $M_i(a)$ for each
+site and letter, with value
+\[
+           l^{\top}\left(\prod_i M_i(a_i)\right)t
+\]
+in site order. Its width is the largest state dimension. One may
+use rectangular matrices, or pad with zeros to make dimensions
+uniform. Addition is by direct sum and pointwise multiplication by
+tensor product. Relabelling preserves the width. Summing out a local
+letter at every site amounts to summing the corresponding matrices
+before the multiplication, by distributivity.
+
+To test a resulting program for identical zero, start with the row
+$l^{\top}$. At each step push a basis of the current span
+through every letter matrix and retain a basis. By induction the
+span at each cut is precisely that of all prefix rows. Test the final
+basis against $t$. Equivalently one can supply square matrices
+$P_0,\ldots,P_n$ at the cuts and require
+\[
+  P_nt=t,\qquad P_{j-1}M_j(a)P_j=M_j(a)P_j,\qquad l^{\top}P_0=0,
+\]
+where $j$ indexes the sites in order. These checks are sufficient
+by induction from the right. If the function vanishes, take
+projections onto the spans of the possible suffix columns. This
+proves necessity. The verifier need not check idempotence separately.
+The span test uses $O(ndb^3)$ field operations for alphabet size at
+most $d$ and width $b$.
+
+Here are explicit small components for the two tests. Use $w_*,Q_*,R_*$
+for the input widths. On the $w$ program replace the matrix for a
+letter $a$ by the sum of those for $a$ and $a-1$, with zero outside
+the original alphabet. The result computes the neighbour sum.
+The origin has a two-state test. The support count uses $n+1$
+states. Each prime-power test uses a running remainder, of modulus
+at most $x$. Thus $g$ costs width at most $kx+n+1$ by addition.
+For a hit at $i$, combine a two-state test that $i$ was marked with
+a running remainder modulo $i$ for $N(z)$, subtracting $c_i-1$ at
+$i$. Sum these programs, of total width at most $2nx$.
+For $J$ keep a test for local containment, the count of marked
+sites and the two facts that a marked site outside $A$ occurs
+and $x$ is marked. One may use $12(n+1)$ states, including the
+separate summands of the two cases. The earlier product rules give
+width at most $H=24(n+1)nx R_*$ for $\lambda$. Subtracting its
+version frozen at digit zero gives the first test with width
+at most $2H$. With digit zero, sum over marks locally to get $F$,
+of width at most $H$. For the second test the width is at most
+\[
+                    w_*+H+(kx+n+1)Q_*+2 .
+\]
+The alphabet size never exceeds $(r+2)x(x+1)$. The one entry in
+\eqref{eq:reveal} is evaluated directly. Computing $\lcm U$ and
+the local increments needs only polynomially many bits, by
+$L\le\prod_{i\in U}i$. The prime-power components can be obtained
+by factoring the individual labels by trial division. There is
+no linear dependence on the numerical value of $L$ in building
+these tests, apart from costs already implicit in the input widths.
+\form{\lname{Register.sound}, \lname{complete}, \lname{test_iff},
+\lname{widths}, \lname{fold_score}, \lname{remainder_score},
+\lname{Tape.inspect_iff}, \lname{accept}, \lname{first_width},
+\lname{second_width}, \lname{letters_bound}. The projector identities
+and widths are formalized. The implementation and bit accounting
+use the usual explicit representation.}
+
+\subsection{How wide can a certificate have to be?}
+\begin{thm}[Universal width]\label{th:width}
+At any successful depth in Theorem~\ref{th:tape}, put
+$B_*=2^{n+1}(r+1)^{\floor{k/2}}$. There is a certificate with
+\[
+  w_*\le B_*,\qquad Q_*\le (2+B_*)L(n+1),\qquad R_*\le 2LB_* .
+\]
+At $x=m(k)$ and $r\le k+1$ these widths are at most
+$\exp(\tfrac12 k\log k+O(k))$.
+\end{thm}
+\begin{proof}
+First realize any function on words with fixed support $S$ of size
+$s\le k$, and zero elsewhere. Choose a pivot site with at most
+$\floor{k/2}$ active sites on each side. This is possible even for
+$s=0$ since $x\in U$. Use a state for every admissible left word,
+and a separate state for every admissible right word. The first
+vector selects all left states with weight one and the last selects
+all right states with weight one. Away from the pivot use diagonal
+tests of letter equality. At the pivot letter allow a transition
+from each left to each right state with weight the desired value
+on the concatenation. Give zero weight if the pivot letter is
+inadmissible. The result has width at most
+$2(r+1)^{\floor{k/2}}$. Summing over the supports costs at most
+$2^n$ copies.
+
+Use this construction for $w$, which may be zeroed on supports
+larger than $k$. It suffices to realize $w$ on the column alphabet.
+For $Q$, multiply $D_w$ by the reciprocal of $g$ with zero sent
+to zero. This last function is determined by the charge modulo $L$
+and a counter from $0$ to $n$, hence the second bound. For $R$, on
+each support separately, use the construction for the function
+$D_w(e)\bbone_{\{g(e)=0\}}$. Unless this is identically zero, one
+and the same marked irreducible inside that support works for
+\emph{every} nonzero entry on it. Multiply by a two-state test of
+the chosen decoration and a program for $1/h(c,z)$ with this fixed
+decoration. For the latter the remainder of $N(z)$ modulo $L$
+suffices. This gives the third bound. The asymptotic statement
+follows from $n\le x=O(k)$ and $\log L=O(\sqrt x)$, proved in
+Sections~\ref{sec:linear} and~\ref{sec:cost}. A middle transition
+matrix can be dense. The width estimate alone is not a time bound
+for finding the certificate or even for printing its entries.
+\end{proof}
+\form{\lname{Compression.hinge_score}, \lname{slab_value},
+\lname{cut}, \lname{single}, \lname{truncate}, \lname{reprice},
+\lname{account}, \lname{combined}, \lname{reclaim_score},
+\lname{balancing_score}, \lname{certificate}, \lname{no_loss},
+\lname{by_width} and \lname{returns}.}
+
+\paragraph{Producing a smaller record.}
+In the accompanying example the producer starts from the output
+of literal separation. It computes $Q=D_w g^{q-2}$ and
+$F=D_w-gQ$ by program operations, using Fermat inversion. Assign
+the remaining response to the first positive support that fits.
+This uses multiplication by a product of local indicators followed
+by subtraction to keep the unassigned part. For each such piece
+attach its fixed mark word and multiply by $h^{q-2}$. Find one
+nonzero entry by the basis method with the alphabets restricted
+outside $A$. None of these transformations needs a dense word table.
+
+The producer compresses each intermediate expression. At each cut,
+the matrix of its function with prefix and suffix words as indices
+is the product of the matrix of prefix rows and that of suffix
+columns. Its rank is therefore a lower bound on the state dimension.
+Restrict the state at each cut to a basis of reachable prefix rows
+and represent transitions in these bases. The prefix matrix now has
+full column rank. Do the dual operation from the right, retaining a
+basis of reachable suffix columns. Its dimension equals the rank
+of the product at the cut by the full column rank just obtained.
+Thus this two-pass reduction attains the cut ranks for the particular
+function and order. The universal bound above uses a different,
+explicit construction.
+
+For $k=6,x=24,r=1$ the example uses the ordered pool
+$(2,3,4,6,8,12,24)$ and the target of Example~\ref{eg:two}.
+One output has widths $(7,26,11)$, with $(43,926,310)$ nonzero
+transition entries, respectively. It shows the response $1$ at
+$(1,2,2,1,1,0,1)$. Files \lname{tape.py} and \lname{verify_tape.py}
+separate the producer and the stand-alone reader. The reader handles
+arbitrary printed transitions, including cancellation. These
+numerical details and the two-pass implementation are outside the
+formal proof.

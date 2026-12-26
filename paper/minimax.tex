@@ -1,0 +1,179 @@
+\section[The minimax formula]{A divisibility formula for all degrees in a box}\label{sec:minimax}
+
+There is more structure than the yes-or-no test reveals. From a single
+representation one can obtain an entire spectrum, and even minimize the
+ordered entries \emph{simultaneously} within each of a collection of
+ordinary matching problems. No further choice of residues occurs in this
+part of the argument.
+
+\subsection{How to obtain the input}
+Modify the rule of Section~\ref{sec:hunt} in two places. Test tops of
+\emph{all} sizes, and insert the promoted set even when it has degree
+$k$. Stop only on a round of all failures. Write $\mathrm{Gen}(k,x)$
+for the output collection.
+\begin{lem}[Complete learning]\label{le:all}
+This modification outputs $\calB_{k,x}$ in $1+|\calB_{k,x}|$ rounds.
+\end{lem}
+\begin{proof}
+Lemma~\ref{le:regions} works for any nonempty blocking sets, now of size
+at most $k$. Each successful round supplies a new basis member as before.
+If $G$ is missing, it lies in $U_x$ and is free by minimality for $\pto$.
+It leads to a top, which therefore has a winning subset of size $|G|\le k$.
+Thus only the complete basis can give a round of failures.
+\end{proof}
+The rule does not ask for all witnesses even for one top. It is also
+possible to use other constructions of the same basis
+(Section~\ref{sec:down} and Appendix~\ref{sec:fuse}). A small basis
+makes the number of rounds small. The work within a round can still
+be large.
+
+\subsection{The components}
+Let $\calF$ be any representation of $(k,x)$, and fix $j\le k$.
+Use $\calP_j=\{C\in\calF:|C|<j\}$. Let $\calH_j$ consist of the
+endpoints from \eqref{eq:clip} with $U=U_x$, $\calP=\calP_j$,
+\emph{before} the final trimming by $\pto$. Define
+\begin{align*}
+ \mathcal Q_j
+   &=\{(G,D):G\in\calF,\ |G|=j,\ D\in\calH_j,\ G\pto D\},\\
+ \mathcal M(G,D)
+   &=\{A\subseteq D:|A|=|G|,\ G\pto A\}.
+\end{align*}
+For a pair in $\mathcal Q_j$, this last collection is the family of
+bases of the transversal matroid presented by the sets
+$D\cap{\downarrow}\{g\}$ for $g\in G$. We use only the matching
+description, so no result about matroids is required.
+
+\begin{thm}[Exact decomposition]\label{th:decompose}
+\[
+ \{A\in\mathcal A_j:\max A\le x\}
+   =\bigcup_{(G,D)\in\mathcal Q_j}\mathcal M(G,D).
+\]
+\end{thm}
+\begin{proof}
+A set on the left has a predecessor $G$ in the representation.
+Its degree must equal $j$ by Lemma~\ref{le:transport}. The set is
+free of all smaller predecessors. Lemma~\ref{le:regions} puts it
+\emph{inside} an endpoint $D$, giving the pair on the right.
+Conversely an image $A$ wins by transfer. If a proper subset won,
+it would have a predecessor in $\calP_j$. This would give an arrow
+from a member of $\calP_j$ into $D$, which is impossible.
+In particular the argument excludes new placements on every deletion.
+\end{proof}
+The union can have overlaps. Counting its pairs or summing their
+numbers of bases would in general give the wrong count $I(j)$.
+
+For an implementation handling one $G$ at a time one may start the
+interval construction at $U_x\cap\low G$ instead. Every possible image
+is inside that set. Any blocker that cannot be matched there can be
+omitted. One may also drop endpoints of size below $j$ throughout that
+construction. These changes preserve exactly the union for this $G$.
+
+\subsection{A formula in order statistics}
+Write $[S]_a$ for the $a$-th smallest element of the finite integer
+set $S$ when $1\le a\le |S|$, and $[S]_0=0$. Define
+\begin{equation}\label{eq:beta}
+ \beta(G,D)=\max_{\varnothing\ne T\subseteq G}
+                [D\cap\low T]_{|T|}.
+\end{equation}
+All entries exist by Hall's inequalities. Write $D_{\le t}$ for the
+elements of $D$ at most $t$. From \eqref{eq:hall} we obtain
+\begin{equation}\label{eq:beta-test}
+ \beta(G,D)\le t\quad\Longleftrightarrow\quad G\pto D_{\le t}.
+\end{equation}
+Thus one may find $\beta$ by ordinary augmenting paths along the
+increasing list of labels, without evaluating the displayed maximum
+over subsets. A subset attaining \eqref{eq:beta} certifies the strict
+failure just below it.
+
+\begin{thm}[Spectrum and pointwise minimum]\label{th:minimax}
+For any representation, the spectrum at height $x$ is
+\begin{equation}\label{eq:spectrum}
+ E_j\cap[1,x]=
+ \bigcup_{(G,D)\in\mathcal Q_j}
+ \{d\in D\cap\low G: d\ge \beta(G,D)\}.
+\end{equation}
+In particular the following rule $\mathrm{HallValue}(k)$ gives the
+minimum at \emph{each} admissible size. Starting at $x=k+1$, form
+$\calF=\mathrm{Gen}(k,x)$. Double $x$ and repeat only if
+$\mathcal Q_k=\varnothing$. At the first nonempty step return
+\begin{equation}\label{eq:minimax}
+ \boxed{\displaystyle
+ m(k)=\min_{(G,D)\in\mathcal Q_k}\ 
+        \max_{\varnothing\ne T\subseteq G}[D\cap\low T]_{|T|}.}
+\end{equation}
+For $k<5$ return no value.
+\end{thm}
+\begin{proof}
+Every image has maximum in the indicated set by \eqref{eq:beta-test}.
+Conversely take such a $d$ and match $G$ into $D_{\le d}$. If $d$
+was unused, choose $g$ divisible by $d$ and move its image to $d$.
+This keeps the injection and realizes the proposed maximum. Apply
+Theorem~\ref{th:decompose}. Each component attains its own threshold by
+\eqref{eq:beta-test}, since no smaller value permits a matching.
+Thus the right side of \eqref{eq:minimax} is attained. If some set
+of lower height existed, it would be in the same box and hence in a
+component with threshold no greater than its height, a contradiction.
+Nonemptiness is equivalent to success in Theorem~\ref{th:learn}, so the
+same proof gives termination in at most $k$ doublings and $x<2m(k)$.
+\end{proof}
+\form{In \lname{Transport}, \lname{generators_ok}, \lname{generator_rep},
+\lname{component_iff}, \lname{terminal_description}, \lname{allHeights_iff},
+\lname{score_exact}, \lname{orders_iff}, \lname{hallValue_exact} and
+\lname{hallValue_eq}. The first slot of
+\lname{erdos_1189.parts.ii.answer} uses \lname{hallValue}.}
+
+\subsection{One representative minimizes every position}
+For each pair start with $D$ and visit its labels in decreasing order.
+Erase a label if an injection from $G$ still exists into the remaining
+set. Denote the output by $A_0$. It is itself an image, since any
+unused label of a final matching could have been erased at its turn.
+The following stronger property also gives a way to evaluate
+\eqref{eq:minimax}.
+
+\begin{thm}[Simultaneous optimality]\label{th:deficit}
+For every $t\ge0$,
+\[
+ |A_0\setminus[1,t]|=
+ \max_{T\subseteq G}\bigl(|T|-|D_{\le t}\cap\low T|\bigr).
+\]
+Consequently $[A_0]_i\le[A]_i$ for every $A\in\mathcal M(G,D)$ and
+$1\le i\le j$. In particular $\max A_0=\beta(G,D)$.
+\end{thm}
+\begin{proof}
+For any image at least the displayed deficit has to be matched above
+$t$. Set $Y=A_0\cup D_{\le t}$. For $r\in A_0$ above $t$, at the time
+$r$ was retained every member of $Y$ was available. Hence
+$G\not\pto Y-r$. By Hall's theorem and $G\pto Y$, some $T_r\subseteq G$
+has $|Y\cap\low{T_r}|=|T_r|$ with $r\in Y\cap\low{T_r}$. Call equality
+in this inequality tightness. If $S,T$ are tight then their union is
+tight. Indeed for $N(V)=Y\cap\low V$ we have
+\[
+ |S|+|T|=|N(S)|+|N(T)|
+ \ge |N(S\cup T)|+|N(S\cap T)|\ge |S|+|T|.
+\]
+Take the union of the $T_r$, allowing the empty union. Its neighbours
+in $Y$ include all labels of $A_0$ above $t$. Its deficit in $D_{\le t}$
+therefore equals their number. The assertion for every position follows
+by taking $t=[A]_i$.
+\end{proof}
+
+For minimization of any coordinatewise increasing function of the
+sorted list we can now trim $\calH_j$ by $\pto$ at the end. Indeed if
+$A$ is in the component of $(G,D)$ and $D\pto D'$ with $D'$ a top,
+match $A$ into $D'$ by composition. The resulting image is in the
+component of $(G,D')$ and is no larger in any position, since each
+entry went to a divisor. The representative there is at least as good.
+The same reasoning permits maximization of a decreasing function.
+In particular the largest reciprocal sum in the box is
+\[
+ \max_{(G,D)\in\mathcal Q_j}
+       \sum_{a\in A_0(G,D)}\frac1a
+\]
+when there is a component, with value zero otherwise. Taking $j=k$ and
+$x=M(k)$ gives a purely rational calculation of $R(k)$ for $k\ge5$.
+This last choice of $x$ need not be linear. The running time bound
+in Section~\ref{sec:cost} concerns $m(k)$. Different components can
+supply the winning values for different objectives.
+\form{\lname{Transport.greedy_deficit}, \lname{cheapest_earlier},
+\lname{Earlier.item}, \lname{selected_complete}, \lname{massAt_exact}
+and \lname{byMass_exact}.}

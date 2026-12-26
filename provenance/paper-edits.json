@@ -1,0 +1,52 @@
+{
+  "1189.tex": [
+    {
+      "current": "\\input{author}",
+      "original": "\\fancyfoot[L]{\\small\\sffamily\\color{muted}Research draft\\quad$\\cdot$\\quad December 2026}"
+    }
+  ],
+  "filters.tex": [
+    {
+      "current": "\\input{author}",
+      "original": "\\fancyfoot[L]{\\small\\sffamily\\color{muted}Research draft\\quad$\\cdot$\\quad December 2026}"
+    },
+    {
+      "current": "\\noindent{\\LARGE\\bfseries\\color{ink}How many placements survive local tests?\\par}\n\\authorblock\n",
+      "original": "\\noindent{\\small\\sffamily\\bfseries\\color{pine}NOTE ON THE COST COMPARISON IN SECTION 26}\n\\par\\medskip\n\\noindent{\\LARGE\\bfseries\\color{ink}How many placements survive local tests?\\par}\n\\medskip\n\\noindent{\\small\\sffamily\\color{muted}Supplementary paper argument\\quad$\\cdot$\\quad26 December 2026}\n\\bigskip\n"
+    }
+  ],
+  "meter.tex": [
+    {
+      "current": "\\input{author}",
+      "original": "\\fancyfoot[L]{\\small\\sffamily\\color{muted}Research draft\\quad$\\cdot$\\quad December 2026}"
+    },
+    {
+      "current": "\\noindent{\\LARGE\\bfseries\\color{ink}The cost of one minimum computation\\par}\n\\authorblock\n",
+      "original": "\\noindent{\\small\\sffamily\\bfseries\\color{pine}A COMPANION TO SECTIONS 3, 21, 22 AND 26}\n\\par\\medskip\n\\noindent{\\LARGE\\bfseries\\color{ink}The cost of one minimum computation\\par}\n\\medskip\n\\noindent{\\small\\sffamily\\color{muted}Executable proof and two comparisons\\quad$\\cdot$\\quad26 December 2026}\n\\bigskip\n"
+    },
+    {
+      "current": "\n\\input{decoding}\n\\end{document}\n",
+      "original": "\n\\end{document}\n"
+    }
+  ],
+  "opening.tex": [
+    {
+      "current": "\\markboth{Overview}{}\n\\noindent{\\color{ink}\\bfseries\\fontsize{21}{24}\\selectfont\nThe least maximum of an\\\\ irreducible covering set\\par}\n\\authorblock\n",
+      "original": "\\markboth{Overview}{}\n\\begin{flushleft}\n{\\sffamily\\bfseries\\color{ink}\\fontsize{22}{26}\\selectfont\nThe least maximum of an\\\\[1pt] irreducible covering set\\par}\n\\vspace{7pt}\n{\\sffamily\\color{pine}Exact rules, the leading constant and the four questions of Erd\\H os\\par}\n{\\small\\color{muted}AI-assisted research draft for independent review. See Section~\\ref{sec:trust}.}\n\\end{flushleft}\n\\vspace{4pt}\n"
+    },
+    {
+      "current": "paper proofs and implementations.\n\n\\smallskip\n\\noindent\\textbf{Accompanying papers.}\nFor a single measured computation read \\lname{meter.pdf},\nSections 1--4 and 13--20. They explain which lists the program\nexamines and which others can be recovered by rereading its data.\nSee \\lname{rate.pdf} for error estimates and \\lname{filters.pdf}\nfor the limitations of local tests on residues.\n\n\\smallskip\n\\noindent{\\small\\color{muted}AI-assisted draft for independent review.\nSee Section~\\ref{sec:trust} and \\lname{NOTICES.md} for contributions.}\n\\clearpage",
+      "original": "paper proofs and implementations.\n\\clearpage"
+    }
+  ],
+  "rate.tex": [
+    {
+      "current": "\\input{author}",
+      "original": "\\fancyfoot[L]{\\small\\sffamily\\color{muted}Research draft\\quad$\\cdot$\\quad December 2026}"
+    },
+    {
+      "current": "\\noindent{\\LARGE\\bfseries\\color{ink}A logarithmic saving for the least maximum and the cost of the search\\par}\n\\authorblock\n",
+      "original": "\\noindent{\\small\\sffamily\\bfseries\\color{pine}SUPPLEMENT TO THE LEAST MAXIMUM OF AN IRREDUCIBLE COVERING SET}\n\\par\\medskip\n\\noindent{\\LARGE\\bfseries\\color{ink}A logarithmic saving for the least maximum and the cost of the search\\par}\n\\medskip\n\\noindent{\\small\\sffamily\\color{muted}Mathematical argument and Lean guide\\quad$\\cdot$\\quad26 December 2026}\n\\bigskip\n"
+    }
+  ]
+}

@@ -1,0 +1,565 @@
+\section[Refined count]{The term of order \(k\) in the logarithm}\label{sec:second}
+
+This appendix proves the two estimates of \cite[Theorem~2]{prior}.
+It gives a different treatment of arbitrary orders and of the cost of
+encoding unordered sets. We draw on the methods of \cite{bbmst} for
+restricted covers and on the prime extensions in \cite{wijaya}.
+Both estimates now have proofs in Lean, including the passage from
+integer covers to the upper bound. The solution for $m(k)$ uses neither
+estimate.
+
+\subsection{The estimate}
+Write $L=\log k$, $X=\sqrt{kL}$, $W=1+\log L$ and
+$E=k(\log L)^2/\sqrt L$. For a prime $p$ and integer $e\ge1$ form
+an item $(p,e)$ with cost $c=p-1$, value $v_e=\log(1+1/e)$ and
+efficiency $\rho=v_e/c$. Order by nonincreasing efficiency, breaking
+ties consistently. Only finitely many items have efficiency above any
+fixed positive threshold. Let $F(t)$ be the total value in the first
+$t$ units of cost, with linear interpolation on an item, and $G_t$ the
+items taken completely. Put
+\[
+ J(k)=\int_0^k F(t)\,dt,\qquad
+ P(p,e)=\log(c!)+c\log e+\tfrac12 c v_e,\qquad
+ \tau=\sum_{e\ge1}v_e^2.
+\]
+\begin{thm}[Refined estimate]\label{th:refine}
+With these conventions,
+\begin{align}
+ \log I(k)&=J(k)-\sum_{(p,e)\in G_k}P(p,e)+O(E),\label{eq:finer}\\
+          &=J(k)-\tfrac12 k\log(k\log k)+C_* k+o(k),\label{eq:constant}\\
+ C_*&=\frac32+\frac12\log\tau-
+ \frac1\tau\sum_{e\ge1}v_e^2\log\bigl(v_e\sqrt{e(e+1)}\bigr).\notag
+\end{align}
+The exact area $J(k)$ is retained in both formulas.
+\end{thm}
+\form{In \lname{Erdos1189.Refined}, \lname{refined_estimate} and
+\lname{second_order}. Indices in the code are $(p,e-1)$.
+\lname{fullPrice} charges an item ending at $k$ in full.
+\lname{greedy_exact} identifies the finite definition of \lname{J}
+with the sum of trapezoids including the last fraction.}
+
+\subsection{Prices and the area}\label{sec:prices}
+Write $\lambda_t$ for the efficiency of the first item bringing the cost
+to or past $t>0$, and $D_t=1/\lambda_t$. The prefix just before this item
+contains every $\rho>\lambda_t$ and only $\rho\ge\lambda_t$. At integer
+$k$ it suffices to use $p\le k+1$, $e\le k$. Indeed the first $k$ binary
+items alone suffice, and among them the smallest efficiency
+$v_k\ge1/(k+1)$ dominates all omitted items by
+$1/(e+1)\le v_e\le1/e$ and $v_1<1$.
+In fact distinct efficiencies cannot coincide. Reduce the two costs
+by their gcd to coprime $a,b$. Equality would give
+$((e+1)/e)^b=((f+1)/f)^a$ for the two indices $e,f$.
+Comparing the reduced numerators and denominators shows that
+$e$ and $e+1$ are both positive $a$-th powers, so $a=1$.
+Likewise $b=1$, forcing equal costs and indices.
+For any finitely supported fractional choice $f_i$ with
+$0\le f_i\le1$, $\sum_i c_i f_i\le t$, one has
+\begin{align}
+ F(t)-\sum_i f_i v_i
+ &=\lambda_t\left(t-\sum_i c_i f_i\right)
+   +\sum_i(1-f_i)(v_i-\lambda_t c_i)_+ \notag\\
+ &\hspace{35mm}+\sum_i f_i(\lambda_t c_i-v_i)_+ .\label{eq:loss}
+\end{align}
+Here $v_i$ denotes the value of the item indexed by $i$. Subtract
+the common linear part of slope $\lambda_t$. The initial segment
+takes all positive excesses and no negative ones, proving the formula.
+This also gives the fractional knapsack bound used in the catalogue.
+
+We spell out the limiting argument since a logarithmic moment will be
+needed at the end. Write $N(y)=\#\{p:p-1\le y\}$ and
+\[
+ H(y)=\sum_{p-1\le y}(p-1),\qquad
+ M(y)=\sum_{p-1\le y}(p-1)\log\frac{y}{p-1}.
+\]
+The prime number theorem gives $N(uX)\sim 2u\sqrt{k/L}$ for fixed
+$u>0$, and $N(y)\log y\ll y$ for $y\ge1$. Consequently
+\begin{equation}\label{eq:band}
+ H(uX)/k\longrightarrow u^2,\qquad M(uX)/k\longrightarrow u^2/2.
+\end{equation}
+For details, divide $(0,y]$ into intervals $(qy,y]$ and their
+geometrically scaled copies with ratio $0<q<1$. On each interval
+bound its contribution to $H$ between the count of primes there
+times the two endpoints. With $y=uX$ the geometric sums after
+division by $k$ give bounds $2qu^2/(1+q)$ and $2u^2/(1+q)$.
+For $M$ use
+\[
+  \log(1/q) H(qy)\le M(y)-M(qy)\le\log(1/q) H(y).
+\]
+The limiting bounds become $u^2\log(1/q)/(1-q^2)$ and this same
+quantity times $q^2$. Both calculations can first be stopped after
+$m$ intervals. Each leftover is bounded by $q^my\,N(q^my)$ since
+$x\log(y/x)\le y$ for $0<x\le y$. Its normalized limsup tends to
+zero as $m\to\infty$. Now let $q\uparrow1$.
+
+For $d>0$ put $\calB(d)=\{i:c_i\le d v_i\}$. With $d=uX$,
+the cost of $\calB(d)$ divided by $k$ tends to $\tau u^2$. More
+generally for bounded weights $w_e$,
+\begin{align}
+ \frac1k\sum_{\calB(d)}c_i w_{e_i}
+      &\longrightarrow u^2\sum_{e\ge1}v_e^2w_e,\notag\\
+ \frac1k\sum_{\calB(d)} c_i\log(d\rho_i)
+      &\longrightarrow u^2\tau/2. \label{eq:moving}
+\end{align}
+At fixed $e$ apply \eqref{eq:band} to $y=dv_e$. To sum the
+limits, use $N(y)\le y$ and $\log d=\log y-\log v_e$ to get
+$N(y)\log d\ll y(1+\log(e+1))$. Both sums for a given $e$ are
+bounded in absolute value by a constant times $yN(y)$. After
+division by $k$ this is $O_u(e^{-3/2})$ uniformly for large $k$.
+The formal argument needs only weights in $[0,1]$.
+
+Write $D=D_k$, $\lambda=\lambda_k$ and $G$ for the prefix just before
+the crossing item. If $d<D$ then $\calB(d)\subseteq G$, and
+$\calB(D)$ includes the crossing item as well as $G$. Comparing
+with fixed multiples of $X$ on either side of $1/\sqrt\tau$ gives
+$D/X\to1/\sqrt\tau$. Monotonicity extends this to real arguments.
+Integrating the slope and then the resulting equivalent gives
+\begin{equation}\label{eq:J}
+ D_t\sim\sqrt{t\log t/\tau},\quad
+ F(t)\sim2\sqrt{\tau t/\log t},\quad
+ J(t)\sim\frac{4\sqrt\tau}{3}\frac{t^{3/2}}{\sqrt{\log t}}.
+\end{equation}
+The two integrations here, useful for the catalogue, follow by
+differentiating the comparison functions and bounding the tails.
+The Lean refinement uses the first limit on integer arguments and
+finite area identities in place of integration.
+\form{\lname{true_price}, \lname{annuli}, \lname{H_limit}, \lname{M_limit},
+\lname{tail_uniform}, \lname{paid_limit}, \lname{log_limit},
+\lname{expense_limit}, \lname{radius_limit}. The prime number theorem
+is the one used in \lname{Count1189.primeLimit}.}
+
+\subsection{A quadratic bound valid for every order}\label{sec:quad}
+Let $A$ be a list of different items with total cost at most $k$.
+Write $V_i$ for the sum of values before item $i$, $V$ for the
+sum of all values, $m=k-\sum_A c_i$ and
+\[
+ T(A)=\sum_{i\in A}c_i(V_i+v_i/2)+mV.
+\]
+Extend the interpolated graph horizontally for the $m$ unused units.
+For a price vector $r$ define
+\[
+ B(A,r)=\sum_{i,j\in A}c_ic_j\max(r_i,r_j)+2m\sum_{i\in A}c_i r_i.
+\]
+Then $2T(A)\le B(A,\rho)$ with equality for the sorted order,
+by considering each unordered pair and the diagonal. For $r\ge0$
+the expression is nondecreasing under adding items that fit.
+Indeed a new item of weight $c$ replaces $c$ units of price zero
+in the gap. Equivalently, append a dummy item of weight $m$ and
+price zero to express $B$ solely as a double sum.
+
+Fix $d>D$ and call the items in $\calB(d)$ good. Let
+$\Delta=k-\sum_{i\in A\cap\calB(d)}c_i$, including unused capacity.
+\begin{lem}\label{le:loss}
+For every such order,
+\[
+ T(A)+\tfrac12(\lambda-1/d)\Delta^2\le J(k).
+\]
+\end{lem}
+\begin{proof}
+With the dummy item included, expand each maximum as
+\[
+ \lambda+\max\{(r_i-\lambda)_+,(r_j-\lambda)_+\}
+       -\min\{(\lambda-r_i)_+,(\lambda-r_j)_+\}.
+\]
+The positive excess sum is at most $B(G,(\rho-\lambda)_+)$, since $G$
+contains all items of strictly positive excess and extra zero prices
+are harmless. The subtracted sum is at least
+$(\lambda-1/d)\Delta^2$ by taking both indices among the bad or
+unused units. Finally
+\[
+ 2J(k)=\lambda k^2+B(G,(\rho-\lambda)_+)
+       =B(G,\rho)+\lambda\bigl(k-\sum_G c_i\bigr)^2
+\]
+by integrating the last fraction with slope $\lambda$. This proves
+the lemma, including exact fills and ties.
+\end{proof}
+\form{\lname{bid_next}, \lname{twice_le}, \lname{split_bid},
+\lname{liability_ge}, \lname{separation}, \lname{order_bound},
+\lname{deficit}, \lname{greedy_exact}.}
+
+\subsection{Lower bound at every size}
+Remove the last item of $G$, retaining the cost $s$ and value $V$.
+For large $k$ the deleted item exists. Each item of $G$ and the
+crossing item has $ce\le D$. Thus $2\le k-s\le 2D$, and the
+retained value satisfies $V\ge s/D\ge\log(2(k+1))$ eventually.
+
+Use the prime extensions in Section~\ref{sec:count} in this order.
+At a step $(p,e)$ with preceding value $V_i$, the number of new
+divisors is $b=\exp(V_i)/e$, since exponents at each prime occur in
+their natural order. Choose any $c$ of these divisors. This is possible
+because all smaller primes precede the first occurrence of $p$.
+For the $j$-th prime, $b\ge 2^{j-1}\ge p-1$, the last inequality
+following by induction from Bertrand's postulate.
+
+Write $P'_i$ for $P_i$ with $\log(c_i!)$ replaced by
+$c_i(\log c_i-1)$. The error in this replacement lies in
+$[0,1+\log c_i]$ by summing bounds on increments, or by integral
+comparison. There are at most $D\log(k+1)$ items in $G$, since
+at exponent $e$ the count is at most $Dv_e$. This factorial error
+therefore totals $O(DL^2)$. The cost of sampling without replacement
+is also $O(DL^2)$. If $b\ge k^2$, use
+\[
+ \log\binom bc\ge c\log(b+1-c)-\log(c!)
+         \ge c\log b-\log(c!)-2c/k.
+\]
+Otherwise $V_i\le3L$ and the loss is at most $2cL$. All these steps
+together have cost at most $D(3L+1)$ since $c_i\le Dv_i$ and
+$v_i\le1$. This argument controls the entire early segment even when
+the condition on $b$ changes more than once.
+
+Append $k-s-2$ free binary steps, each contributing at least
+$V-\log(k+1)$ to the logarithm. Indeed the odd divisor count stays
+unchanged and is at least $\exp(V)/(k+1)\ge2$. Append one more binary
+step with a new divisor different from the new full period, and
+adjoin that period as the anchor. All $k$ labels are distinct and
+the extension argument proves irreducibility under every reassignment.
+Removing the fixed anchor and reading the layers by divisibility
+recovers every choice.
+
+The retained steps contribute at least the area through $s$ minus
+their $P_i'$ and $O(DL^2)$. The omitted portion of the area equals
+$(k-s)V+O(D)$ since it spans at most two items of value at most one.
+Also $V\le D\log(k+1)$, and the single removed item has $P'_i\ge-c_i$.
+Including the two terminal labels, the finite bound proved in Lean is
+\begin{equation}\label{eq:lowerlog}
+ \log I(k)\ge J(k)-\sum_{i\in G}P'_i-25DL^2
+\end{equation}
+for $k>0$, $L\ge1$, $D(5+\log(k+1))\le k$. Indeed these
+hypotheses ensure that the prefix exists, that $s/D\ge
+\log(2(k+1))$ and that $\log(k+1)\le2L$. The factorial losses
+are at most $4DL^2$ since $|G|\le2DL$. The two sampling losses
+are at most $2s/k\le 2DL^2$ and $2LD(3L+1)\le8DL^2$.
+The two omitted trapezoids rise above the constant extension
+by at most $2D$ in area, and the negative of the removed price
+costs at most $D$. With $r=k-s\le2D$, the terminal loss
+$2V+(r-2)\log(k+1)$ is at most $8DL$. This gives the stated $25$.
+\form{\lname{sufficient}, \lname{append_at}, \lname{large_choose},
+\lname{charge_choose}, \lname{build_prefix}, \lname{finish_binary},
+\lname{many_to_count}, \lname{allowance_bound}, \lname{dropped}, \lname{refined_lower}.}
+
+\subsection{How to find representatives of low arity}
+During a restriction of a covering placement, arity means the number
+of coordinates still specified by a row. A coordinate is active if
+some remaining row specifies it. Keep the original $k$ throughout.
+Round each of
+\[
+ d_0=10 L,\quad s_0=b_1=\sqrt k/L^5,
+ \quad a=10\sqrt k
+\]
+up to an integer. A coordinate is heavy when it occurs in more than
+$k/L^{12}$ rows of arity two. At any restriction there are at most
+$2L^{12}$ heavy coordinates. To represent a letter at a coordinate a
+row must prescribe that letter there.
+
+\begin{lem}\label{le:short}
+In a product covered by at most $k$ rows of positive arity, for large
+$k$ some active coordinate has the following properties.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item At most one letter lacks a representative of arity $\le d_0$.
+\item Fewer than $s_0$ lack a representative of arity $\le2$.
+\item If the coordinate is light, fewer than $b_1$ lack a unary
+representative or a binary one with heavy partner.
+\item Fewer than $a$ lack a unary representative.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Otherwise choose a failed condition at each active coordinate and
+restrict its alphabet to $2,s_0,b_1,a$ deficient letters, respectively.
+Discard rows asking for a letter outside the lists. Let $t_j$ be the
+retained size at $j$, and give a surviving row with remaining support $H$ the weight
+\[
+                  w(H)=(4/3)^{|H|}\prod_{j\in H}t_j^{-1}.
+\]
+Weights are counted with multiplicity. No unary row survives.
+Rows touching a coordinate of type (a) have $|H|>d_0$ and contribute
+a total at most $k(2/3)^{d_0}=o(1)$. For the others all lists have
+at least $s_0$ entries eventually. Those with $|H|\ge3$ therefore
+contribute at most $k(4/(3s_0))^3=o(1)$.
+
+Surviving pairs can use only types (c) and (d). When (c) occurs,
+both endpoints are light. At any coordinate pairs with both endpoints
+light contribute at most $(k/L^{12})(4/(3b_1))^2=o(1)$. The other pairs
+have type (d) at both ends and contribute at most $k(4/(3a))^2$.
+Each of these four bounds is at most $1/16$ for large $k$.
+Thus the incident weight at any coordinate is at most $1/4$.
+
+Here is a direct local lemma argument, in the spirit of \cite{lll}.
+Let $N(T)$ count all full words on the lists avoiding the rows whose
+supports are contained in $T$. For $j\in T$ we claim
+$N(T-j)\le(4/3)N(T)$, by induction on $|T|$. Each newly imposed
+row on $j\in H\subseteq T$ can remove at most
+$N(T\setminus H)/\prod_{u\in H}t_u$ words. Indeed change its letters
+on $H$ arbitrarily in a removed word. All resulting words are counted
+by $N(T\setminus H)$, and the original is recovered by restoring
+the prescribed letters. The induction hypothesis from $T-j$ down to
+$T\setminus H$ makes the loss at most $w(H)N(T-j)$. Summing gives
+the claim, since $N(T)\ge(3/4)N(T-j)$. As $N(\varnothing)>0$, some
+word avoids all rows, a contradiction.
+\end{proof}
+At the resulting coordinate pick the best available representative of
+each letter according to the nested classes in reverse order, omitting
+one worst letter. Thus for an alphabet of size $p$ there are $p-1$
+different representatives all of arity at most $d_0$. The numbers
+above arities two and one are below $s_0$ and $a$ respectively.
+At a light split fewer than $b_1$ are outside the class in (c).
+\form{In \lname{Incidence}, \lname{loss_factor}, \lname{surviving},
+\lname{quiet}, \lname{row_risk}, \lname{coarse_bound},
+\lname{pick_digit}, \lname{batch_exists}. The four finite inequalities
+are proved in \lname{Refined.Window.scales}.}
+
+\subsection{Ordering the digits without a traversal tree}
+We give a different proof of the prefix bound used in \cite{prior}.
+Keep the original marks throughout. To \emph{avoid} an index on
+a set $T$ of coordinates is to disagree with its marks on at least
+one coordinate that the index reads in $T$. Write $N_E(H)$ for the
+indices of $E$ touching $H$, $n_E(H)=|N_E(H)|$ and
+$c(H)=\sum_{j\in H}(p_j-1)$ for the slot count.
+
+\begin{lem}[Preserving Hall inequalities]\label{le:reserve}
+Suppose $n_E(H)\ge c(H)$ for every $H\subseteq T$. If some
+assignment on $T$ avoids all of $C\subseteq E$, there is one
+avoiding $C$ whose avoided indices $Y\subseteq E$ still satisfy
+$n_Y(H)\ge c(H)$ for every $H\subseteq T$.
+\end{lem}
+\begin{proof}
+Maximize $|Y|$ subject to $C\subseteq Y$. Otherwise take an
+inclusion-minimal deficient $H$. There is an additional index
+$i\in N_E(H)\setminus Y$. For each nonempty $W\subseteq H$,
+among $N_Y(H)$ the number reading a nonempty subset of $W$ when
+projected onto $H$ is
+\[
+ n_Y(H)-n_Y(H\setminus W)<c(H)-c(H\setminus W)=c(W).
+\]
+Even after adding $i$ this number is at most $c(W)$. For empty $W$
+the count is zero. Thus these indices match to slots of $H$, by
+Hall's theorem applied to indices and their sets of slots. Use
+each digit to avoid all letters matched there. Changing only $H$
+now avoids all of $Y$ and also $i$, contradicting maximality.
+\end{proof}
+
+After choosing the first $t$ coordinates, let $E_t$ be all
+indices whose supports are contained in those coordinates
+(the complete indices) together with all representatives chosen
+at those $t$ steps. Count each index only once.
+\begin{lem}[Prefix bound]\label{le:prefix}
+We can order the coordinates and choose the representatives above
+so that $|E_t|\ge\sum_{i\le t} c_i$ at every step, where
+$c_i=p_i-1$ is the number chosen at step $i$.
+\end{lem}
+\begin{proof}
+Maintain all Hall inequalities of Lemma~\ref{le:reserve} on the
+seen coordinates $T$, starting with the empty set. When a coordinate
+is unseen the complete rows are a proper subfamily, so their fixed
+marks can be avoided. Choose the assignment on $T$ from that lemma.
+The surviving rows, restricted to the remaining coordinates, cover
+and all have positive arity. Apply Lemma~\ref{le:short} and select
+the new representatives there. They are disjoint from the avoided
+set $Y$. Every old subset of coordinates has enough neighbours in
+$Y$, and adding the new coordinate contributes its full complement
+of new representatives. Completing other rows can only help.
+This proves the invariant, hence the bound. The assignments on $T$
+may be chosen afresh at each step.
+\end{proof}
+
+At step $i$ allocate $c_i$ fresh indices from $E_i$. Give priority
+to \emph{all} the current representatives not previously allocated.
+The bound and monotonicity of $E_i$ guarantee enough indices, and
+any fillers are complete since all earlier representatives are already
+allocated. Allocate the leftover indices at the end.
+Let $Q$ count the nonunary selections with multiplicity. At most
+$2Q$ step slots fail to be current unary selections. In fact each
+unary selection is complete at its step and can never be selected
+again. Thus at least $\sum_i c_i-Q$ distinct indices are selected.
+At a first selection the index was not previously complete, so
+is allocated at once. There are at most $Q$ filler slots and at most
+$Q$ nonunary selections to charge. The argument avoids an ambiguity
+in \cite[Section~7]{prior}, where an index selected earlier need not
+have been allocated at its first selection under the priority rule
+used there.
+
+Across all steps a given index can occur as a binary row only
+with one pair of coordinates, since the sets of its remaining
+coordinates are nested. Consequently there is one list of at most
+$2L^{12}$ coordinates containing every coordinate ever heavy. Count
+the endpoints of those pairs over the original indices.
+\form{\lname{Incidence.improve}, \lname{reserve_slots},
+\lname{continuation}, \lname{timeline_exists}, \lname{alloc_exists},
+\lname{chosen_or_complete}, \lname{count_fresh}, \lname{double_charge},
+\lname{charge_certificate}, \lname{heavy_total}.}
+
+\subsection{An unordered code using only prime names}\label{sec:unordered}
+Consider any order furnished by Lemma~\ref{le:prefix}. Its $n$ digit
+positions have primes $p_i$. Write $e_i$ for the occurrence number of
+$p_i$ up to and including $i$. This is a count in the observed order.
+Use the distinct items $(p_i,e_i)$ for the list $A$ in
+Lemma~\ref{le:loss}. The total cost is less than $k$ by the cutoff
+argument. Besides the sequence of primes, record a set $H$ consisting
+of the prime names of the heavy coordinates on the common list. We have
+$|H|\le 2L^{12}$. There is no need to specify the actual digit positions
+within a prime, or the marks. An integer label is the product of the
+primes of the positions it reads, with multiplicities.
+
+At step $i$ there are at most $\exp(V_i)$ products from subsets of
+earlier positions. Indeed for any prime seen $j$ times there are
+$j+1$ possible multiplicities. At an end slot the same bound is
+$\exp(V)$. Here are three overlapping alphabets of integers for step
+$i$. Use the first applicable alphabet for each integer.
+\begin{description}[leftmargin=2em]
+\item[Regular.] Include exactly $e_i$ copies of $p_i$ in the product,
+and allow any multiplicities from the earlier positions at other
+primes. This gives at most $\exp(V_i)/e_i$ choices. Set the charge to
+zero.
+\item[Ordinary.] Put $\alpha=100W$. Use this alphabet only if
+$e_i(|H|+2)L\le\exp(\alpha)$. Multiply a product from earlier
+positions by $1$, $p_i$ or $p_i q$ for $q\in H$. Charge $\alpha$.
+\item[General.] Put $\beta=100L^2$. Multiply a product from earlier
+positions by any integer between zero and $(k+1)^{d_0}$ inclusive.
+Charge $\alpha+\beta$.
+\end{description}
+Every allocated integer is in the general alphabet, since a
+representative has at most $d_0$ positions left including the current
+one, and other allocated rows are complete by the end of the step.
+When $p_i>a$, some current representative is unary, since fewer than
+$a$ are nonunary among the $p_i-1$ chosen. Its support contains all lower
+digits of the same prime. Hence those have already appeared. Applying
+this at every step with that prime shows that the order there is
+natural. In particular every unary representative allocated at such a
+step belongs to the regular alphabet.
+
+Write $w(x)=\exp(-\text{charge of }x)$ for a label in the union.
+For large $k$, $(k+1)((k+1)^{d_0}+1)L\le\exp(\beta)$, whence
+\[
+  \sum_x w(x)
+  \ \le\ \frac{\exp(V_i)}{e_i}(1+2/L)
+  \ \le\ \exp(V_i-\log e_i+2/L).
+\]
+In this bound one may sum the three contributions separately since
+overlaps were assigned to the first alphabet. For a finite alphabet
+with nonnegative weights,
+\[
+  c!\sum_{|R|=c}\prod_{x\in R}w(x)\le\left(\sum_x w(x)\right)^c .
+\]
+To see this, distinguish one element of $R$ and erase it. The resulting
+pair determines the pointed set. Allowing that element also to occur
+in the smaller set only increases the sum. Induct on $c$.
+
+A code consists of the unordered sets of allocated integers at each
+step and the remaining set at the end. Taking their union recovers
+the support. It is enough that each support has some code of bounded
+charge. No uniqueness in the choice of a cover, order or allocation
+is required. Multiply the weight bounds, using $\exp(mV)$ for the
+end set. If the total charge is at most $U$, every such code contributes
+at least $\exp(-U)$. Thus for the fixed header the logarithm of the
+number represented is at most
+\begin{equation}\label{eq:code}
+ T(A)-\sum_{i\in A}P'_i+2k/L+U.
+\end{equation}
+For fixed length $n$ there are at most $(k+2)^n2^n$ headers and there
+are at most $k+1$ lengths. Hence it suffices to add
+$\log(k+1)+n\log(k+2)+n\log2$ to \eqref{eq:code} and take the
+maximum over the occurring headers.
+\form{\lname{support_product}, \lname{read_row}, \lname{Route.volume},
+\lname{Reading.order}, \lname{Reading.plain_slot}, \lname{Reading.fallback},
+\lname{Route.row_charge}, \lname{subtotal_bound}, \lname{mail_budget},
+\lname{Route.for_header}, \lname{decide_length}.}
+
+\subsection{Uniform costs, with no discarded orders}\label{sec:uniform}
+Choose $d=D(1+L^{-3})$. Here and below $D\asymp d\asymp X$. Keep the
+notation of Lemma~\ref{le:loss}. The number $g$ of good items is at
+most $d\log(k+1)$ by summing $dv_e$ over $e\le k$. Thus $n\le g+\Delta$.
+At each prime the good items have total cost at most $d$, because
+$ce\le d$ for each of them. In particular the total on $p\le a$ is
+at most $d\pi(a)=O(k/\sqrt L)$. For $p>a$, necessarily $e\le d/a\le L$
+eventually. At fixed $e$ there are at most $O(dv_e/L)$ such items,
+using $N(dv_e)$ and $\log(dv_e)\ge L/2$ whenever any occur. Consequently
+\[
+  Q\le\Delta+d\pi(a)+O(a d W/L)
+    =O(\Delta+kW/\sqrt L).
+\]
+The term $\alpha$ in the charges occurs at most $2Q$ times plus
+the cost at $p\le a$, giving $O(\Delta+kW/\sqrt L)$ occurrences in all.
+
+For good steps with $p_i>b_1$, the ordinary alphabet is available.
+Indeed $e_i\le d/b_1=O(L^{11/2})$, and $|H|+2=O(L^{12})$.
+A filler only needs multiplier $1$ or $p_i$. A binary row chosen at a
+light coordinate with heavy partner needs $p_iq$ with $q\in H$.
+Thus at light steps fewer than $b_1$ rows require a general multiplier,
+and at heavy steps fewer than $a$ do. Even counting all small and bad
+steps in this class, the total number of $\beta$ charges is at most
+\[
+  \Delta+d b_1+g b_1+2L^{12}a.
+\]
+It is the number of heavy \emph{coordinates}, before mapping to prime
+names, that bounds the number of heavy steps here. Including the
+header and the $2k/L$ in \eqref{eq:code}, all extra costs are
+$O(E+\Delta L^2)$. In particular the last display times $\beta$
+is $O(k/L+\Delta L^2)$.
+\form{\lname{Reading.pair_tail}, \lname{Reading.rough_light},
+\lname{Reading.rough_sum}, \lname{Reading.single_budget},
+\lname{Reading.tail_budget}, \lname{Route.tall_bound},
+\lname{Route.groups}, \lname{Window.rules}, \lname{Window.rateGroups}.}
+
+We transfer prices to $G$ while keeping the square loss.
+For $d>0$ define
+\[
+ B_e=\log(e v_e)+v_e/2,\qquad
+ b_i(d)=c_i(1-B_{e_i}+\log(d\rho_i)),\qquad
+ U(d)=\sum_{i\in\calB(d)} b_i(d).
+\]
+We have $|B_e|\le1$ by $1/2\le e v_e\le1$ and $0<v_e\le1$.
+Thus $b_i(d)$ is nonnegative on $\calB(d)$ and increases with $d$.
+Exactly $P'_i=c_i\log d-b_i(d)$, and always $P'_i\ge-c_i$.
+Charging only the good items precisely gives
+\[
+ \sum_A P'_i\ge k\log d-U(d)-\Delta(1+\log d).
+\]
+Combining with \eqref{eq:code} and Lemma~\ref{le:loss} gives
+\[
+ \log I(k)\le J(k)-k\log d+U(d)+O(E)
+   +\sup_{\Delta\ge0}\left\{O(\Delta L^2)-\frac{\Delta^2}{2dL^3}\right\},
+\]
+where the $O(\Delta L^2)$ denotes a fixed constant times $\Delta L^2$.
+Here $\lambda-1/d=1/(dL^3)$ exactly. Completing the square bounds
+the supremum by $O(dL^7)=o(k/L)$.
+
+Finally $G\subseteq\calB(d)$. Items of $\calB(d)\setminus G$ have
+$Dv_e\le c\le dv_e$, so $b_i(d)\le3c_i$. For each $e$ the number
+of integer costs in this interval is at most $1+D/L^3$. Their
+combined cost, summed over $e\le d\le k$, is at most
+\[
+   (1+D/L^3)d\log(k+1)=O(k/L).
+\]
+This handles every possible tie without any hypothesis on primes
+in short intervals. As the prefix costs less than $k$,
+$U(d)-k\log d\le-\sum_G P'_i+O(k/L)$.
+Replacing the prefix prices by $\sum_{G_k}P_i$ costs $O(DL^2)$,
+including the crossing item if it fits exactly. Together with
+\eqref{eq:lowerlog} this proves \eqref{eq:finer}.
+\form{\lname{Route.toll}, \lname{Route.overall}, \lname{all_orders},
+\lname{Window.rate_eq}, \lname{Window.rebate}, \lname{Window.log_upper},
+\lname{Window.edge_total}, \lname{Window.close}, \lname{Window.return_price},
+\lname{Window.uniform}, \lname{refined_estimate}.}
+
+\subsection{Extracting the constant}
+The error $E$ is $o(k)$. By \eqref{eq:moving} applied to
+$(1-B_e)/2$ and the logarithmic moment, for fixed $u>0$ we have
+\[
+ U(uX)/k\longrightarrow
+     u^2\sum_{e\ge1} v_e^2(1-B_e)+u^2\tau/2.
+\]
+For $u_-<1/\sqrt\tau<u_+$ positive and fixed, eventually
+\[
+ U(u_-X)\le \sum_{i\in G} b_i(D)\le U(u_+X).
+\]
+Indeed $\calB(u_-X)\subseteq G\subseteq\calB(u_+X)$ and benefits
+increase from nonnegative values. Let the endpoints approach
+$1/\sqrt\tau$. Since the prefix costs $k+O(D)$ and
+$\log D=\tfrac12\log(kL)-\tfrac12\log\tau+o(1)$,
+substitution into \eqref{eq:finer} gives \eqref{eq:constant}, using
+$B_e=\log(v_e\sqrt{e(e+1)})$. The series is absolutely convergent.
+This is an additive $o(k)$ in the logarithm. A multiplicative
+equivalent for $I(k)$ would require error $o(1)$ there. Replacing
+$J(k)$ merely by its leading equivalent \eqref{eq:J} is insufficient
+at this precision.
+\form{\lname{payout_limit}, \lname{error_small}, \lname{lower_open},
+\lname{upper_open}, \lname{residual_limit}, \lname{term_summable},
+\lname{coefficient_exact}, \lname{second_order}.}

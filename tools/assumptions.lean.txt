@@ -1,0 +1,103 @@
+import FCBridge
+import Lean.Util.CollectAxioms
+
+/- Supplementary inventory reader. Outside the proof import graph.
+   Reverse the syntactic references first. A traversal from each postulate
+   handles cycles without consulting any cached axiom summary.
+   Read summaries only afterwards to print explicit discrepancy paths. -/
+open Lean
+namespace LocalAssumptions1189
+
+abbrev Edges := Std.HashMap Name (List Name)
+abbrev Parents := Std.HashMap Name Name
+
+def backwards (reverse : Edges) (a : Name) : Parents := Id.run do
+  let mut via : Parents := {}
+  via := via.insert a a
+  let mut todo := [a]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    for m in reverse.getD n [] do
+      if via.contains m then continue
+      via := via.insert m n
+      todo := m :: todo
+  return via
+
+def path (via : Parents) (src dst : Name) : String := Id.run do
+  let mut n := src
+  let mut ns := [toString n]
+  while n != dst do
+    n := via[n]!
+    ns := n.toString :: ns
+  return String.intercalate "\t" ns.reverse
+
+def links (c : ConstantInfo) : Array Name := Id.run do
+  if c matches .quotInfo _ then return #[]
+  let mut es := c.type.getUsedConstants
+  if let some v := c.value? (allowOpaque := true) then es := es ++ v.getUsedConstants
+  if let .inductInfo i := c then es := es ++ i.ctors.toArray
+  return es
+
+def inspect : CoreM Unit := do
+  let env ← getEnv
+  let kernel := env.toKernelEnv
+  let mut primary := []
+  let mut generated := []
+  let mut locals : Std.HashSet Name := {}
+  for mod in env.header.moduleNames, md in env.header.moduleData do
+    unless (`Erdos1189).isPrefixOf mod || mod == `FCBridge do continue
+    for c in md.constants do
+      if locals.contains c.name then continue
+      if c matches .axiomInfo _ then throwError "local postulate {c.name}"
+      locals := locals.insert c.name
+      if c.isUnsafe || c.isPartial then
+        generated := c.name :: generated
+      else
+        primary := c.name :: primary
+  unless primary.length == 16959 && generated.length == 173 do
+    throwError "local inventory {primary.length} {generated.length}"
+  let allowed := [``Classical.choice, ``Quot.sound, ``propext]
+  let mut reverse : Edges := {}
+  let mut seen : Std.HashSet Name := {}
+  let mut axioms : Std.HashSet Name := {}
+  let mut count := 0
+  for (tag, starts) in [("checked",primary), ("compiler",generated)] do
+    let mut todo := starts
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      if seen.contains n then continue
+      seen := seen.insert n
+      let some c := kernel.find? n | throwError "outside kernel environment {n}"
+      if tag == "checked" && (c.isUnsafe || c.isPartial) then throwError "unsafe dependency {n}"
+      if c matches .axiomInfo _ then
+        unless allowed.contains n do throwError "disallowed postulate {n}"
+        axioms := axioms.insert n
+      if ["Lean.ofReduceBool","Lean.ofReduceNat","Lean.reduceBool","Lean.reduceNat","sorryAx"].contains n.toString then
+        throwError "forbidden name {n}"
+      for m in links c do
+        let prev := reverse.getD m []
+        reverse := reverse.insert m (n :: prev)
+        count := count + 1
+        todo := m :: todo
+    unless axioms.size == 3 do throwError "missing postulates {axioms.size}"
+    IO.println s!"WALK\t{tag}\t{starts.length}\t{seen.size}\t{count}\t{axioms.size}"
+  let sets := allowed.map (fun a => (a, backwards reverse a))
+  let mut different := 0
+  for (tag, starts) in [("checked",primary), ("compiler",generated)] do
+    for n in starts do
+      let used := (sets.filter (fun p => p.2.contains n)).map Prod.fst
+      let raw ← collectAxioms n
+      unless raw.all (fun a => used.contains a) do throwError "summary exceeds traversal {n}"
+      IO.println s!"LOCAL\t{tag}\t{n}\t{String.intercalate "," (used.map toString)}"
+      if raw.size < used.length then
+        different := different + 1
+        for (a,via) in sets do
+          if via.contains n && !raw.contains a then
+            IO.println s!"VIA\t{path via n a}"
+  IO.println s!"ASSUMPTIONS OK local={locals.size} differences={different}"
+
+run_cmd Elab.Command.liftCoreM inspect
+
+end LocalAssumptions1189

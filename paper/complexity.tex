@@ -1,0 +1,175 @@
+\section[Cost]{What the pointwise rule saves}\label{sec:cost}
+
+This section concerns the value on input $k$. We distinguish this task
+from recognizing an arbitrary binary-encoded list of labels, and from
+computing the entire spectrum up to the exponential maximum $M(k)$.
+A running time is stated for an implementation of the mathematical
+rule. It is not a bound for reduction of a Lean expression by the
+kernel or for an arbitrary representation of finite sets.
+
+\begin{thm}[Cost of the minimum]\label{th:cost}
+There is a deterministic implementation of Theorem~\ref{th:minimax}
+with bit cost at most
+\[
+       \exp\bigl(k\log k-\Omega(k\log\log k)\bigr).
+\]
+The bound covers the construction of the generators and all smaller
+calls. In particular for every fixed $D\ge1$ this cost is eventually
+smaller than $k!/D^k$. For comparison, one fixed $k$-set of labels
+has at least $(k+1)!$ raw mark assignments. This comparison is with
+raw enumeration. It gives no lower bound for other algorithms.
+\end{thm}
+
+\subsection{Heights and periods}
+By Theorems~\ref{th:minimax} and~\ref{th:linear}, every visited height
+is at most $X=Ck$ for some fixed positive integer $C$. None of the
+following accounting parameters are inputs to the algorithm.
+For a subpool of $[1,X]$, every prime power in the lcm is at most $X$.
+Its logarithm is at most $\pi(X)\log X=O(X)$ by the same Chebyshev
+bound as before. Thus even a mask with one bit per point costs only
+$\exp(O(k))$ bits. For a subpool of $U_x$ the stronger
+$\log L\le\pi(\sqrt x)\log x=O(\sqrt x)$ holds. In particular the
+period bound does not require the period of the \emph{whole} pool
+to meet the budget of an irreducible family.
+
+\subsection{Relatively few labels miss an interval of divisors}
+Let $B,T,J$ be as in Section~\ref{sec:scalar}. Put $A=16C+1$ and
+choose the largest positive integer $y$ with $y^{A+1}\le B$.
+For all sufficiently large $k$,
+\[
+ \log y=\Theta(\log\log k),\qquad \log y\ge1.
+\]
+Write $R=y^A$, $F=R!$. Since $R\le B=O((\log k)^{1/4})$ we have
+$F^2\le X$ eventually.
+\begin{lem}\label{le:rough}
+At most $4X/A$ integers in $[1,X]$ lack a divisor in $[y,B]$.
+\end{lem}
+\begin{proof}
+For such an integer $d$, take the largest divisor $t\le B$. Then
+$t<y$ and $d=t r$ with $(r,F)=1$, since a prime of $r$ at most
+$R$ would yield a larger divisor still at most $B$. Round up to
+$N=F^2(\floor{X/F^2}+1)$, so $X<N\le2X$.
+For $1\le t\le u\le R$ count products $t r<N$ with $r\ge0$ and
+$(r,F)=1$. They are disjoint across $t$ since their gcd with $F$
+is $t$. For each $t$, $N/t$ is a multiple of $F$, and the count
+is $(N/t)\varphi(F)/F$. Summing gives
+$N\varphi(F)H_u/F$, where $H_u=\sum_{i=1}^u1/i$. At $u=R$ this is
+at most $N$, while at $u=y$ it bounds the exceptional labels from
+above. Use $H_y/H_R\le(1+\log y)/\log R\le 2/A$.
+\end{proof}
+
+\subsection{Accounting for the transfer}
+Count a table by its distinct records. Partial tables fit within final
+ones because omission is allowed. Smaller budgets and subpools at
+fixed target can only remove attainable records. For one orientation,
+as an upper bound allow the underlying support and the subset paying
+price one to be specified separately. There are at most $4^X$ such
+choices. Uncharged marks on a label divisible by $p\in[2,B]$ all agree
+modulo $p$. Indeed two different residues would force one of the
+marks to pay at the cut for the first residue, in either orientation.
+Thus an uncharged label with a divisor in $[y,B]$ has at most $X/y$
+possible marks. At most $k/4$ labels lack such a divisor by
+Lemma~\ref{le:rough}, and at most
+$|J|(T-1)\le k/(B+1)\le k/4$ can pay.
+Of the $k$ places in the budget at least $k/2$ are either unused or
+cost at most $X/y$ choices each. The orientation table thus has at
+most $4^X X^k/y^{\floor{k/2}}$ records.
+
+For a split, count all exterior records and, for \emph{each}, all pairs
+consisting of that record and one local record, on either side separately.
+Allow every subset of the internal pool as the available local pool.
+For fixed supports the exterior size $s$ and one local size $a$ always
+satisfy $s+a\le k-T$. Their marks thus have at most $X^{k-T}$ choices.
+All support and pool choices together cost at most $\exp(O(X))$.
+There is no product of the two sets of local placements. Moreover
+\[
+ T\log X\ge \frac{k\log k}{(B+1)^3}\gg k\log\log k .
+\]
+This covers the separated tables with the required saving.
+
+To specify the finite estimate checked by Lean, let $\mathsf{DB}(C,k)$
+sum the following quantities over \emph{all} $U\subseteq[1,Ck]$, using
+the full period of $U$.
+\begin{itemize}
+\item All orientation table sizes at budget $k$.
+\item For every cut, the exterior table size at $K=k-T$ (truncated
+at zero), and the number of triples $(V,\sigma,\tau)$ on each side.
+Here $V$ is any internal subpool, $\sigma$ is an exterior record and
+$\tau$ a local record for the residual target with budget $K-s$ on
+$V$, where $s$ is the row count in $\sigma$.
+\end{itemize}
+For integers $C\ge1$, $c\ge\exp(1)$, $k\ge3$, $y\ge2$,
+$\log y\ge1$ and $y^{16C+2}\le B$, the formal bound is
+\begin{equation}\label{eq:finite-cost}
+ \mathsf{DB}(C,k)y^{\floor{k/16}}
+ \le \bigl(2^{2C}\,1280\,16^C Cc\bigr)^k k! .
+\end{equation}
+For clarity, the larger constants here allow the following coarse
+bookkeeping. Each cut costs at most $4\cdot 2^{|U|}16^{|U|}X^{k-T}$
+for the exterior and its two lists of triples. The same factor
+$2^{|U|}16^{|U|}$ suffices for an orientation. Use
+$y^{\floor{k/16}}\le X^T$, $|J|\le8k$,
+$2^{|J|}+4|J|\le1280^k$, $2^X$ possible pools, and
+$k^k\le c^k k!$. For the stated finite hypotheses,
+$B>2$, $B^4\le\log_2(k+2)$ and $R\le B$. In particular
+$2\log_2(F)\le 2B\log_2 B\le B^4-1\le\log_2 k$.
+Also $(B+1)^3\le8B^3$, $\log_2 y\le B$ and
+$\log_2 k\ge B^4-1$, giving the claimed cut saving.
+\form{\lname{Grid.unpaid_bound}, \lname{few_bad}, \lname{cut_saving},
+\lname{box_finite_saving}, \lname{Grid.Scalar.stored},
+\lname{cache_bound}, \lname{scalar_finite_saving},
+\lname{scalar_saving}, \lname{scalar_comparison}.}
+
+\subsection{From records to bit operations}
+\begin{proof}[Completion of the proof of Theorem~\ref{th:cost}]
+Generate new records layer by layer and remove duplicates by sorting.
+Each input record has at most $X+1$ transitions. The masks, the computation
+of each transition and the bit cost of a comparison are bounded by
+$\exp(O(k))$. Sorting by merging sorted runs takes a logarithmic
+number of passes in the number of records, again absorbed here.
+A witness support can be recovered by at most $X$ omission tests.
+For each exterior record and pair of budgets the collision rule calls
+at most $2^{X+1}$ nodes, each requiring just the two local tests and
+their witness recoveries. For this exterior, bound each local computation
+on a fixed side by the \emph{sum} in its list of triples. Sum over
+the exteriors. This charges each triple at most $\exp(O(k))$ times.
+The same reasoning applies to tests retaining a parent period during
+omissions by monotonicity of the tables at fixed target.
+
+The basis has at most $2^X$ elements, each promotion has at most
+$kX$ moves and each search for a move involves polynomially many
+covering tests. At each pass through the blockers there are at most
+$2^X$ distinct endpoints at any stage. For one endpoint and blocker
+there are at most $2^k 2^X$ choices in \eqref{eq:clip}. Membership
+tests, trimming and comparisons of pairs of endpoints cost at most
+$\exp(O(k))$ in aggregate even by pairwise comparison. The same
+bound covers computing the component thresholds, including the direct
+form of \eqref{eq:beta}. There are at most $k+1$ height tests.
+All these extra factors are $\exp(O(k))$, including the number of
+calls to the transfer. Applying \eqref{eq:finite-cost} gives the
+result, since $\log y=\Theta(\log\log k)$. Finally the $i$-th smallest
+label is at least $i+1$, giving the comparison with raw assignments.
+\end{proof}
+The same scale of cost applies to the test of Section~\ref{sec:hunt}
+followed by bisection. For Theorem~\ref{th:direct} there are at most
+$2^X+1$ rounds per box and at most $2^X$ distinct subpools per round by
+Lemma~\ref{le:one-free}. Each subpool needs at most $X$ transfers,
+at most $2^X$ polynomial matching tests and at most $X$ child lookups.
+This also gives the stated bit bound with memoization.
+The formal record counts and the mathematical implementation argument
+are separate. The supplied Python code is a small-instance implementation
+with additional pruning, not a time or memory guarantee for large inputs.
+
+\subsection{Why removing lower digits alone would not suffice}
+For $L$ with $p^{v_p(L)+1}\le X$ at each prime factor, one has
+$f(L)=O(X/\log X)$ uniformly. Indeed $e(p-1)=O(p^{(e+1)/2})$
+for $e\ge1$, and there are at most $\pi(\sqrt X)$ primes.
+The same bound with $2X$ in place of $X$ applies when
+$p^{v_p(L)}(p-1)\le X$, as would be necessary if removing each last
+level consumed $p-1$ distinct multiples of its power. At $X=O(k)$,
+charging only $p-1$ rows per removed digit would therefore leave
+$k-O(k/\log k)$ rows. In particular $f(L_A)=o(k)$ uniformly over
+minimizers by Theorem~\ref{th:cut} and linearity. The pointwise rule
+makes no small-remainder assumption of this kind.
+\form{\lname{Grid.small_period}, \lname{low_cost},
+\lname{removal_limit}, \lname{minimizer_defect}.}

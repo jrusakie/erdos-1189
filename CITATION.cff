@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the research draft by the revision you use. This local copy is M1, dated 26 December 2026."
+title: "The least maximum of an irreducible covering set"
+abstract: "Exact optimization of the largest modulus in an irreducible covering set of k distinct moduli, asymptotics of the minimum, counting results and the four answers for Erdős problem 1189. Includes a Lean formalization, separate paper arguments, executable certificates and reproducibility tools. Prepared with AI assistance, including Codex subagents."
+authors:
+  - family-names: Rusakiewicz Serna
+    given-names: Juan
+    alias: jrusakie
+    affiliation: "Independent Researcher, Spain"
+    email: "juan@rusakiewicz.com"
+    orcid: "https://orcid.org/0009-0005-3830-8689"
+version: "M1"
+keywords:
+  - Erdős problem 1189
+  - covering systems
+  - irreducible covering sets
+  - extremal number theory
+  - Lean

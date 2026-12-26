@@ -1,0 +1,177 @@
+name: Check Erdős 1189 at a pinned revision
+on:
+  workflow_dispatch:
+    inputs:
+      target_commit:
+        description: "Exact commit SHA of this workflow and the proof (40 lower-case hex digits)"
+        required: true
+        type: string
+      target_tree:
+        description: "Expected Git tree (40 lower-case hex digits)"
+        required: true
+        type: string
+      manifest_sha256:
+        description: "Expected SHA-256 of SHA256SUMS (64 lower-case hex digits)"
+        required: true
+        type: string
+      profile:
+        description: "GitHub-hosted Linux x64 with 40 GiB free. Large requires ERDOS_1189_HOSTED_X64."
+        type: choice
+        required: true
+        options:
+          - standard
+          - large
+        default: standard
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Clean build, two kernels and full imports
+    if: github.event_name == 'workflow_dispatch'
+    # The dispatcher cannot pass an arbitrary runner label.
+    runs-on: ${{ inputs.profile == 'large' && vars.ERDOS_1189_HOSTED_X64 || 'ubuntu-24.04' }}
+    timeout-minutes: 350
+    env:
+      REQUESTED_PROFILE: ${{ inputs.profile }}
+      LARGE_HOSTED_LABEL: ${{ vars.ERDOS_1189_HOSTED_X64 }}
+      TARGET_COMMIT: ${{ inputs.target_commit }}
+      TARGET_TREE: ${{ inputs.target_tree }}
+      MANIFEST: ${{ inputs.manifest_sha256 }}
+      WORKFLOW_REVISION: ${{ github.workflow_sha }}
+      LEAN_NUM_THREADS: "1"
+      CARGO_BUILD_JOBS: "1"
+      LAKE_NO_CACHE: "true"
+      LAKE_ARTIFACT_CACHE: "false"
+      GIT_TERMINAL_PROMPT: "0"
+      RUSTUP_TOOLCHAIN: "1.100.1"
+    steps:
+      - name: Require a disposable runner and exact pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          case "$REQUESTED_PROFILE" in
+            standard) ;;
+            large) test -n "$LARGE_HOSTED_LABEL" ;;
+            *) exit 1 ;;
+          esac
+          [[ "$TARGET_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$TARGET_TREE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$MANIFEST" =~ ^[0-9a-f]{64}$ ]]
+          test "$TARGET_COMMIT" = "$GITHUB_SHA"
+          test "$TARGET_COMMIT" = "$WORKFLOW_REVISION"
+          test ! -e "$RUNNER_TEMP/check-1189"
+          test ! -e "$RUNNER_TEMP/elan-1189"
+          echo "ELAN_HOME=$RUNNER_TEMP/elan-1189" >> "$GITHUB_ENV"
+          echo "WORK=$RUNNER_TEMP/check-1189" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/context"
+          {
+            echo "profile=$REQUESTED_PROFILE"
+            echo "start_utc=$(date -u +%FT%TZ)"
+            echo "workflow_sha=$WORKFLOW_REVISION"
+            echo "requested_sha=$TARGET_COMMIT"
+            echo "requested_tree=$TARGET_TREE"
+            echo "requested_manifest=$MANIFEST"
+            echo "run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT"
+            uname -srmo
+            nproc
+            free -h
+            df -h "$RUNNER_TEMP"
+          } | tee "$RUNNER_TEMP/context/runner.log"
+          python3 - <<'PY'
+          import os, pathlib, shutil, sys
+          if sys.version_info < (3,10):
+              raise SystemExit("Require Python 3.10+")
+          if shutil.disk_usage(os.environ['RUNNER_TEMP']).free < 40 * 2**30:
+              raise SystemExit("Need 40 GiB free. Use a larger GitHub-hosted runner.")
+          mem = int(open('/proc/meminfo').readline().split()[1]) * 1024
+          cap = pathlib.Path('/sys/fs/cgroup/memory.max')
+          if cap.is_file() and cap.read_text().strip().isdigit():
+              mem = min(mem, int(cap.read_text()))
+          if mem < 14 * 2**30:
+              raise SystemExit("Need at least 14 GiB usable RAM.")
+          PY
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.target_commit }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check revision, clean inputs and absent project outputs
+        id: chosen
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET_COMMIT"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TARGET_TREE"
+          test -z "$(git status --porcelain --ignored --untracked-files=all)"
+          test ! -e lean/.lake
+          test ! -e lean/spec/official/.lake
+          printf '%s  SHA256SUMS\n' "$MANIFEST" | sha256sum --check
+          sha256sum --check SHA256SUMS > "$RUNNER_TEMP/context/checked.log"
+          git rev-parse HEAD 'HEAD^{tree}' | tee "$RUNNER_TEMP/context/selected.log"
+          echo "No project build cache or pre-existing Lake directories."
+
+      - name: Install pinned Linux toolchains on this runner only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          archive=elan-x86_64-unknown-linux-gnu.tar.gz
+          curl --proto '=https' -fLsS --retry 3 "https://github.com/leanprover/elan/releases/download/v4.5.0/$archive" -o "$archive"
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $archive" | sha256sum --check
+          tar -xzf "$archive" elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
+          export PATH="$ELAN_HOME/bin:$PATH"
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          {
+            git --version
+            python3 --version
+            elan --version
+            rustc --version
+            cargo --version
+            test "$(rustc --version | cut -d' ' -f2)" = "$RUSTUP_TOOLCHAIN"
+            for project in lean lean/spec/official; do
+              cd "$GITHUB_WORKSPACE/$project"
+              elan toolchain install "$(cat lean-toolchain)"
+              lean --version
+              lake --version
+              test ! -e .lake
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/context/toolchains.log"
+
+      - name: Build from source and run the complete verification
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B tools/reproduce.py --commit "$TARGET_COMMIT" --tree "$TARGET_TREE" \
+            --manifest "$MANIFEST" --output "$WORK"
+          df -h "$RUNNER_TEMP"
+          free -h
+
+      - name: Index raw evidence and require both full replays
+        if: always() && steps.chosen.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B tools/report.py "$WORK/reports" --require-full | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd "$WORK/reports" && sha256sum --check EVIDENCE.sha256)
+
+      - name: Retain the review evidence
+        if: always() && steps.chosen.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: erdos-1189-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 4
+          path: |
+            ${{ runner.temp }}/context
+            ${{ runner.temp }}/check-1189/reports

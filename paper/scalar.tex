@@ -1,0 +1,118 @@
+\section[Covering a region]{Covering a region without listing its supports}\label{sec:scalar}
+We now give the arithmetic subroutine used at every top. For a finite
+set $H$ of nonnegative integers and pool $D$, a solution of budget $i$
+uses at most $i$ distinct labels of $D$, with one mark each, and hits
+every point of $H$. For a full covering test take $W=[0,L_D-1]$.
+An auxiliary test may keep this same $W$ while dropping labels.
+
+\subsection{The elementary transfer}
+Given row prices $c(d,r)\in\{0,1\}$, row budget $i$ and price budget $e$,
+initialize the set of records to $\{(0,\varnothing,0)\}$. Process each
+label $d$ once, in any fixed order. Copy the old records (omission).
+For each \emph{old} record $(s,F,h)$ and $0\le r<d$, also insert
+\begin{equation}\label{eq:dp}
+ \left(s+1,\ F\cup\{z\in H:z\bmod d=r\},\ h+c(d,r)\right)
+\end{equation}
+if the first and last coordinates are within budget. Entries are merged
+by equality of all three fields. Denote the final table by
+$\mathsf T(H,D,c,i,e)$. Its full records have $F=H$. In an unpriced
+test the price function and price budget are zero.
+
+The invariant is exact attainability of the three fields on the
+processed labels. It follows by induction from the omit-or-use
+alternative and nonnegative prices. There is no need to store the
+support in the key. Future labels are disjoint from all processed ones.
+Even the smallest $s$ at a fixed $(F,h)$ suffices for upper-budget tests
+and minimization. A backpointer to one predecessor recovers marks. A
+second option, used to recover label sets formally, is to ask the same
+existence question once per label, removing that label if possible.
+Every retained label belongs to every remaining feasible solution, for
+the test at its removal already failed on a larger pool. The surviving
+pool therefore realizes the requirement. In particular this technique
+makes no demand on how ties were resolved earlier.
+
+\subsection{Two tests for a split}
+Fix $k$ throughout a height calculation and define
+\[
+  B=\max\{2,\floor{(\floor{\log_2(k+2)})^{1/4}}\},
+  \quad T=1+\floor{\frac{k}{(B+1)^3}},
+\]
+\[
+  J=\{(p,r):2\le p\le B,\ 0\le r<p\}.
+\]
+The cut parameter $p$ may be composite. At a cut $(p,r)$ the two zones
+are the points $z\equiv r\bmod p$ and the remaining points. A label
+divisible by $p$ is internal. Each of its marks is confined to the
+zone determined by that mark modulo $p$. The other labels are external.
+
+Here is the decision rule for solving $(W,D,i)$, $0\le i\le k$.
+It uses the following two alternatives, with an affirmative answer
+from either sufficient.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item \textbf{Oriented cuts.} Choose one charged zone for each of the
+$|J|$ cuts. Set $c(d,a)=1$ if for at least one cut $d$ is internal
+and $a$ is confined to its charged zone. Charge every other mark zero.
+Test for a full record in $\mathsf T(W,D,c,i,|J|(T-1))$.
+Try all orientations.
+\item \textbf{Separated zones.} For each cut write $D=O\sqcup I$ for
+its external and internal pools, respectively. Put $K=\max(0,i-T)$.
+For each record $(s,F,0)$ of $\mathsf T(W,O,0,K,0)$, partition
+$W\setminus F$ into its two zones $H,G$. For each pair
+\[
+  0\le a,b\le K-s,\qquad s+a+b\le i,
+\]
+ask for a solution of $(H,I,a)$ and one of $(G,I,b)$ with disjoint
+supports. The same exterior record governs both zones. Use the
+following collision rule instead of forming products of lists.
+\end{enumerate}
+
+\begin{lem}[Disjoint solutions]\label{le:contest}
+Start the two local pools at $I,I$. Test both local questions by the
+unpriced elementary transfer. Fail at the node if either fails.
+Recover any two solutions. If they use disjoint label sets, succeed.
+Otherwise choose a common label $d$ and branch by removing it from the
+first pool or from the second. Return the disjunction. This is exact,
+with at most $2^{|I|+1}-1$ nodes.
+\end{lem}
+\begin{proof}
+A pair with disjoint supports must omit $d$ on at least one side,
+whether or not it uses the solutions just recovered. Both branches
+give legal pairs for the parent. The size of the intersection of
+the pools drops by one in each child. At intersection size zero
+there is no clash. This gives the bound including the root.
+\end{proof}
+The subproblems may allow any marks, even ones that miss a local
+zone. Their union with the exterior still works whenever all
+requirements are met. The exterior labels do not belong to $I$.
+
+\begin{thm}[Exact scalar test]\label{th:scalar}
+The two alternatives decide feasibility for the specified budget.
+For the full period the first successful $i\in[0,k]$ gives
+\[
+ \lambda_k(D)=\min\{|S|: S\subseteq D,\ \cov(S),\ |S|\le k\},
+\]
+with $\infty$ for an empty range. One minimizing support can be
+recovered without forming the collection of supports.
+\end{thm}
+\begin{proof}
+The transfer invariant and Lemma~\ref{le:contest} give a solution
+for each reported success. Conversely, fix a solution. If at some cut
+at least $T$ of its internal rows point into each zone, the number of
+external users plus either local count is at most $i-T$. Its external
+record is therefore present and the two disjoint remaining groups fit
+one of the pairs of budgets. If no such cut exists, choose at each cut
+a zone with at most $T-1$ internal users. At most $|J|(T-1)$ labels are
+charged in total, so the first alternative works. This proof includes
+$i<T$, when the first alternative suffices. Apply Lemma~\ref{le:fresh}
+for periodicity, and the omission procedure above for recovery.
+\end{proof}
+In particular $\lambda_k(D)=\infty$ only asserts failure up to $k$.
+A larger winner inside $D$ is harmless. A finite value gives an
+irreducible family by minimal cardinality. A test of a particular set
+$A$ of at most $k$ legal labels uses the same rule with $D=A$ and
+budget $k$. Existence of a winning subset is equivalent to $\cov(A)$.
+This observation is used at every move of Proposition~\ref{pr:prime}.
+\form{In \lname{Grid.Scalar}, see \lname{step_eq}, \lname{dp_eq},
+\lname{trim_ok}, \lname{contest_bound}, \lname{contest_ok},
+\lname{paired_iff}, \lname{feasible_iff}, \lname{has_iff} and
+\lname{smallest_ok}. The partition argument is \lname{Grid.dichotomy}.}

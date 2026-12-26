@@ -1,0 +1,221 @@
+\subsection{Subexponentially many calls to the optimization routine}\label{sec:outer}
+
+The leading constant in Theorem~\ref{th:density} makes a difference
+even to the \emph{exact} algorithm. Use binary subdivision on $U_x^\circ$,
+the exact pool of Theorem~\ref{th:price}. It is contained in $U_x$
+and contains every eligible irreducible family.
+Visit consecutive heights starting at 1. Skip the query if
+$|U_x^\circ|<k$ and stop at the first successful height. One can use the
+known $M(k)$ as a stopping bound. Neither $m(k)$ nor an asymptotic
+starting threshold is an input.
+
+\begin{thm}\label{th:outer}
+The modified rule returns a minimizing family at every $k\ge5$.
+It makes $\exp(o(k))$ calls to the unrestricted optimization
+of $(\max G,|G|)$, with $\exp(o(k))$ bit operations outside those
+calls. For every $r\ge1$ the number of calls is at most
+\[
+        m(k)\,\frac{(1+r)^{|\mathcal D_{m(k)}|}}{r^k}.
+\]
+The rule still satisfies the space and time bounds of
+Theorem~\ref{th:stream}.
+\end{thm}
+\begin{proof}
+By Lemma~\ref{le:no-repeat} the last visited height is $m=m(k)$
+and the family returned is optimal. Put $N=|\mathcal D_m|$.
+Every consulted upper endpoint has at least $k$ elements. Each
+lies in $\mathcal D_m$ since $x\le m$, and is charged only once
+at a given height. Consequently the call count is at most
+\[
+         m\sum_{j=k}^N\binom Nj
+           \ \le\ m\sum_{j=0}^N\binom Nj r^{j-k}.
+\]
+By Theorem~\ref{th:density}, $N=k+o(k)$ and $m=O(k)$.
+The limsup of the logarithm of the bound divided by $k$, for
+fixed $r$, is $\log(1+1/r)$. Let $r$ increase.
+
+Account also for \emph{finding} the intervals. At any one
+optimization node, every valid subinterval of its binary subdivision
+contains a $k$-set. At a fixed subdivision depth the intervals
+are disjoint, and the depth is at most $|U_x^\circ|$. This bounds the
+valid nodes of that subdivision by $(N+1)\binom Nk$.
+Invalid children cost at most twice as many tests. All individual
+tests including finding a matching or proving that none exists
+take polynomial time by augmentation. Preparing the pools and
+maintaining the outer stack also take polynomial work per height
+or node. The extra factor is thus subexponential as well.
+
+The bill in \eqref{eq:stream} obeys the same estimate, since there
+are only $O(k)$ heights, all $O(k)$, and the full cost of a box
+has the bound used there. The outer loop needs only counters
+besides the previous workspace.
+\end{proof}
+\form{In \lname{Shell}, \lname{returns}, \lname{only_big},
+\lname{total_le}, \lname{tilt}, \lname{finite} and
+\lname{subexponential} prove correctness and the bound on calls.
+\lname{savings} proves \eqref{eq:stream} for the modified bill.
+The overhead in bits is accounted for above.}
+
+This estimate also bounds the number of individual $k$-sets left
+after the prime cut. To see the effect of subdivision we need a
+relative estimate.
+
+\subsection{How many of the remaining supports can be avoided?}\label{sec:rare}
+
+Skip a height also when $U_x^\circ=U_{x-1}^\circ$, with $U_0^\circ=\varnothing$.
+The test then has exactly the same input as at a failed height.
+Write $Q(k)$ for the total number of optimization calls in this
+version, $N=|U_{m(k)}^\circ|$ and $h=N-k$. 
+
+\begin{thm}\label{th:rare}
+We have $h\to\infty$ and $h=o(k)$. For every fixed nonnegative
+integer $q$,
+\[
+           Q(k)=o\left(\binom{N-q}k\right)
+             =o\left(\left(\frac hk\right)^q\binom Nk\right).
+\]
+In particular even comparing to \emph{one} visit per $k$-set in
+the final pool, after deleting any fixed number of labels from it,
+the ratio tends to zero. This counts all optimization calls at all
+heights, including failures.
+
+For any fixed $C\ge1$ and all sufficiently large $k$, throughout
+the computation $U_x^\circ$ is exactly the union of the labels in
+irreducible families of height at most $x$ and cardinality less
+than $k/C$.
+\end{thm}
+
+\begin{lem}[Omissions of small labels]\label{le:omit-small}
+For each $q$ there is $b=b(q)\ge2$ such that a winning pool $D$
+missing fewer than $q$ labels from $S_b=[2,b]\cap\N$ contains a
+winning subset of $S_b$. Thus every irreducible family of more
+than $b$ labels misses at least $q$ labels from $S_b$.
+\end{lem}
+\begin{proof}
+For $q=0$ take $b=2$. Given the result at $q$, consider each subset
+$F$ of $S_b$ for which some finite winner avoids $F$. Pick one such
+winner per $F$, and choose $b'\ge b$ including all these witnesses
+in $S_{b'}$. Suppose $D$ misses at most $q$ labels from $S_{b'}$.
+If it misses fewer than $q$ from $S_b$, apply induction.
+Otherwise the missing labels in the two intervals form the same
+set $F$. Since $D$ wins, a witness avoiding $F$ was picked, and
+every label in that witness belongs to $D$. This proves the claim at
+$q+1$. Irreducibility gives the last assertion.
+\end{proof}
+Neither the witnesses nor $b(q)$ are needed to run the algorithm.
+
+\begin{proof}[Proof of Theorem~\ref{th:rare}]
+A minimizer is contained in $U_{m(k)}^\circ$, which is contained
+in $\mathcal D_{m(k)}$. Theorem~\ref{th:density} gives $h=o(k)$. Fix $q$ and $b=b(q)$,
+and take $k\ge12+b(b+1)$. Each queried pool at the root of a height has
+$n=|U_x^\circ|\ge k$, so $x\ge k$ and $S_b\subseteq U_x^\circ$.
+Apply the lemma to a minimizer to conclude $h\ge q$.
+
+Every queried upper endpoint $D$ satisfies
+\[
+             |S_b\setminus D|\ge q
+               \quad\text{or}\quad U_x^\circ\setminus D\subseteq S_b .
+\]
+Indeed the second alternative holds at the root. The first persists
+downwards. If the first fails and the query succeeds, the optimum has
+height at most $b$ by the lemma and the budget $k>b$. All pivots
+in its subdivision divide labels in this optimum. They too belong
+to $S_b$, so the second alternative persists. A failed query has no
+children and is counted as well.
+
+The second alternative costs at most $2^b$ calls at this height.
+For the first, choose $q$ omitted small labels and count all
+subsets of size at least $k$ avoiding them. By Lemma~\ref{le:no-repeat}
+this gives at most
+\[
+    2^b\sum_{j\ge k}\binom{n-q}j\le 2^{b+1}\binom{n-q}k
+\]
+calls, using $n\le N\le 3k/2$ and the ratio of successive terms.
+Read a binomial coefficient as zero when the upper index is too
+small. The visited sizes $n$ are strictly increasing. As $n$
+decreases by one, $\binom{n-q}k$ drops by a factor at least two
+until zero. Summing, for all sufficiently large $k$,
+\[
+ Q(k)\le 2^b\left(h+1+4\binom{N-q}k\right)
+       \le 2^b(q+5)\binom{N-q}k .
+\]
+For the last inequality use $\binom{N-q}k\ge h-q+1$.
+Apply the bound at $q+1$ and use
+$\binom{N-q-1}k/\binom{N-q}k=(h-q)/(N-q)\to0$.
+Finally $\binom{N-q}k/\binom Nk\le(h/k)^q$.
+For the last assertion of the theorem, every label in $U_x^\circ$
+occurs in some $S$ of size $f(L_S)+1$ by Theorem~\ref{th:price}.
+Uniformly over all such families this is $O(k/\log k)$ by
+Theorem~\ref{th:cut} and the end of Section~\ref{sec:cost}, since
+$x\le m(k)=O(k)$.
+\end{proof}
+\form{In \lname{Shell}, \lname{cached_returns} and \lname{run_eq}
+link the paired answer and bill to the rule. See \lname{short_exists},
+\lname{omitted}, \lname{small_answer}, \lname{keep_big},
+\lname{rare_only}, \lname{rare_le}, \lname{amortized},
+\lname{bound_shift}, \lname{beats_subsets} and \lname{beats_scaled}.
+The last two use arbitrary fixed integer multipliers to express
+the small-$o$ assertions. See also \lname{exact_stock} and
+\lname{actual_saving} for the comparison with the labels of actual
+short irreducible families.}
+
+\paragraph{What is being counted.}
+For $k=7$, \lname{python/stream.py 7 --consecutive} visits heights
+$24,30,36$ and makes $1,20,20$ optimization calls respectively.
+The final pool has fifteen labels and $\binom{15}{7}=6435$.
+The program returns $W_7$ from Section~\ref{sec:small} with marks
+$(0,0,1,5,1,7,31)$. The final box alone visits over $760\,000$
+local placement nodes. This illustrates the difference between
+the two counts.
+
+The cost of a call need not resemble that of recognizing one list.
+The theorem gives a saving in the number of decisions requested
+from a procedure that optimizes over unrestricted covers. It gives
+no polynomial bit bound. The cost of the internal choices of marks
+is covered separately by Theorems~\ref{th:stream} and~\ref{th:compare}.
+
+There is also a way to include the tests that \emph{find} the
+subintervals in this comparison. In the combined tree of optimizations
+and subdivisions, stop splitting as soon as $|R|=k$ or $|D|=k$.
+Then there is a unique candidate $A$ in the interval. Use a single
+optimization on $A$ and accept it precisely if the winning optimum
+has size $k$. The proof of Lemma~\ref{le:no-repeat} needs only
+completeness for candidates in the interval and global soundness,
+so this shortcut is valid. Every remaining binary split has two
+valid children. Between splits there is at most one ordinary
+optimization followed by matching tests and at most one terminal
+optimization. Indeed, the new winner always matches into its own
+pool. Hence a constant times the number of leaves bounds the number
+of optimizations and matching tests.
+
+The preceding dichotomy applies throughout subdivision, before the
+shortcut. Leaves missing $q$ small labels can be charged to distinct
+$k$-sets missing $q$ such labels, since the intervals are disjoint.
+At every other leaf \emph{all} label decisions so far were on $S_b$.
+These leaves occupy disjoint nonempty intervals of subsets on
+$S_b$ when the rank constraint is dropped, so there are at most
+$2^b$ of them. The same summation gives the small-$o$ bounds for
+the combined number of tests in this version.
+
+\paragraph{Comparison with the initial prime cut.}
+There is a separate, large saving in moving from $U_x$ to
+$U_x^\circ$. Take primes between $x^{1/3}$ and $A x^{1/3}$
+for a sufficiently large fixed $A$. Chebyshev's two bounds give
+$\gg x^{1/3}/\log x$ such primes. All multiples of their squares
+up to $x$ belong to $U_x$ for large $x$, since the remaining factor
+is at most $x^{1/3}$. They are disjoint between primes and none
+can occur by Theorem~\ref{th:cut}. This deletes
+$\gg x^{2/3}/\log x$ labels. At $x=m(k)$ each deletion reduces
+the number of remaining $k$-sets by a factor at least two for
+large $k$, as $|U_x|=k+o(k)$. This comparison even absorbs fixed
+polynomial factors in the work outside optimization calls when
+using the shortcut above.
+
+The theorem compares to the smaller pool after such exclusions.
+For $x\ge12$ this pool is also the fixed point of iterated
+prime-power deletion on $U_x$. Indeed every surviving prime must
+have at least $p$ users at its highest power, which gives the same
+necessary bound $(p+1)p^j\le x$. Conversely every individually
+realizable label survives throughout, by \eqref{eq:cost}.
+The combined test count with the shortcut and the comparisons
+in this paragraph are paper arguments.

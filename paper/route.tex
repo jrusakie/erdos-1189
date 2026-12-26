@@ -1,0 +1,124 @@
+\clearpage
+\section[A short rule for the minimum]{An exact rule for the minimum in two pages}\label{sec:route}
+
+Input $k\ge5$. Return an irreducible family of $k$ distinct labels
+with the least possible maximum. Use only $\rho$ from
+Theorem~\ref{th:price}, the stopping bound of Theorem~\ref{th:cut}
+and the following operations. Write $l=\floor{\log_2 k}$,
+$S=[2,l]\cap\N$.
+
+\paragraph{One scan.}
+Given a fixed list $D$, report whether it covers and which single
+rows can be deleted while still allowing a cover. For one placement
+covering a period record success for $D$ and each row without a
+private point. Take the union of successes over placements. Every
+placement after deletion extends by an arbitrary mark on the deleted
+row, so the flags are exact. The next page outlines how to obtain
+the union without generating all these placements.
+
+\paragraph{One interval.}
+The interval $[R,D]$ stands for all $k$-sets $A$ with
+$R\subseteq A\subseteq D$. Every time we enter an interval, remove
+from $D$ the users of any occurring prime power $p^i$ with fewer
+than $p$ users. Repeat to stability. Discard if $R\not\subseteq D$
+or $k\notin[|R|,|D|]$.
+
+\paragraph{The recursion.}
+Visit $x=1,\ldots,3\cdot2^{k-3}$ in order. Take
+$U_x^\circ=\{d>1:\rho(d)\le x\}$. Skip if $x\notin U_x^\circ$ or
+$|U_x^\circ|<k$. For each $F\subseteq U_x^\circ\cap S$ enter
+\[
+             [\{x\}\cup F,\ (U_x^\circ\setminus S)\cup F].
+\]
+At an admitted interval do the following.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item If $|D|>k+10l$ split by $G=D$ as in step 3. Otherwise scan
+$D\cap S$. If it wins discard. Next scan $D$. If it loses discard.
+\item If a deletion succeeds, remove the least label with that
+flag, even if it is in $R$. Scan afresh after each such deletion,
+stopping on an irreducible set or on reaching $k-1$ rows. Do not
+scan at $k-1$. Call the result $G$. If $|G|=k$ return $G$. If $G=D$ with more than $k$ rows
+discard. Otherwise split by $G$.
+\item If $|D|=k$ discard. Otherwise for $d\in G\setminus R$ enter
+$[R\cup\{i\in G:i<d\},D-d]$. Finish the current height and stop if successful.
+\end{enumerate}
+
+\paragraph{Which children need to be tried?}
+Skip if the new compulsory set has more than $k$ elements.
+If $d$ uses a prime power with just $p$ users, losing $d$
+will force the whole group out. Skip if any such group meets
+the new compulsory set or has $p>|D|-k$. Keep $d$ compulsory for
+all later pivots even if skipped. To settle ties between returns
+at the first successful height take the lexicographically least
+increasing list among them.
+
+\begin{proof}[Proof of the rule]
+Any competitor at $x$ belongs to an initial interval and survives
+stabilization by \eqref{eq:cost}. The small part is compulsory.
+A losing list has no winning subset and an irreducible one has
+no proper winner. Every remaining competitor misses some member
+of $G$, which is too large or a smaller winner. Its first missing
+member selects a child. Upper endpoints strictly decrease. Thus
+no earlier height can have a competitor. Any return is an
+irreducible $k$-set by Lemma~\ref{le:fresh}, at height at most $x$.
+This proves attainment and optimality.
+\end{proof}
+
+\clearpage
+\subsection*{What is saved, including the scans}
+
+\paragraph{An example.}
+Take $k=6$. Up to height 23 the pool has at most five labels.
+At 24 it is $\{2,3,4,6,8,12,24\}$. Without 2 the sum of densities
+is one but the rows 3 and 4 must intersect. With 2 the full list
+wins and permits dropping 3. On $(2,4,6,8,12,24)$ the marks
+$(0,1,3,7,11,19)$ cover. No deletion works, since a proper winner
+would contain a core of at most five rows, necessarily
+$\{2,3,4,6,12\}$. Hence $m(6)=24$. Section~\ref{sec:small}
+explains the first decrease of $m(k)$.
+
+\paragraph{All heights together.}
+Write $N=|U_{m(k)}^\circ|$. We prove $N=k+o(k)$ by filling almost
+the entire pool while forcing every row to be necessary, even after
+reassignment. Call a list stable if the repeated removals at entry
+delete nothing. Three observations give a relative bound.
+\begin{itemize}
+\item Admitted upper endpoints never repeat. Each determines its
+height and its small part. Opposite children have disjoint intervals.
+\item Every stable list in the final pool has $o(k)$ protected rows guaranteeing
+stability under arbitrary other deletions. Double counting thus
+forces a fast decay of stable ranks above $k$.
+\item For each fixed $q$, until $q$ labels from some fixed initial
+segment are absent, any winning list has a winner in that segment.
+Eventually the small scan detects this. This fact is only needed
+for the estimate.
+\end{itemize}
+With the preselection of Section~\ref{sec:sieved}, even the total
+number of scans, attempted stabilizations and heights is little-oh
+of the number of stable winning $k$-sets in the final pool with
+no winner of any given bounded size (Theorem~\ref{th:sieved}).
+
+\paragraph{Inside a scan.}
+Group labels into blocks sharing a small divisor. If many marks
+in some block point to each side of a cut in its residues, name
+the two groups. Fix all marks outside the block and solve for each
+group on its own side. Intersect the reported flags, avoiding
+a product of two placement counts. Otherwise generate marks with a
+counter for exceptions to a common residue in each block. This
+gives polynomial space and $\exp(k\log k-\Omega(k\log\log k))$
+bit operations. The cost still has leading exponent $k\log k$
+for full traversal. Sections~\ref{sec:fixed} and~\ref{sec:sieved}
+also count partial lists.
+
+\paragraph{A second check on the drop.}
+On input 8 the program returns $\{2,3,6,8,9,18,24,36\}$ at cost
+219 in Theorem~\ref{th:sieved}. On input 9 it returns
+$\{2,3,4,5,10,12,15,20,30\}$ at cost 95. Skip also any pivot
+whose deletion failed in the scan of $D$, when available.
+The costs fall to 207 and 89 with identical answers.
+See Sections~\ref{sec:rapid}--\ref{sec:pruned} for the certificates.
+
+\form{Run \lname{Sieved.Pruned.search} or \lname{Sieved.Pruned.minimum}.
+See \lname{returns}, \lname{threshold} and \lname{live_saving} in the
+same namespace. For the divisor formula see Theorem~\ref{th:minimax}.}
+\clearpage

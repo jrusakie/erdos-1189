@@ -1,0 +1,205 @@
+\markboth{Overview}{}
+\noindent{\color{ink}\bfseries\fontsize{21}{24}\selectfont
+The least maximum of an\\ irreducible covering set\par}
+\authorblock
+\noindent\textbf{Abstract.}
+A set of distinct moduli is irreducible if some residue assignment
+covers the integers and no proper subset admits any covering
+assignment. We determine the least possible largest modulus $m(k)$
+by finite rules for each $k\ge5$ and prove
+\[
+                        m(k)\sim\frac{k}{1-\log 2}.
+\]
+The lower bound counts integers with no large prime divisor.
+For the upper bound we arrange almost all these integers into a
+cover whose rows remain necessary under arbitrary reassignment.
+Two consecutive step sizes give every sufficiently large cardinality.
+
+For each label we determine its first possible height by
+factorization. We then split intervals of sets at the first missing
+label of a smaller cover. For every fixed $a$, compare with
+all covering $k$-sets from the final pool which pass the prime-power
+sieve and contain no cover of size at most $a$. The total number of
+fixed-list scans, nodes, starts, failed child stabilizations and
+heights visited is little-oh of even this count. We give an
+implementation in polynomial space with
+$\exp(k\log k-\Omega(k\log\log k))$ bit operations.
+We also give a minimax formula, list all $I(k)$ families in time
+$I(k)^{1+o(1)}$ and refine $\log I(k)$ through its linear term
+relative to a fractional knapsack area. Lean proofs include
+the exact rules, the asymptotic minimum, bounds on calls and
+placement counts, the refined estimate and the four formal answers.
+
+\medskip
+\noindent{\color{pine}\rule{\linewidth}{0.7pt}}
+\par\smallskip
+\noindent{\large\sffamily\bfseries\color{ink}A short route for review}
+\par\smallskip
+\noindent\textbf{Pointwise optimum.}
+Read Lemma~\ref{le:fresh}, Theorems~\ref{th:cut} and~\ref{th:price}
+and the two-page rule on page~\pageref{sec:route}. For the first
+drop, $m(9)<m(8)$, see page~\pageref{sec:small}.
+Theorems~\ref{th:twospaces} and~\ref{th:minimax} give alternative
+ways to compute the same value.
+
+\smallskip
+\noindent\textbf{Cost.}
+Theorem~\ref{th:sieved} counts calls. For placements inside calls
+see Theorem~\ref{th:fixed} and Corollary~\ref{co:sieved}. For code
+and certificates see pages~\pageref{sec:rapid}--\pageref{sec:pruned}.
+
+\smallskip
+\noindent\textbf{Growth.}
+Sections~\ref{sec:box}--\ref{sec:linear} give an independent
+two-group proof of linear order. For the leading constant read
+Sections~\ref{sec:density}--\ref{sec:fitdense}, especially
+\eqref{eq:denseforce} and the adjustment in \eqref{eq:densetally}.
+
+\smallskip
+\noindent\textbf{Scope.}
+Theorem~\ref{th:answers} states the four answers.
+Section~\ref{sec:trust} distinguishes earlier work, checked statements,
+paper proofs and implementations.
+
+\smallskip
+\noindent\textbf{Accompanying papers.}
+For a single measured computation read \lname{meter.pdf},
+Sections 1--4 and 13--20. They explain which lists the program
+examines and which others can be recovered by rereading its data.
+See \lname{rate.pdf} for error estimates and \lname{filters.pdf}
+for the limitations of local tests on residues.
+
+\smallskip
+\noindent{\small\color{muted}AI-assisted draft for independent review.
+See Section~\ref{sec:trust} and \lname{NOTICES.md} for contributions.}
+\clearpage
+\markboth{Contents}{}
+\begingroup\small\setlength{\parskip}{1.2pt}\tableofcontents\endgroup
+\clearpage
+
+\section[Questions]{The four questions and the answer convention}\label{sec:questions}
+A \emph{label} is an integer greater than one. Throughout, a family $A$ of
+labels is a finite set. Put
+\[
+  \cov(A)\quad\Longleftrightarrow\quad
+  \exists a:\N\to\Z\quad\forall z\in\Z\quad
+  \exists d\in A\quad d\mid z-a(d).
+\]
+Call $A$ a \emph{winner} if $\cov(A)$ holds and write $\irr(A)$ if $A$
+is a winner having no proper winning subset. We use $A-d$ for
+$A\setminus\{d\}$ and $A+d$ for $A\cup\{d\}$. Define
+\[
+ \mathcal A_k=\{A: |A|=k,\ \irr(A)\},\quad I(k)=|\mathcal A_k|,
+ \qquad E_k=\{\max A:A\in\mathcal A_k\}.
+\]
+Write $m(k)=\min E_k$, $M(k)=\max E_k$ when $E_k\ne\varnothing$.
+Let $R(k)$ be the supremum of $\sum_{d\in A}1/d$ over $\mathcal A_k$,
+with the formal real-valued convention $0$ for the empty class.
+All logarithms are natural unless a base is displayed.
+
+The following statements distinguish the four requests of the pinned
+Formal Conjectures specification \cite{fc}, in the order of the problem
+page \cite{bloom}. See also the original questions \cite[p.~95]{erdos}.
+\begin{thm}[Answers]\label{th:answers}
+The families $\mathcal A_k$ are finite.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item With $\tau=\sum_{j\ge1}\log^2(1+1/j)$,
+\[
+ \log I(k)\sim \frac{4\sqrt\tau}{3}\frac{k^{3/2}}{\sqrt{\log k}}.
+\]
+We use the formal proof of Wijaya \cite{wijaya}, adapted to this project.
+\item The class is nonempty exactly for $k\ge5$. At each such $k$,
+\[
+  (m(k),M(k))=
+      \bigl(\mathrm{HallValue}(k),\,3\cdot 2^{k-3}\bigr).
+\]
+In addition $m(k)\sim k/(1-\log 2)$ by Theorem~\ref{th:density}.
+The rule $\mathrm{HallValue}$ is given in Section~\ref{sec:minimax}.
+Section~\ref{sec:route} computes the same value directly.
+Theorem~\ref{th:twospaces} gives the two-subspace recurrence,
+Theorem~\ref{th:flags} gives a rank formula
+and Theorem~\ref{th:signed} gives two verifiable certificates.
+Theorems~\ref{th:direct} and~\ref{th:stream} evaluate the minimum without listing the components.
+The maximum is known \cite{ozturk,pollspectrum}.
+\item $R(k)=\Theta(\log k)$. In fact the \emph{same} examples have
+height $O(k)$ and reciprocal mass $\gg\log k$ for every sufficiently
+large $k$.
+\item Infinitely many $n$ have $\irr(\{d>1:d\mid n\})$. Sun's
+family $n=2^{p-1}p$, for odd primes $p$, suffices \cite{sun}.
+\end{enumerate}
+\end{thm}
+Theorems~\ref{th:cut} and~\ref{th:sun} give finiteness, the maximum and
+(iv). Theorems~\ref{th:minimax} and~\ref{th:sieved} give (ii) at each size. The construction
+in Theorem~\ref{th:linear} gives (iii) with the elementary upper bound.
+Section~\ref{sec:count} discusses (i). The \emph{estimate} of $R$ in
+\cite{erdos} uses a height bound instead of a cardinality. We treat that
+formulation too. We do not infer a relative asymptotic for $I(k)$ from a
+logarithmic equivalent. Theorem~\ref{th:output} also gives an exact catalogue with a bound
+in terms of its output size. For an older finite identity for $I(k)$ and the
+weighted extremum see \cite{prior} and Section~\ref{sec:count}.
+
+\subsection{Which minimum is being computed?}
+For $k$ fixed, the question concerns the first successful height among
+\emph{all} families, regardless of period or construction. A height test
+is monotone even though the attainable maxima need not fill an interval.
+There is no monotonicity assumption in $k$. Indeed
+\[
+ (m(5),m(6),m(7),m(8),m(9))=(12,24,36,36,30)
+\]
+in the indicated order, with an arithmetic proof in
+Section~\ref{sec:small}. The last decrease is also visible in earlier
+computations \cite{prior,pollrec}. Our rule returns no answer on
+$k<5$. The formal slot requires a total function. We use $0$ for the
+first component of the otherwise unconstrained pair there, and retain the
+existence hypothesis on the simultaneous extremum theorem.
+
+The earlier submission \cite{review} was marked PARTIAL. The coefficient
+identity in \cite{prior} ranges over subsets of a factorial period.
+In particular its Lean extremum identity alone offered little help in
+computing the minimum. Here Theorem~\ref{th:price} first gives an
+exact local threshold by factorization alone. The recurrence of
+Section~\ref{sec:route} uses it to give the global answer.
+Theorem~\ref{th:sieved} compares the cost in calls with lists that
+pass even the sieve used in the review. The calculation of a call
+can be expensive. Theorem~\ref{th:fixed} and
+Corollary~\ref{co:sieved} account for this. A different method in
+Theorem~\ref{th:twospaces} makes the universal test on proper
+subsets a single vanishing test on a subspace. The placement
+program used for that test may itself be large. See
+Appendix~\ref{sec:ranklimit} for a quantitative obstruction.
+Theorem~\ref{th:prices} and Example~\ref{eg:triples} explain how
+one signed combination can exclude every smaller competitor.
+
+A separate direct height test maintains a list of \emph{shorter}
+covers learned as needed. Its negative answer can be checked with that
+list alone, using the explicit transfer of Section~\ref{sec:scalar}.
+The number of region tests is bounded in terms of the list actually
+learned. No candidate set of cardinality $k$ is required as input to
+the search. No bound on the number of distinct regions by a polynomial
+in $k$ is asserted. Section~\ref{sec:cost} quantifies the savings even
+including all subproblems. Section~\ref{sec:stream} removes even the
+list and the tables by disjoint partitions at both stages. To get the minimax formula we continue
+learning until the winners of all degrees up to $k$ are represented.
+Theorem~\ref{th:lock} explains when lowering the ceiling by one destroys
+the last irreducible family of that size.
+
+\begin{lem}[Fresh choices]\label{le:fresh}
+For a family of labels, $\irr(A)$ is equivalent to $\cov(A)$ and
+\[
+ \forall d\in A\ \ \forall b:A-d\longrightarrow\Z\ \
+ \exists z\in\Z\ \ \forall e\in A-d\quad e\nmid z-b(e).
+\]
+If $L$ is any common multiple of the labels with $L>0$, then all tests
+can use $0,\ldots,L-1$ and marks $0,\ldots,e-1$ on row $e$.
+\end{lem}
+\begin{proof}
+Assignments on subsets extend by zero, and restriction is inverse on the
+observable data. Thus covering is increasing under inclusion of valid
+labels. Each proper subset misses some $d$. Negating the covering test
+on the single deletion gives exactly the displayed quantifiers.
+Taking remainders preserves each incidence, including for negative
+integers. The empty family misses zero.
+\end{proof}
+\form{\lname{restricted_iff}, \lname{fresh_iff},
+\lname{irreducible_iff_deletions}, \lname{Grid.period_iff}. Names without
+an outer namespace are in \lname{Erdos1189}.}

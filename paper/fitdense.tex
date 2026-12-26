@@ -1,0 +1,133 @@
+\section[Exact size at full density]{Exact size at the predicted density}\label{sec:fitdense}
+
+We finish the proof of Theorem~\ref{th:density}. The issue is
+that changing a quota could change the set of extra primes and
+hence the number of controls. We keep the largest quota of each
+type intact.
+
+\paragraph{A reserve of pairs.}
+Let $\mathcal Q$ consist of all two-prime types with both bands
+large. They supply a fixed positive fraction of $X$ in terminal
+capacity, bounded below independently of small $\epsilon$.
+For example take prime exponents in $(.46,.47]$ and $(.39,.40]$.
+Their first stop is at the pair, with a uniform gap in every
+comparison. By \eqref{eq:mertband} and the uniform rounding
+error, the number of integers with these prefixes is
+\[
+  \big(\log(.47/.46)\log(.40/.39)+o(1)\big)X .
+\]
+Our prefix selection misses at most $\xi X+o(X)$ integers of
+$\mathcal D_X$ by Lemma~\ref{le:prefixmass} and its floor estimate,
+before the additional $o(X)$ loss on thinning. Uniqueness of the
+first stop and \eqref{eq:densecaps} give the assertion. We take
+$\epsilon$ sufficiently small throughout.
+
+Only vary the $d_{v,p}$ in $\mathcal Q$. In each of the two bands
+of each such $v$ keep one leaf of largest capacity at its maximum.
+Then a prefix attaining $\max_{S\text{ of type }v}D_S^*$ remains
+at full capacity. Because every prefix uses an initial segment
+of the \emph{same} multiplier sequence, the set $E_v$ is unchanged.
+Indeed, writing $t_i$ for the common multipliers, we have
+\[
+ E_v=\bigcup_{i\le\max_{S\text{ of type }v}D_S}
+       \{p>Y:p\text{ prime},\ p\mid t_i\}.
+\]
+Every reduction block is still nonempty and valid.
+
+Write $x_v,y_v$ for the sums of $d_{v,p}$ in the respective bands,
+each minus one, and $A_v,B_v$ for their maxima. Every integer
+between the endpoints of each interval is possible independently,
+by varying one leaf at a time. The lower endpoints are $o(\sqrt X)$
+since the number of leaves per band and the largest single
+allowance are both $o(\sqrt X)$. By \eqref{eq:mertband} and the
+negligible losses on thinning,
+\begin{equation}\label{eq:bandweight}
+              A_v\sim \alpha_v\sqrt X,\qquad
+              B_v\sim \beta_v\sqrt X
+\end{equation}
+for positive constants depending on the type. The number of
+terminals here is $(x_v+1)(y_v+1)$. The two allowance reductions
+cost a constant minus the sum $(x_v+1)+(y_v+1)$. All other quotas are
+unchanged. The total thus has the exact form
+\begin{equation}\label{eq:densetally}
+         K_0+\sum_{v\in\mathcal Q} x_v y_v .
+\end{equation}
+$K_0$ is an integer fixed before making these choices.
+
+\paragraph{Two consecutive steps.}
+Use the mesh of width $1/(600D)$ of
+Lemma~\ref{le:prefixmass}, with $D$ as large as needed.
+Each individual band has reciprocal mass in the limit at
+most $1/(200D)$ when its exponent is above $1/3$. Thus
+each pair type in $\mathcal Q$ contributes at most
+$((200D)^{-2}+o(1))X$. Choose $D$ large enough that there
+are at least two such types and \emph{any} two together cost
+less than $\epsilon X/4$. Reserve two, $r$ and $s$.
+
+Put $U=\floor{X^{1/2-1/(600D)}}$. The mesh can be taken
+sufficiently fine compared to $\delta$ that each lower endpoint
+for a shifted sum is at most $U$. Indeed each is bounded by the
+number of leaves and the maximum allowance added together,
+at most $X^{1/2-\delta}+X^{1/6}$. By \eqref{eq:bandweight}
+all upper endpoints are at least $3U$ and less than $U^2$.
+Start the reserved products at $(2U)U$ and $(2U)(U+1)$.
+For every other pair type in $\mathcal Q$ fix $y_v=B_v$
+and vary $x_v$ from $U$ up to $A_v$.
+
+Put $R=\sum_{v\in\mathcal Q}A_v B_v$. We have
+$R\ge c_0 X$ for an absolute $c_0>0$ when $\epsilon$ is small,
+by the reserve of pairs and \eqref{eq:bandweight}. For
+$X=k/(c-\epsilon)$ the capacity estimates give
+\[
+   (c-\epsilon/2)X\le K_0+R\le(c+o(1))X.
+\]
+At the start the total is $K_0+o(X)<k$ if $\epsilon<c_0/2$.
+At the other end the loss from full capacity is below
+$\epsilon X/4$, so the total exceeds $k$. Increase the $x_v$
+one unit at a time until the next increase would pass $k$,
+stopping also in case of equality. Each increase is less than
+$U^2$. The remaining gap is $Ut+b$, with $0\le t,b<U$.
+Change $x_r$ to $2U+t-b$ and $x_s$ to $2U+b$. Both stay in
+$[U,3U]$, and the change is exactly
+\[
+                       U(t-b)+(U+1)b=Ut+b .
+\]
+This gives precisely $k$. The height and irreducibility proofs
+hold throughout the adjustment. This proves
+Theorem~\ref{th:density}. \hfill$\square$
+
+\medskip
+One consequence illustrates the constraint on the exact optimum.
+Uniformly for \emph{every} minimizer $A$ of size $k$,
+\[
+                     |\mathcal D_{m(k)}\setminus A|=o(k).
+\]
+Indeed $A\subseteq\mathcal D_{m(k)}$ and the sizes are asymptotic.
+Thus an exact algorithm may work with a small complement near the
+threshold. This conclusion by itself supplies neither the exact
+complement nor an efficient procedure for testing irreducibility.
+
+\paragraph{From power scales to all sizes.}
+The Lean construction proves a uniform interval statement.
+For $0<\epsilon<10^{-8}$ there is a fixed $D\ge100$ such that
+for every sufficiently large integer $n$ every integer in
+\[
+       [(c-2\epsilon)n^{600D},(c-\epsilon)n^{600D}]
+\]
+is the cardinality of an irreducible family of height at most
+$n^{600D}$. The same reserve argument gives this interval on
+paper by requiring $2\epsilon<c_0/2$ for the lower endpoint.
+For the formal passage to the limit, the lower endpoint at
+$n+1$ is eventually at most the upper endpoint at $n$.
+Take the first $n$ in range whose upper endpoint is at least $k$.
+Then $m(k)\le k/(c-2\epsilon)$. Let $\epsilon$ decrease to zero
+and combine with the smooth integer bound. This uses no
+monotonicity in cardinality.
+\form{In \lname{Dense}, see \lname{Layout.Applied.maximum},
+\lname{Layout.Applied.used}, \lname{Rig.Ready.flex},
+\lname{Rig.Active.exchange}, \lname{two_products},
+\lname{fill_products}, \lname{CanGrow.window},
+\lname{Rig.Window.build}, \lname{realize_window},
+\lname{saturation}, \lname{Saturation.cover},
+\lname{asymptotic_minimum}, \lname{missing_limit}
+and \lname{minimizers_dense}.}

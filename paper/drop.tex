@@ -1,0 +1,93 @@
+\section[The first drop]{A drop in the minimum and a complete small example}\label{sec:small}
+
+\subsection{Five consecutive minima without a search through size nine}
+Assume the ceiling is at most 35. By Theorem~\ref{th:cut}, the period
+has no prime factor $p\ge7$ and cannot contain $32,27$ or $25$.
+Among the remaining labels the only multiples of $9$ are $9,18$ and the
+only multiple of $16$ is $16$. Apply \eqref{eq:cost} once more to
+exclude them. The surviving pool is
+\[
+ V\cup\{5,10,15,20,30\},\qquad V=D_{12}\cup\{8,24\}.
+\]
+An irreducible family using a multiple of five must use all five.
+Their lcm is $60$ and $f(60)=8$, so this requires at least nine rows.
+Inside $V$ the full seven cannot be irreducible since $D_{12}$ wins.
+Without $24$ there cannot be $8$ either, and only $D_{12}$ itself
+can then be irreducible. Thus the lower bounds for sizes five through
+nine are $12,24,36,36,30$, respectively.
+
+For sizes five and six Theorem~\ref{th:cut} gives matching upper
+bounds. Here are the other three witnesses. Coordinates on the right
+follow the order on the left. To check a row of the table, take the
+union of the indicated classes in one period of length $L$.
+\begin{center}\small
+\begin{tabular}{@{}cllr@{}}
+\toprule
+$k$ & Label list $W_k$ & Marks & $L$\\
+\midrule
+7 & $2,3,4,6,9,18,36$ & $0,1,3,5,0,3,33$ & 36\\
+8 & $2,3,4,8,9,18,24,36$ & $0,1,3,5,0,15,17,21$ & 72\\
+9 & $2,3,4,5,6,10,15,20,30$ & $0,1,3,4,5,1,3,5,27$ & 60\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each proper winning subset consider an irreducible core $B$ of
+it. In $W_7$ the rows not divisible by nine number only four, so all
+three multiples of nine, including 36, are necessary. A core of at
+most six rows has period at most 24, a contradiction. In $W_8$, with
+no multiple of nine one would need all five other rows, including 24,
+which exceeds the bound for size five. With a multiple of nine, 36
+is necessary. If $8\nmid L_B$, at most six rows remain. If $8\mid L_B$,
+then $72\mid L_B$ but seven rows have period at most 48. In $W_9$,
+a proper core must avoid multiples of five by the pool argument, leaving
+only four rows. This proves in particular $m(9)<m(8)$.
+\form{\lname{Small.five_jump}, \lname{Small.gaps}, \lname{Small.irr7},
+\lname{Small.irr8}, \lname{Small.irr9}, \lname{Small.values},
+\lname{downward_jump}.}
+
+\subsection{The complete polynomial below 36}\label{sec:thirtyfive}
+Here we determine \emph{all} the irreducible families in that window
+simultaneously. Give each label $j$ its own variable $X_j$ and write
+$e_i$ for the elementary symmetric polynomial of degree $i$. Put
+\[
+ B=(X_3,X_4,X_6),\qquad C=(X_{12},X_8X_{24},X_5X_{10}X_{15}X_{20}X_{30}).
+\]
+Then
+\begin{equation}\label{eq:thirtyfive}
+ \sum_{\irr(A),\,\max A<36}\prod_{j\in A} X_j
+ = X_2\big(e_3(B)e_1(C)+e_2(B)e_2(C)+X_4e_3(C)\big).
+\end{equation}
+In particular the size enumerator is $z^5+4z^6+4z^9+4z^{10}$.
+In degree nine every term uses the entire block containing 30.
+There are four possibilities for the other four rows.
+
+To see the identity, apply Theorem~\ref{th:contract} to the digit
+modulo five and the third binary digit. They have five and two
+neighbours respectively, in disjoint blocks. We are left with
+$2,3,4,6$ and \emph{three} places for the same modulus 12.
+Their original costs are precisely the three monomials of $C$.
+The bijection with critical families is detailed in
+Corollary~\ref{co:copies}.
+
+Without 2, the rows $3,4,6$ occupy at most eight positions in a period
+of 12, since $3,4$ necessarily intersect. With 2 we may leave the
+six odd points. The rows $3,4,6$ can separately cover two, three and
+two of them. A pair of rows covers at most four, with equality
+attainable for each pair. Indeed 3 and 6 can take two distinct pairs
+of odds congruent modulo six, and 4 can take one from each of the
+three pairs. All three rows cover at most five, since at least one
+pair has to rely on 4 alone. Equality holds with marks $0,1,1$ on
+$3,4,6$ respectively. Consequently the only choices leaving at most
+three holes are the three rows together, any two of them or 4 alone.
+Their minimum hole counts are one, two and three respectively, and
+each count increases strictly on deleting \emph{any} ordinary row,
+including 2. Choosing exactly that many of the three places proves
+\eqref{eq:thirtyfive}.
+
+The independent program \lname{verify_folded.py} checks the polynomial
+on all binary words by column spans. Its input from \lname{folded.py}
+uses only the four ordinary mark alphabets, with the three places
+eliminated by truncated products as in Appendix~\ref{sec:peel}.
+This calculation checks the example separately from the Lean proof
+of the first drop.
+

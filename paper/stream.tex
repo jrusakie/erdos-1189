@@ -1,0 +1,242 @@
+\section[Polynomial space]{Evaluation in polynomial space}\label{sec:stream}
+
+There is an alternative to storing the learned obstructions or the
+tables of partial placements. We give it because recomputing a search
+tree from its recurrence alone can lose all the saving in
+Theorem~\ref{th:cost}. We will partition twice, first on the available
+labels and then on the available marks.
+
+\begin{thm}\label{th:stream}
+There is a deterministic implementation which on input $k\ge5$
+returns an irreducible family of cardinality $k$ and height $m(k)$,
+using polynomial space in $k$ and
+$\exp(k\log k-\Omega(k\log\log k))$ bit operations.
+\end{thm}
+
+\subsection{Partitioning by one obstruction}
+At height $x$ start at $[\varnothing,U_x]$. A node $[R,D]$ carries
+the candidates $R\subseteq A\subseteq D$, $|A|=k$. We can drop an
+interval whenever $R\not\subseteq D$ or $k\notin[|R|,|D|]$.
+The query at the node ignores $R$. Find one unrestricted optimum
+$G$ for $(\max G,|G|)$ in $D$ under $|G|\le k$ as in
+Section~\ref{sec:direct}. Return failure if there is none.
+If $|G|=k$, return $G$, \emph{even if $R\not\subseteq G$}.
+In the remaining case consider only
+\begin{equation}\label{eq:short-partition}
+         R\subseteq A\subseteq D,\quad |A|=k,\quad G\not\pto A.
+\end{equation}
+Partition these choices into intervals with the same rank constraint.
+Recurse on each interval and keep a success of least height, or
+report failure if there is none.
+
+Here are two ways to obtain the children. In each, discard intervals
+failing the size or inclusion test above.
+
+\paragraph{Binary subdivision.}
+Hold $G$ fixed while partitioning. At a subinterval $[S,H]$ pass the
+whole interval to the next query if $G\not\pto H$. If $G\pto S$,
+discard it. Otherwise take a matching of $G$ into $H$. There is an
+image label $d$ outside $S$. Continue the subdivision on
+$[S+d,H]$ and $[S,H-d]$. Both have one fewer undecided label.
+By monotonicity of the matching test and the disjoint split according
+to $d\in A$, this gives exactly \eqref{eq:short-partition}.
+In particular the tests used to obtain these intervals require only
+the matching algorithm from Section~\ref{sec:direct}.
+
+\paragraph{Greedy partition.}
+Call $B$ independent if its labels can be assigned distinct multiples
+in $G$. On the labels of $A$ in increasing order accept each label
+preserving independence. Let the result be $B$. For $d\in D$ let
+$B_{<d}=\{b\in B:b<d\}$ and put
+\[
+  H(B)= B\cup\{d\in D:B_{<d}+d\text{ is dependent}\}.
+\]
+The greedy output is $B$ exactly on $B\subseteq A\subseteq H(B)$
+for every independent $B\subseteq D$. Indeed, given the earlier
+decisions the stated condition is precisely what permits every
+new decision. Every rejected label remains inadmissible at the end.
+The maximum size of a matching into $A$ is $|B|$, by the augmentation
+property of bipartite matchings. Consequently take
+\[
+              [R\cup B,H(B)],\qquad |B|<|G|.
+\]
+There are at most $\sum_{i<|G|}\binom{|D\cap\low G|}{i}$ proposed
+intervals. Each can be constructed separately.
+
+For an elementary check of the rank step, independence is equivalent
+by Hall to
+\[
+     |B\setminus\low T|+|T|\le |G|\qquad(T\subseteq G).
+\]
+In fact $B\setminus\low T$ must match outside $T$. Conversely, for
+$S\subseteq B$ take $T$ to be the complement of the neighbours of
+$S$ in $G$. The inequality then gives Hall for $S$. Equality sets
+are closed under intersection, by supermodularity of the left side.
+Each $d\in A\setminus B$ fails extension, so is outside $\low T_d$
+for an equality set $T_d$. Intersect all these sets, starting at
+$G$, which is tight since $B\subseteq\low G$. For the intersection
+$T$ we have $A\cap\low T=B\cap\low T$ and
+$|T|-|A\cap\low T|=|G|-|B|$. Thus a matching into $A$ can have
+size at most $|B|$.
+
+\begin{lem}\label{le:no-repeat}
+With either partition, every answer at $[R,D]$ is an irreducible
+$k$-set in $D$. For any irreducible candidate in the interval there
+is an answer of no greater height. Each upper endpoint is queried
+at most once in the box.
+\end{lem}
+\begin{proof}
+The unrestricted optimum is irreducible by the degree tie-break.
+Hence the immediate return in degree $k$ satisfies both assertions,
+even without the requirement $R$. A shorter optimum cannot match
+into any irreducible candidate, so the latter survives in one child.
+Every child's upper endpoint is a proper subset of $D$, since
+$G\pto D$ but $G$ cannot match into that endpoint. This proves
+the assertions by induction. Moreover sibling intervals are disjoint
+as intervals of \emph{all} subsets, even outside rank $k$. Their
+descendants stay inside them. Thus for any nonnegative charge $w$,
+the sum over queried upper endpoints in this subtree is at most
+$\sum_{R\subseteq V\subseteq D} w(V)$. Apply this to a single
+indicator.
+\end{proof}
+\form{In \lname{Transport.Split}, see \lname{carve_complete},
+\lname{carve_disjoint}, \lname{survey_sound}, \lname{survey_complete},
+\lname{chargeTree_le} and \lname{no_repeat}. In \lname{Transport.Tiling},
+see \lname{maximal_full}, \lname{tile_partition}, \lname{traces_bound},
+\lname{visit_complete}, \lname{toll_le} and \lname{unique_visit}.}
+
+\subsection{Partitioning by one compulsory hit}
+Call a pair $(d,r)$ with $0\le r<d$ an atom. A placement is a set
+of atoms on distinct labels. Fix a row budget, nonnegative prices
+and a price budget as in Section~\ref{sec:scalar}. Legal placements
+respect both budgets. At an intermediate stage the current legal
+placement $P$ may only be extended within an allowed stock $L$
+of atoms, with $P\subseteq L$. Write $H_P$ for the points of the
+target still missed. We seek a legal extension $Q$ satisfying
+$f(|Q|,H_Q)$, where $f(s,H)$ is preserved on decreasing $s$ or
+shrinking $H$.
+
+\begin{lem}[First failed prefix]\label{le:first-prefix}
+Test $f(|P|,H_P)$. If true, return $P$. Otherwise take the first
+initial segment $H'$ of $H_P$ on which the test fails, allowing the
+whole set. Form the list of atoms in $L\setminus P$ that hit $H'$
+and are legal additions to $P$. For each atom $a$ of this list
+try $P+a$ with all \emph{earlier atoms of this list} removed from
+$L$. Return any success or fail if all fail. This decides existence
+and visits any particular placement at most once.
+\end{lem}
+\begin{proof}
+Every successful $Q$ contains a new hit of $H'$, since otherwise
+$H'\subseteq H_Q$ and downward closure contradicts failure. Take the
+first new hit in the list. This branch retains $Q$ and conversely
+any success in a branch works. Each step adds a row. At each branch
+the intervals of permitted extensions are disjoint, since one branch
+requires an atom forbidden in the other. The parent is in none of the
+children's intervals. This proves the visit bound even if all branches
+are run.
+\end{proof}
+For instance, on target $\{0,1,3\}$ with labels $2,3$ and two rows,
+try $(2,0)$ first and fail. In the branch for $(3,0)$ one may still
+need $(2,1)$. Forbidding the entire label 2 would lose the solution.
+
+Apply the lemma with $f(s,H)$ given by $H=\varnothing$ in the
+orientation test and in each local test. This forces a hit at the
+first missing point. In a separated test apply it to the external
+pool with budget $K$ and zero prices. Here $f(s,H)$ says that
+the two zones of $H$ can be solved jointly on the internal pool with
+budgets $a,b\le K-s$, $s+a+b\le i$, by Lemma~\ref{le:contest}.
+This is downward closed. In particular failure caused by a clash of
+labels is a legitimate reason to require another external mark.
+The two tests are therefore equivalent to those of
+Theorem~\ref{th:scalar}. The first failing prefix can be found by
+bisection in the original period, omitting points already covered.
+A successful path and the final two disjoint placements recover all
+the marks. Equivalently one can recover just the support by deletion
+tests.
+\form{In \lname{Grid.Stream}, see \lname{compulsory}, \lname{advance},
+\lname{seek_complete}, \lname{seek_sound}, \lname{single_order},
+\lname{fight_eq}, \lname{down_join}, \lname{outside_iff},
+\lname{combine_iff}, \lname{query_eq}. For the outer rules see
+\lname{Grid.Stream.returns} and \lname{Transport.Split.returns}.}
+
+\subsection{Accounting without saving a table}
+\begin{proof}[Proof of Theorem~\ref{th:stream}]
+At the root Lemma~\ref{le:no-repeat} gives an exact height test and
+a global minimum on success. Use the same doubling as in
+Theorem~\ref{th:minimax}. To implement the rule store a stack of
+active calls. In each outer subdivision we store two sets of
+labels, a matching and search indices, with space for one current
+best success. There are $O(X)$ nested outer queries, each requiring
+at most $O(X)$ nested splitting or greedy steps to generate children.
+Here $X=Ck$ bounds all visited heights. Store the target period
+length and indices in binary, using $O(X)$ bits each, and test
+membership of a point in the current target by division against the
+current placements and the zone and prefix tests. There are $O(X^2)$
+possible atoms, so even the lists of all allowed atoms and moves fit
+in polynomial space. The external search, conflict tree and local
+search nest to depth $O(k+X)$. Choices of orientation, budget and
+prefix require only counters and current solutions. In particular
+one never needs to store all the points of a period. This proves
+the space assertion for a depth-first implementation.
+
+For time, charge a pool $D$ once for each of the following placements,
+including partial ones.
+\begin{itemize}
+\item For every orientation count the legal placements on $D$ with row
+limit $k$ and price limit $|J|(T-1)$.
+\item For each cut count the placements on $D$ of size at most
+$\max(0,k-T)$, with no price restriction.
+\end{itemize}
+Call their total $w(D)$. This dominates the corresponding charges
+at smaller budgets and on subpools, independently of target.
+For the first test use Lemma~\ref{le:first-prefix}. For the second,
+given an external placement $P$ of size $s$, charge an entire local
+search by the number of placements $Q$ on the internal pool of size
+at most $K-s$. This includes the empty placement. The map
+$(P,Q)\mapsto P\cup Q$ is injective by the internal/external split,
+so summing over external placements still fits in the second charge.
+The two local searches are charged separately. Any one charge may
+be used $\exp(O(X))$ times for budget, prefix, recovery and conflict
+tests, by Lemma~\ref{le:contest}. Scanning the period and forming
+the lists cost at most $\exp(O(X))$ bit operations per node. The
+outer partitions also take at most $\exp(O(X))$ operations per
+query, and $w(D)\ge1$.
+
+The proof of Theorem~\ref{th:cost} bounds placements before merging
+records. It therefore applies to this charge. In detail the
+orientation bound is unchanged, and the charge for a cut is at most
+$2^X X^{k-T}$ by choosing a support and its marks. Sum over the
+subsets of $U_x$ by Lemma~\ref{le:no-repeat} and over the boxes of
+the doubling procedure. For the resulting sum $W(k)$ over queried
+upper endpoints, the integer version proved in Lean is
+\begin{equation}\label{eq:stream}
+ \exists b\in\N_{>0}\ \forall D\in\N\ \forall k\text{ sufficiently large},
+ \qquad (W(k)D^k)^b\floor{\log_2 k}^{\,k}\le(k!)^b .
+\end{equation}
+Indeed, for some fixed $C_1,C_2$ with $C_1$ integral, the counting
+argument gives $W(k)y^{\floor{k/16}}\le C_2^k k!$ under
+$y^{16C_1+2}\le B$, $y\ge2$ integral and $\log y\ge1$. Taking $y$
+as large as possible gives \eqref{eq:stream} with a sufficiently
+large fixed $b$. This absorbs every additional factor just listed.
+\end{proof}
+\form{In \lname{Grid.Stream}, see \lname{fee_le},
+\lname{charged_attempts}, \lname{split_attempts}, \lname{local_charge},
+\lname{combined}, \lname{meter_finite}, \lname{any_amount},
+\lname{logarithmic}. For binary subdivision see
+\lname{Transport.Split.savings}. The space and bit-operation estimates
+are implementation arguments on paper.}
+
+For a small illustration, \lname{python/stream.py} at $k=6$ tests
+heights $7,14,28$. At the last height binary subdivision queries six
+pools. It returns $(2,3,4,6,8,24)$ with marks $(0,0,1,1,3,23)$.
+The program prunes full-period queries by \eqref{eq:cost}, including
+its consequence for a power with exactly $p$ available multiples.
+Their lcm must have cost below the row budget if any is used in
+an irreducible core. Iteration is safe because no such core is
+lost. In order of increasing height and then increasing budget $i$,
+a first success must use the endpoint and exactly $i$ rows. Thus it
+is safe to skip a pruned pool missing the endpoint or containing
+fewer than $i$ rows. These conveniences are unnecessary for the
+theorem.
+\form{\lname{inherited_cost}, \lname{excluded_power},
+\lname{forced_power}, \lname{obstruction}.}

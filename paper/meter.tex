@@ -1,0 +1,992 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,xcolor,fancyhdr,microtype,enumitem,booktabs}
+\usepackage[unicode=true]{hyperref}
+\definecolor{ink}{HTML}{142D45}
+\definecolor{pine}{HTML}{006057}
+\definecolor{muted}{HTML}{465F72}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,
+ pdftitle={The cost of one minimum computation},
+ pdfsubject={Research draft on Erdos problem 1189}}
+\urlstyle{same}
+\DeclareMathSizes{10}{10}{8}{6}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}ERD\H OS \#1189\enspace/\enspace THE MINIMUM}
+\fancyhead[R]{\small\sffamily\color{muted}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace#1}{}}
+\input{author}
+\fancyfoot[R]{\sffamily\bfseries\color{pine}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{eg}[thm]{Example}
+\newtheorem{rmk}[thm]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cov}{\mathcal C}
+\newcommand{\irr}{\mathcal I}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\pto}{\rightsquigarrow}
+\newcommand{\replace}[3]{#1-#2+#3}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\low}[1]{{\downarrow}#1}
+\newcommand{\bbone}{\mathbf{1}}
+\newcommand{\lname}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\form}[1]{\par\smallskip\noindent{\small\sffamily\color{pine}Lean\enspace}%
+  {\small\color{muted}\raggedright #1\par}\smallskip}
+\newcommand{\st}{\,:\,}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\id}{id}
+\setlist{itemsep=2.5pt,topsep=5pt,parsep=0pt,leftmargin=*}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{14pt}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2.2em}}
+\makeatother
+\setlength{\emergencystretch}{1.7em}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\newcommand{\llg}{\mathcal L}
+\newcommand{\main}{\textup{[M]}}
+\newcommand{\rate}{\textup{[R]}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\filt}{\textup{[F]}}
+\newcommand{\tot}{W_k}
+\newcommand{\good}{\mathcal A}
+\newcommand{\bfee}{\beta}
+\newcommand{\bigU}{U^\circ}
+\begin{document}
+\noindent{\LARGE\bfseries\color{ink}The cost of one minimum computation\par}
+\authorblock
+
+To find the least possible largest modulus, how many families does the
+rule try? How many choices of residues does it try inside those tests?
+These are different questions. We give one program in Lean that returns
+a minimizing family and measures both parts of the search. Even after
+adding the inner work, the program has a provable saving over enumerating
+the placements of \emph{one} minimizing family, after a local rejection
+test and identification by symmetries.
+
+\section{What the comparison says}\label{sec:one}
+
+A list is a set $D$ of distinct integers greater than one. A
+\emph{placement} picks one residue $a_d\bmod d$ for each $d\in D$.
+It wins if its marked classes cover all integers. A list wins if it has
+a winning placement. It is irreducible if it wins and every proper
+sublist loses, allowing \emph{every} mark to change. Write $m(k)$ for
+the least maximum among irreducible $k$-sets.
+
+For $k\ge5$ the program \lname{Erdos1189.Sieved.Meter.search} takes only
+$k$. Its output in product notation is
+\[
+             (((\mathrm{some}\ A,J'_k), E'_k), T_k).
+\]
+Here $A$ is irreducible, $|A|=k$, and $\max A=m(k)$. We charge $J'_k$
+for the outer decisions including all calls to a fixed-list test.
+$E'_k$ counts the failures on whole lists of size at least $k$, already
+included in $J'_k$. The additional charge $T_k$ counts the trees of
+choices \emph{within} the calls and budgets for the sweeps of the points.
+All counts include repetitions. Put $\tot=J'_k+T_k$.
+
+\begin{thm}\label{th:comparison}
+For some integer $b>0$, for each fixed integer $L\ge1$ and all
+sufficiently large $k$, let $D$ be \emph{any} minimizer. Keep the
+placements of $D$ in which no one marked class contains another.
+Let $R$ be a finite collection from which every kept placement can be obtained
+by a permutation of a positive common period sending each residue
+class for a label in $D$ to a class in the same collection. The
+period may vary. Then
+\[
+               (\tot L^k)^b\,\floor{\log_2 k}^{\,k}< |R|^b.
+\]
+The same bound holds for the more general maps of
+Section~\ref{sec:sym}. One may even take any irreducible $D$ of size
+$k$ with $\max D\le Ck$ for fixed $C$, allowing the cutoff to depend on
+$C$.
+\end{thm}
+
+Every winning placement of $D$ passes this test. Some of the kept
+placements can leave gaps. A comparison restricted to winning
+\emph{lists} is given on the next page. In that comparison we charge
+only the outer work.
+\clearpage
+
+\section{The output and the two scales}\label{sec:joint}
+
+Write $X=m(k)$ and take the pool
+\[
+ U=\bigU_X=\{d>1:\rho(d)\le X\},\qquad
+ \rho(d)=\max\bigl(\{12,d\}\cup\{(p+1)p^j:p^j\Vert d,\ j>0\}\bigr),
+\]
+where $p$ runs through primes. By \main, Theorem 2.4, $\rho(d)$ is the
+first height at which $d$ can occur in an irreducible list of
+\emph{some} size. A list is stable if each occurring prime power $p^j$
+divides at least $p$ of its labels. Let $v_j(a)$ count the stable
+winning $j$-subsets of $U$ that have no winning sublist of size at most
+$a$. The search builds the pool at each visited height.
+It requires neither $X$ nor $v_j(a)$ as input.
+
+\begin{thm}\label{th:joint}
+For each natural $k$, the height option computed by
+\lname{Meter.minimum} equals $\mathrm{some}\ x$ if and only if $x$
+is the least member of the set of attainable maxima at size $k$.
+It returns $\mathrm{none}$ for $k<5$. For $k\ge5$ the set in the
+output above attains this least member. Its maximum agrees with
+the first component of the completed answer for (ii) in \main.
+
+Put $\ell=\floor{\log_2 k}$ and
+$B=\max(2,\floor{(\log_2(k+2))^{1/4}})$. There is an integer $b>0$
+such that, for all fixed nonnegative integers $c,r,q,a$ and positive
+integers $H,L$, eventually the same output satisfies
+\begin{align}
+ H(\log k)^c J'_k &< v_{k+q}(a), &
+ H k^r E'_k &< v_{k+q}(a), \label{eq:outer}\\
+ (k+1)! &\le T_k (12B)^k, &
+ (\tot L^k)^b\,\ell^k &\le (k!)^b.                 \label{eq:inner}
+\end{align}
+\end{thm}
+
+Take $q=0$ in \eqref{eq:outer} to compare at the size being
+optimized. The condition $a$ is fixed independently of $k$.
+Requiring the comparison lists also to lose on their restriction to
+$[2,\ell]$, the actual preliminary test, remains a stronger question.
+Requiring all their deletions to lose would restrict to irreducibles.
+
+In particular \eqref{eq:inner} gives
+\[
+               \log \tot = k\log k-\Theta(k\log\log k).
+\]
+The two sides matter. The improvement in the logarithm is unbounded
+even per row, while its leading term is still $k\log k$. Both
+statements concern this traversal. They set no lower bound for a
+different algorithm. The decision rule also works far below the
+thresholds of the estimates. Section~\ref{sec:five} works through its
+first admissible input.
+
+\form{After \lname{import FCBridge}, open \lname{Erdos1189.Sieved}.
+See \lname{Meter.returns}, \lname{Meter.minimum_iff},
+\lname{Meter.threshold_iff}, \lname{Meter.minimum_fc} in
+\lname{LcSearch} and \lname{Meter.joint} in \lname{LcAnswer}.
+The two counts in \eqref{eq:outer} refer to actual calls and
+decisions. $\log$ is natural except when a base is displayed.}
+\clearpage
+
+\section{Which search is measured?}\label{sec:walk}
+
+At height $x$ use the pool $\bigU_x$ defined on page 2. Visit
+$x=1,\ldots,3\cdot 2^{k-3}$ in order. Skip a height if $x$ is
+absent from its pool or if the pool is too small. The endpoint test
+is justified by $\rho$, and the stopping bound by \main, Theorem 2.2.
+Let $S=[2,\ell]\cap\N$. Fix the intersection $F$ of a proposed list
+with $S$ by choosing a subset of the pool there. Start with
+$R=\{x\}\cup F$ compulsory and $D=(\bigU_x\setminus S)\cup F$ allowed.
+At every entry delete the users of deficient prime powers in $D$ to
+stability. Admit the interval if $R\subseteq D$ and $|R|\le k\le |D|$.
+
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item If $|D|>k+10\ell$, split by $G=D$ with every pivot permitted.
+Otherwise scan the front $D\cap S$. Discard on a win there. Scan $D$.
+Discard on a loss. Save all the deletion flags from that scan.
+\item On a win, while a deletion is allowed remove the least such
+label and obtain fresh flags. Stop on reaching size $k-1$ without
+scanning at that size. Return an irreducible list of size $k$ if
+obtained. Discard if $D$ itself is irreducible with more than $k$
+labels. Otherwise use the final list $G$ for splitting.
+\item To split when $|D|>k$, take in turn each $d\in G\setminus R$.
+Enter $[R\cup\{i\in G:i<d\},D\setminus\{d\}]$ if permitted. When
+available, the saved flag for deleting $d$ must be positive. Apply the
+preselection in \main, Section 22.1, before stabilizing the child.
+Whether or not tried, each earlier label of $G$ remains compulsory
+at every later pivot. Do not split at size $k$.
+\end{enumerate}
+
+Every competitor with maximum $x$ survives stabilization because
+irreducibility requires the stated multiplicities. Every competitor
+in an interval that reaches a split must omit a member of $G$.
+Indeed $G$ is too large or a smaller winner. Its first omitted
+member determines one child. That deletion is permitted since a
+placement on the competitor extends to the larger surviving list.
+The preselection checks only consequences of stability and size.
+The upper list strictly decreases. A family returned by the descent
+can omit compulsory labels, but it is irreducible and has maximum at
+most $x$. This suffices since all earlier heights have failed.
+At each visited height finish all starts and all admitted children.
+Break ties by the order in \main, Section 21.6.
+
+We count each height, every initial choice including rejections, each
+admitted node, unsuccessful attempts at stabilizing children and
+every scan. This gives $J'_k$. In each scan we use the full two-part
+rule on the next page. It returns exactly the flags of the shortcut
+in \main, Section 22.6. Thus dropping $T_k$ gives the same answer and
+two outer counts as \lname{Sieved.Pruned.search}. This proves the
+pointwise claims of Theorem~\ref{th:joint}, and \eqref{eq:outer}
+follows by \rate, Theorem 12.1, and \main, Proposition 22.6.
+\form{\lname{Meter.same} uses \lname{Outer.search_eq},
+\lname{Meter.test_votes} and \lname{Rapid.test_eq}. The projection drops precisely $T_k$.
+The inner cost of the shortcut can differ.}
+\clearpage
+
+\section{All placements after deletion}\label{sec:probe}
+
+A scan on $D$ begins with the flag $*$ for coverage. If this succeeds,
+run again with $*$ and all single deletions. Failure in the first
+pass rules out every deletion by monotonicity. In a pass, for a
+particular placement and a particular target in one period, start
+with the requested flags. At each point of the target seek up to two
+distinct hitting rows. No hits cancel all flags, one hit cancels only
+the deletion of that row, two leave all current flags unchanged. A
+flag for an absent row means that all local rows are active.
+
+Use $\tau=1+\floor{k/(B+1)^3}$. Group positive integers by largest
+divisor $p\le B$ (possibly composite or 1), and partition each group
+in numerical order into consecutive blocks of $64\tau$. Intersect
+with $D$ and retain nonempty blocks. These blocks stay fixed within
+the pass.
+
+\paragraph{Centers.}
+Choose a residue modulo its $p$ for each block. Visit the rows in
+increasing order. Allow all residues, subject to a counter admitting
+at most $2(\tau-1)$ deviations from each center. Reject a prefix
+as soon as both rows of a pair violate
+\[
+             a_{2d}\not\equiv a_d\pmod d \qquad(d\ge3).
+\]
+Use the entire period as the target for each complete placement.
+
+\paragraph{Two zones.}
+For each block $I$ and $1\le r<p$, assign every member of $I$ a
+role in $P$ or $Q$, keeping only divisions with at least $\tau$ of
+each. For each placement on $O=D\setminus I$, compute the union
+of flags over all marks of $P$ pointing to $z\bmod p<r$, testing
+on that zone with $O$. If the union is empty, skip the other
+side. Otherwise do the same for $Q$ on the complement, with the
+\emph{same} exterior. Intersect the two unions. Combine results of
+different choices and of the two parts of the pass by union.
+
+To justify the intersection, fix a flag in both unions. Its two local
+witnesses combine because they agree on the exterior. Conversely, for
+a successful deletion extend its placement with any mark on the deleted
+row. Normalize each conflicting pair by changing the deleted member if
+it is $d$, and otherwise changing $2d$ whose hits are redundant or
+ignored. At the changed row avoid conflicts with its half and double.
+At most two among $0,1,2$ are prohibited. No new conflict arises.
+The same reasoning applies to $*$ with no deleted member.
+
+If some cut of the resulting block letters has at least $\tau$ on
+both sides, the two sides can use precisely these marks.
+Otherwise the letter at rank $\tau$ in each block of at least $\tau$
+rows has at most $\tau-1$ letters strictly below it and at most
+$\tau-1$ strictly above. In smaller blocks any letter works as center.
+The placement therefore occurs in one of the searches. This argument
+applies separately to each flag, with no agreement required across
+different deletions.
+
+\form{See \lname{Fixed.Gc.test_ok}, \lname{Meter.vote_votes},
+\lname{Meter.centered_votes}, \lname{Meter.Route.routed_votes}
+and \lname{Fixed.Ga.mem_sweep}.}
+\clearpage
+
+\section{Charging a visit, including a failed visit}\label{sec:counter}
+
+Each choice tree pays one for each node, including the root and every
+leaf. This includes the first failing guard and a node with no children.
+A continuation executed at a leaf adds its own charge. The program
+keeps a multiset of the children's returns, taking the union of their
+votes and summing their charges with repetitions. For example, three
+equal returns of charge two cost $1+3\cdot2$, even when the three
+votes coincide. The local rules are as follows.
+
+\begin{itemize}
+\item Use a tree for the centers and a tree for the permitted marks
+under each center choice. The latter tests the guard at every node.
+A successful full prefix requests a sweep.
+\item On the other branch charge one for the loop over blocks and one
+per block for its loop over cuts. The binary role tree has exactly
+$2^{|I|+1}-1$ nodes. At an accepted leaf start the exterior tree.
+At each complete exterior assignment add one for the pair of zones
+and the costs of the side trees that actually run. Each complete
+local assignment requests a sweep.
+\item For a sweep of period $n$ with $s'$ participating rows, pay
+$(n+1)(s'+1)^2$, even for early exit. This is a fixed budget in
+point, local row and local flag slots. An incoming flag set on a
+side may also contain flags for absent rows. Each such flag
+behaves like $*$ there. Manipulating the original full sets instead
+is allowed for by the polynomial overhead in Section~\ref{sec:bits}.
+\item Charge one plus the two branch counts for a pass, and one plus
+the executed pass counts for a test.
+\end{itemize}
+
+Write $s=|D|$. Let $C_D$ count the complete center leaves with
+counters but ignoring the pair guard, with the center choice itself
+included in the identity of a leaf. Define the following upper count
+for the second branch, with $p$ the block divisor, $Q=I\setminus P$
+and $u(V)=\prod_{d\in V}d$,
+\[
+ Z_D=\sum_I\ \sum_{r=0}^{p}
+       \sum_{\substack{P\subseteq I\\ |P|,|Q|\ge\tau}}
+            u(O)(1+u(P)+u(Q)).
+\]
+The two extra endpoint cuts and unrestricted local marks are allowed
+only for the bound. There is a genuine product of exterior and local
+choices. The two local assignment counts are added.
+
+\begin{lem}\label{le:rectangle}
+For positive labels, the charge $t(k,D)$ of a single scan satisfies
+\[
+ t(k,D)\ \le\ 1+2\left[2+s(1+2B\,2^s)
+       +\bigl(2(s+1)+(n+1)(s+1)^2\bigr)(C_D+Z_D)\right].
+\]
+\end{lem}
+\form{See \lname{LaGuard}, \lname{LaRows}, \lname{LrDivide},
+\lname{LrRoles}, \lname{LrJoin}, \lname{LrRoute} and
+\lname{Meter.test_bound} in \lname{LbTest}.}
+\clearpage
+
+\section{The cost of all the visits}\label{sec:global}
+
+\begin{proof}[Proof of Lemma~\ref{le:rectangle}]
+Drop the pair guard for the upper count. Each permitted prefix
+can now be continued by using the center itself as a mark in every
+remaining row. Similarly every partial key has a completion. There
+are at most $s$ blocks. At a fixed depth distinct prefixes have
+disjoint completion sets. Charge at most $s+1$ nodes of the key
+tree and $s+1$ nodes of the mark tree to each complete leaf.
+This also pays for prefixes actually visited and rejected by the
+guard. The sweep adds at most $(n+1)(s+1)^2$ per leaf.
+
+In a side tree we can bound the number of nodes at each depth
+by the full unrestricted product on that side. This remains true
+when a restricted domain is empty, since the unrestricted domains
+are nonempty. Use the same estimate for the exterior. The pair
+test adds one at each exterior leaf. The coefficient of $Z_D$ in
+the lemma pays for all these charges and the sweeps. Finally
+there are at most $s$ block headers and $sB$ role trees. Adding
+the outer headers and allowing two passes proves the claim.
+\end{proof}
+
+All calls are on sublists of $U$, with $s\le k+10\ell$.
+Eventually $X\le4k$, by \main, Theorem 8.1. Every such period
+divides the period of $U$ whose logarithm is $O(\sqrt X)$
+(\main, Section 19). Hence the coefficient and additive costs
+in Lemma~\ref{le:rectangle} fit in $A^k$ for a fixed $A$.
+The complete-leaf estimate from \main, Section 21.3 gives, for an
+absolute $A_1$ and all sufficiently large $k$,
+\[
+      (C_D+Z_D)y^{\floor{k/16}}\le A_1^k k!,
+      \qquad y\in\N,\quad \log y\ge1,\quad y^{66}\le B .
+\]
+In brief, all but at most $k/4$ labels have a block divisor at least
+$y$. At most $k/4$ marks can be exceptions since the number of
+blocks is at most $4k/(64\tau)+B$. On the other branch either
+local product omits at least $\tau$ rows. These estimates also
+cover lists shorter than $k$ by counting absent rows as cheap.
+In particular $C_D\ge1$.
+
+The outer work satisfies $J'_k\le2^{4k}$ eventually by comparison
+with the stable $k$-subsets of $U$. As the number of calls is at
+most $J'_k$, the displayed estimate holds also for $\tot$ with
+a different constant. Choose $y=\floor{B^{1/66}}$.
+Then $\log y\sim(\log\log k)/264$. A fixed positive fraction of
+$\floor{k/16}\log y$ absorbs $k\log(A_2L)$ for any fixed $L$,
+leaving at least $(k/b)\log\ell$ for some absolute integer $b>0$.
+This proves the upper half of \eqref{eq:inner}.
+
+\form{See \lname{Fixed.visits_saving}, \lname{Grid.small_period},
+\lname{Meter.test_scale}, \lname{Meter.scaled_total} and
+\lname{Meter.saving}. The integer argument uses
+\lname{Grid.Stream.log_saving}.}
+\clearpage
+
+\section{Why the cost can still be high}\label{sec:bits}
+
+\paragraph{The other direction of \eqref{eq:inner}.}
+A returned $k$-set $A$ really is scanned. When a deletion succeeds,
+the descent can return an unscanned final list only at size $k-1$.
+At a split or a choice of starting interval, the charge includes
+that of the child which supplied the selected answer. The same holds
+at the successful height. Thus $T_k\ge t(k,A)$.
+
+Take the center zero in each block. For each $d\in A$ independently
+allow all marks $a$ with
+\[
+          d\le 3a<2d,\qquad
+          d\le6B\quad\text{or}\quad a\equiv0\pmod{p_d},
+\]
+where $p_d$ is the block divisor. There are at least $d/(12B)$
+choices. For small $d\ge2$ the interval contains an integer.
+For larger $d$ take multiples of $p_d$ in the interval of length
+$d/3$, using $d/p_d>6$. Doubling sends the middle third, after
+reduction modulo the smaller label, to the two outer thirds.
+The half-open endpoints prevent coincidence. The global number
+of possible exceptions is at most $6B\le 2(\tau-1)$ eventually,
+so even one block can afford them all. Every such placement gets
+a first-pass leaf. Distinct labels at least two give
+\[
+        T_k\ge \prod_{d\in A}\frac{d}{12B}
+            \ge \frac{(k+1)!}{(12B)^k}.
+\]
+This completes Theorem~\ref{th:joint}.
+\form{See \lname{Meter.Outer.search_visited}, \lname{Meter.test_leaf},
+\lname{Fixed.Fr.band_product} and \lname{Meter.literal}.}
+
+\paragraph{A realization in bits.}
+Traverse each tree in depth-first order. Maintain the sorted active
+rows, one current residue per row, centers and quotas with a stack
+of changes. Stream the points downwards with one counter. Keep a
+vector of flags at each outstanding union, and only the left vector
+when intersecting the two answers. No earlier placement is needed.
+Compute the block indices by trial division and counting earlier
+labels, never by tabulating exception sets. Children have distinct
+first missing compulsory positions. A loop over eligible pivots
+therefore needs no table of previous children. Keep one best answer
+at each level. All the above storage is polynomial in $k$, including
+the stacks, since $X=O(k)$, $\log n=O(\sqrt k)$ and every work
+counter has $O(k\log k)$ bits by the upper bound.
+
+Each elementary step inside the sweep and each node operation admits
+polynomial bit cost. There are at most $O(n+1)$ point steps per sweep.
+The outer decisions use polynomial work each outside the calls, with
+trial division and at most one effective stabilization round per lost
+label. The stopping cap has $O(k)$ bits and the loop terminates at $X$.
+This gives a polynomial times $\tot$ upper bound. The literal
+traversal must process the leaves just counted. Its bit time thus has
+the same logarithmic order as $\tot$ in Section~\ref{sec:joint}.
+This implementation argument on paper gives no timing or stack
+guarantee for the evaluator of a particular Lean compiler.
+\clearpage
+
+\section{The first admissible input}\label{sec:five}
+
+Here is a check small enough to do without running the search.
+For $k=5$ the first nonempty pool occurs at $12$ and consists of
+$D=\{2,3,4,6,12\}$. This follows directly from $\rho$. There are
+two choices in the front $\{2\}$. Omitting $2$ leaves too few
+labels. The other interval passes, the small scan loses and $D$
+wins with no permitted deletion (\main, Section 4).
+There are twelve height charges, two choices, one admission and
+two scans. Thus $J'_5=17$, $E'_5=0$. Here $B=2$ and $\tau=1$.
+
+\paragraph{Small scan.}
+The two choices of parity each admit just one residue for the row
+$2$. The period is 2. The center tree costs $1+2(1+1+1+3\cdot2^2)$
+including the keys, marks and sweeps. The split costs $1+1+3$
+including both rejected divisions. Adding the test and pass gives
+$38$. There is no second pass.
+
+\paragraph{Full scan.}
+There are two blocks, one of divisor 1 and one of divisor 2.
+The ordered key tree visits $1+1+2$ nodes. Under each key, the
+numbers of mark nodes through successive depths for the list in
+increasing order, including depth zero, are
+\[
+                   1,\ 1,\ 3,\ 6,\ 18,\ 72 .
+\]
+At 6 one of three choices conflicts with 3. Thus 12 prefixes
+continue, each to six children. Two of six conflict with the row 6.
+Exactly 48 leaves request a sweep. Per pass the center charge is
+\[
+         4+2(101+48\cdot13\cdot6^2)=45134 .
+\]
+
+Only $I=\{2,4,6,12\}$ has a cut. For a side $V$ put
+$u_j=\prod_{i=1}^j(d_i/2)$ with $d_i$ the increasing labels of $V$.
+Its cost with the exterior row 3 is
+\[
+        s(V)=\sum_{j=0}^{|V|}u_j+13(|V|+2)^2 u_{|V|}.
+\]
+The left side succeeds exactly if $2\in P$ or $P=\{4,6,12\}$.
+On the six points, with the exterior mark fixed, the remaining
+labels give one class each modulo $2,3,6$. A parity and two
+classes modulo 3 still miss one point. Without the parity or
+without the second class modulo 3, even a singleton does not
+suffice. All three together suffice. Thus eight divisions open
+the right side. Writing $e(P)$ for this indicator, the charge is
+\[
+  1+2+31+\sum_{\varnothing\ne P\subsetneq I}
+    [1+3(1+1+s(P)+e(P)s(I\setminus P))]=166488.
+\]
+Both passes run. In total $T_5=38+1+2(1+45134+166488)=423285$.
+\form{The checks in \lname{Trials.lean} require both the answer and
+all three counts, and separately the charge for identical returns.}
+\clearpage
+
+\section{How many marks still fit?}\label{sec:gap}
+
+The comparison needs a lower bound uniform in all earlier marks.
+For a positive integer $d$, mark one class modulo each of some
+distinct proper divisors $e>1$ of $d$. Let $f_d$ count the residues
+modulo $d$ outside their union.
+
+\begin{lem}[A uniform bound given a gap]\label{le:gap}
+There is an absolute $K$ such that for each $x\ge1$ there are
+nonnegative integers $\bfee_x(d)$, $1\le d\le x$, satisfying
+\[
+   \sum_{d=1}^x\bfee_x(d)\le Kx,\qquad
+   f_d>0\ \Longrightarrow\ f_d\ge d\,2^{-\bfee_x(d)}.
+\]
+The same integers work for all the chosen divisors and marks.
+\end{lem}
+
+For the proof put
+\[
+   P(d,H,R)=\sum_{1\le h\le H}\ \sum_{\substack{R<g\le d\\ hg\mid d}}
+             \frac1g .
+\]
+Call $d$ ready at $(H,R)$ if there exists $M\mid d$ with $M\le H$,
+no divisor $g>1$ of $d/M$ is at most $R$, and $P(d,H,R)\le1/2$.
+All the parameters here are positive integers.
+
+\begin{lem}\label{le:progress}
+If $d$ is ready at $(H,R)$ and $f_d>0$, then $f_d\ge d/(2H)$.
+\end{lem}
+\begin{proof}
+Take one free residue $w$ and keep its progression modulo $M$,
+of size $d/M$. Rows with $e\mid M$ miss it entirely. For each
+other row put $h=\gcd(e,M)$, $g=e/h$. Then
+$\lcm(e,M)=Mg\mid d$, so $g\mid d/M$ and $g>R$.
+If there is any intersection with the progression, it consists
+of one class modulo $Mg$. Thus this row costs a fraction $1/g$.
+All such pairs occur in the sum for $P$, and different rows give
+different pairs since $e=hg$. At least half the progression remains.
+\end{proof}
+
+We will bound the number of unready $d$. If
+$N_Y(d)=\#\{a\mid d:1\le a\le Y\}$ and $Y\le2^n$, then
+\begin{align}
+  \sum_{d\le x}N_Y(d)^2
+    &\le x\sum_{a,b\le Y}\frac1{\lcm(a,b)}
+     \le x\left(\sum_{j\le Y}\frac1j\right)^3
+     \le x(n+1)^3.                                      \label{eq:lcm}
+\end{align}
+All indices in the sums begin at one. Use the injective map
+$(a,b)\mapsto(t,a/t,b/t)$ with $t=\gcd(a,b)$, whose entries
+multiply to the least common multiple. The last bound follows by
+dyadic intervals.
+
+\form{See \lname{Spare.free_count} and \lname{Spare.moment}, with
+\lname{Spare.Lh.lcm_sum}. All files here and below are in
+\lname{lean/Erdos1189}. The shorter names omit
+\lname{Erdos1189.Sieved.Meter}.}
+\clearpage
+
+\section{The sum of the losses}\label{sec:bill}
+
+For $H\le2^n$ we also have
+\begin{equation}\label{eq:fee}
+ \sum_{d\le x}P(d,H,R)\le
+ x \sum_{h\le H}\frac1h \sum_{g>R}\frac1{g^2}
+ \le x(n+1)/R .
+\end{equation}
+Count multiples of $hg$ and use $1/g^2\le 1/(g-1)-1/g$.
+
+\begin{lem}\label{le:rare}
+For integers $u\ge1$, the number of $d\le x$ that are unready at
+$H=2^{u^{10}}$, $R=u^{24}$ is $O(x/u^{14})$, uniformly in $x,u$.
+\end{lem}
+\begin{proof}
+Set $Y=R^2$ and let $M$ be the least common multiple of the
+divisors of $d$ up to $Y$. It divides $d$.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Suppose $1<g\le R$ divides $d/M$. Starting at 1, each
+power of $g$ dividing $M$ has its next power dividing $d$.
+As long as the latter is at most $Y$, it too divides $M$.
+Thus the first power above $Y$ divides $d$. For each $g$ this
+power is fixed. The number of exceptions is at most $Rx/Y=x/R$.
+There is no need to restrict $g$ to primes.
+\item Since $M\le Y^{N_Y(d)}$ and $Y=u^{48}\le 2^{48u}$,
+$M>H$ implies $48 N_Y(d)>u^9$. By \eqref{eq:lcm} the count is
+at most $48^2 x(48u+1)^3/u^{18}=O(x/u^{15})$.
+\item By \eqref{eq:fee} the count with $P(d,H,R)>1/2$ is at
+most $2x(u^{10}+1)/u^{24}\le4x/u^{14}$.
+\end{enumerate}
+Outside their union the indicated $M$ works.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{le:gap}]
+Take
+\[
+  \bfee_x(d)=2+
+       \sum_{\substack{1\le u\le x\\d\ \mathrm{unready\ at}\ (2^{u^{10}},u^{24})}}
+       (u+1)^{10}.
+\]
+Summing first over $d$ costs at most
+$2x+O(x)\sum_{u\ge1}(u+1)^{10}/u^{14}=O(x)$.
+If $u$ is the first ready index, the price is at least $1+u^{10}$,
+by the initial 2 or the term at $u-1$. Apply
+Lemma~\ref{le:progress}. If there is no such $u\le x$, the term at $x$
+already pays for the trivial use of $f_d\ge1$.
+\end{proof}
+\form{See \lname{Spare.fee_total}, \lname{Spare.rare},
+\lname{Spare.one_budget} and \lname{Spare.linear_bill}. The prices
+are used in the proof alone. Readiness need not be monotone.}
+\clearpage
+
+\section{Placement images and their generators}\label{sec:sym}
+
+Write $\good(D)$ for the placements of $D$ with no one class
+contained in another. The marked class at $d$ lies inside the one
+at $e$ exactly when $e\mid d$ and $a_d\equiv a_e\bmod e$.
+For necessity apply containment to $a_d$ and $a_d+d$.
+In particular a winning placement on an irreducible $D$ belongs
+to $\good(D)$, since otherwise one row can be removed.
+
+\begin{lem}\label{le:abundance}
+For every irreducible $D\subseteq[2,x]$ of size $k$,
+\[
+               (k+1)!\le\prod_{d\in D}d\le 2^{Kx}|\good(D)|.
+\]
+\end{lem}
+\begin{proof}
+Place the marks in increasing order. When placing $d$ the
+only restrictions are avoidance of the earlier proper divisors.
+If their classes left no gap, they would cover all integers, making
+$D\setminus\{d\}$ a winner. This is impossible for \emph{any}
+earlier marks. By Lemma~\ref{le:gap} each partial placement passing the test so far
+therefore extends in at least $d\,2^{-\bfee_x(d)}$ ways. The extensions have
+distinct restrictions or distinct last marks. Multiply and use the
+sum bound.
+\end{proof}
+
+A seed $a$ assigns an arbitrary nonnegative integer $a_d$ to each
+row. Allow a map $f:\N\to\N$ satisfying
+\[
+        x\equiv y\pmod d\ \Longrightarrow\
+        f(x)\equiv f(y)\pmod d
+                 \qquad\text{for all } d\in D,\quad x,y\in\N .
+\]
+It produces $b_d=f(a_d)\bmod d$. The map can change from one
+output to the next and can be many-to-one. The seed can lie outside
+$\good(D)$. This is a counting device. Such maps need not preserve
+coverage or the rejection test.
+
+This includes unlabelled incidence symmetries. On the points
+$0,\ldots,N-1$ of any positive common period, take a permutation
+mapping each residue class for a label in $D$ to some such class.
+Its size $N/d$ forces its label $d$. The map $x\mapsto f(x\bmod N)$
+for that permutation therefore satisfies the implication. In
+particular, taking a representative of every orbit that meets
+$\good(D)$ supplies a generating collection. We can allow a different
+common period in every comparison with a seed.
+
+\begin{lem}\label{le:code}
+If $D\subseteq[2,x]$ and $n=\lcm(D)$, one seed produces at most
+$n^{\floor{\sqrt x}}$ placements.
+\end{lem}
+
+\form{See \lname{Spare.contained}, \lname{Spare.must_pass},
+\lname{Spare.prior_gap}, \lname{Spare.product_bound},
+\lname{Symmetry.label_forced} and \lname{Symmetry.related_moves}.}
+\clearpage
+
+\section{A short code for one seed}\label{sec:images}
+
+\begin{proof}[Proof of Lemma~\ref{le:code}]
+Represent residues modulo $n$ by their base-$p$ digits separately
+at each prime power in $n$. Fix a digit $j$ corresponding to
+the $i$-th digit at $p$ (starting with $i=1$). The labels reading
+it form $I=\{d\in D:p^i\mid d\}$. Write $g=\gcd I$.
+The $j$-th digit of $f(t)$ is a function of $t$ that is periodic
+modulo every $d\in I$, hence also modulo $g$.
+For two periods $d,e$, any two inputs congruent modulo $\gcd(d,e)$
+are linked by a nonnegative input congruent to the first modulo $d$
+and to the second modulo $e$. Iterate the generalized Chinese
+remainder theorem.
+
+Use an array of $\floor{\sqrt x}$ words modulo $n$. For the digit
+$j$ of the output at row $d\in I$, fill position
+\[
+    \begin{cases}
+       a_d\bmod g,&g\le\floor{\sqrt x},\\
+       d/g-1,&g>\floor{\sqrt x}
+    \end{cases}
+\]
+in column $j$, numbering positions from zero. The first index fits
+by definition, the second since $d\le x$ and $g\mid d$. Collisions
+in the first case give equal digits by periodicity. In the second
+case the index determines the label. Fill unused slots with zeros.
+Every row can now be read from the seed and array. This proves the
+bound without counting the maps themselves.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:comparison}]
+Every $D$ considered lies in $\bigU_x$ for $x=Ck$. For minimizers
+we may take $C=4$ eventually. The period estimate in
+Section~\ref{sec:global} at height $x$ gives
+$n^{\floor{\sqrt x}}\le2^{256x}$ for large $x$. Apply
+Lemmas~\ref{le:abundance} and~\ref{le:code} to any generating set $R$,
+\[
+             (k+1)!\le |R|\,2^{(K+256)x}.
+\]
+Apply \eqref{eq:inner} with $L\,2^{(K+256)C}$ in place of $L$,
+taking $C$ integral by rounding up. Cancel the common factor and
+use $k!<(k+1)!$.
+\end{proof}
+
+\paragraph{A robustness check on paper.}
+Allow $t\ge1$ independent images of the \emph{same} seed, for fixed
+$t$, and let each row select any one of these images. Then allow
+arbitrary corrections on up to $r$ rows. The number of outputs of
+one seed is at most
+$n^{t\floor{\sqrt x}}t^k2^k x^r$. The saving is still
+$\exp(\Omega(k\log\log k))$ relative to $\tot$ for
+$r\le c k\log\log k/\log k$ with fixed $c<1/b$.
+Combining two different seeds could incur a quadratic factor in
+$|R|$ and is outside this conclusion.
+
+\form{See \lname{Symmetry.propagated}, \lname{images_le},
+\lname{factorial_bound}, \lname{compare}, \lname{on_minimizers}
+and \lname{incidence}, all in \lname{Symmetry}.}
+\clearpage
+
+\section{An exhaustive decoding that remains}\label{sec:latent}
+
+There is an important limitation to any assertion about implicit
+enumeration. The set of labels on which marks are tried differs
+from a set one can decode by inspecting those marks again.
+Here is a precise failure of a stronger assertion for this very
+program. It uses just one point of a local sweep.
+
+\begin{prop}\label{pr:latent}
+For all sufficiently large $k$, every stable $k$-subset $A$ of $U$
+whose front $A\cap S$ loses can be recovered as follows. In a scan
+on a list $D$ visited by \lname{Meter.search}, take the marks of
+one exterior and one left zone at the first point tested in that
+zone. Compute the \emph{full} set of hits there. Its complement
+in $D$ is $A$. Conversely every stable $k$-set recovered in this
+way belongs to $U$ and loses on its front.
+\end{prop}
+\begin{proof}
+Put $x=\max A$. Stability implies $A\subseteq\bigU_x$. Indeed the
+highest power $p^i$ occurring has at least $p$ distinct multipliers
+coprime to $p$, one of them at least $p+1$. Also $x\ge k+1\ge12$.
+The program reaches height $x\le X$ and tries the start with this
+front. While the upper list exceeds $k+10\ell$ it splits by that
+list with all permissions. The first element missing from $A$
+leads to a child retaining $A$, since $A$ is stable. Thus a list
+$D\supseteq A$ with $k\le |D|\le k+10\ell$ and the same front
+receives a full scan. In the opposite direction any large scan
+is within $U$ and follows a front loss inherited under deletions.
+
+Let $H=D\setminus A$. Then $|H|\le10\ell<\tau$ eventually. Some
+block $I$ with $p\ge2$ has size at least $2\tau$. Indeed at least
+$3k/4$ labels have block divisor at least $\floor{B^{1/66}}$,
+whereas $2\tau(4k/(64\tau)+B)<3k/4$ eventually. Choose
+$Q\subseteq I\cap A$ of size $\tau$ including $p$ if $p\in I\cap A$.
+Put $P=I\setminus Q$. Both roles pass. Use cut $r=1$.
+With $n=\lcm(D)$, the first point of the left zone encountered
+in descending order is $z=n-p$.
+
+For every row of $H$ take $z\bmod d$. This is allowed on the
+left since $p\mid z$ and $p\mid d$ there. On $O\setminus H$
+take either 0 or 1 to miss $z$. On $P\setminus H$ take either
+0 or $p$ to miss $z$, possible since every such $d$ exceeds $p$.
+The first pass tries every such exterior and left assignment.
+The left sweep reaches $z$ with its initial flag intact, since the
+points above it are outside its zone. No right mark could hit $z$,
+and no evaluation of the right side is needed. The full left hit
+set is exactly $H$. This proves the claim.
+\end{proof}
+
+This decodes all the indicated lists, including losers. The
+restriction to small hit sets in \main, Section 21.5, is consistent
+with the example. It is the \emph{complement} of a small hit set
+that matters here. The program itself stops reading at the second
+hit and never queries a candidate by this decoding.
+\clearpage
+
+\section{What the point test actually reads}\label{sec:trace}
+
+A \emph{transversal} meets every winning list, without any restriction
+on its size or height. For an integer $b\ge2$ write $S_b=[2,b]\cap\N$.
+Consider only stable $A\subseteq U$ with $|A|\ge k$. Define two
+families of such lists.
+\begin{description}[leftmargin=2.9em]
+\item[$\mathcal H_b$.] There exists a finite list $D\supseteq A$
+with losing front, such that $S_b\setminus D$ is not a transversal.
+There is no height restriction on $D$. This includes every such $A$
+contained in any winning list with losing front.
+\item[$\mathcal O$.] At a call on $D$ write $A=D\setminus H$, where
+$H$ consists of the first two hits, or all hits if fewer, at a
+single point. Allow \emph{every} point, order, partial list of rows
+from $D$ and placement, even choices never reached.
+\end{description}
+For a sorted list without repetitions the response at this point for any
+initial flags is completely determined by $H$. This follows by the
+three cases in Section~\ref{sec:probe}. For instance, on rows $2,3,4$ all marked zero, the point
+$0$ yields the record $\{2,3\}$. The full set of hits is $\{2,3,4\}$.
+Its complement is empty, which no deletion of at most two rows can
+produce.
+
+\begin{thm}\label{th:observed}
+For each fixed $a,q,c\ge0$ there is $b\ge2$ independent of $k$ such
+that
+\[
+           (\log k)^c\,|\mathcal H_b\cup\mathcal O|
+                    =o\bigl(v_{k+q}(a)\bigr).
+\]
+If a stable $A$ of the indicated size lies in a scanned $D$ and
+is outside this union, $S_b\setminus D$ is a transversal.
+In particular $A$ omits a subset of a fixed interval that meets
+every possible winner.
+\end{thm}
+
+For a large winning call all eligible subsets lie in $\mathcal H_b$,
+since the front lost and the winner itself avoids its missing labels.
+For a large losing call at most $(|D|+1)^2\le25k^2$ different
+complements are possible, even allowing two arbitrary row names
+or blanks. The number of these calls, with multiplicity, is
+exactly $E'_k$. Hence
+\[
+          |\mathcal H_b\cup\mathcal O|
+                \le |\mathcal H_b|+25k^2E'_k.
+\]
+The second term is covered by \eqref{eq:outer}. The last assertion
+of the theorem follows directly by taking the scanned $D$ in the
+definition of $\mathcal H_b$. The remaining estimate is proved
+on the next page.
+
+\form{See \lname{Point.seek_eq}, \lname{Point.occurs},
+\lname{Point.bound} and \lname{Census.reads}. In \lname{Census},
+\lname{calls_exact}, \lname{paid}, \lname{mark_sum} and
+\lname{inside} follow the executed branches and identify both
+$E'_k$ and $T_k$ using the same multiset of calls. This multiset
+and the family \lname{includeAll} are proof objects.}
+\clearpage
+
+\section{Paying for all eligible subsets}\label{sec:transversal}
+
+\begin{proof}[Completion of Theorem~\ref{th:observed}]
+Let $t_j$ count stable $j$-subsets of $U$. The following three
+bounds are used with fixed parameters.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item By \main, Section 22.3, for some fixed $r,C$ we have
+$t_{k+r}\le C v_{k+q}(a)$ eventually. The argument inserts a
+fixed irreducible family of more than $a$ labels after lowering
+the rank away from a fixed interval.
+\item By \rate, Sections 10 and 12, for some fixed $d$,
+$(\log k)^c t_{j+d}\le t_j$ eventually for all $j\ge k$.
+Also $t_{j+1}\le\eta_k t_j$ for $j\ge k$, where
+$\eta_k=2(|U|-k)/k\to0$. One protects at most $o(k)$ users,
+enough to keep each highest power stable, then counts deletions.
+\item Fix $s=r+d+1$. By \main, Lemma 20.6, there is $b\ge2$
+such that any winning list missing fewer than $s$ labels in
+$S_b$ already wins on its restriction to $S_b$. This is a
+finite induction on $s$. For each of the finitely many possible
+omission patterns left by the preceding step, if a winner avoids
+the omissions choose one. Enlarge the interval to include those
+witnesses. No bound from this argument enters the algorithm.
+\end{enumerate}
+
+Take $k$ so large that $b\le\ell$. For $A\in\mathcal H_b$ take the
+extension $D$ and a winner $V$ avoiding $S_b\setminus D$.
+If $A$ missed fewer than $s$ labels in $S_b$, so would $D\cup V$.
+That list wins. Its part in $S_b$ is contained in $D\cap S$, a
+contradiction. Thus $A$ misses at least $s$ labels in $S_b$.
+
+Adjoin $W=\bigU_{12+b(b+1)}$ to $A$. This is a fixed stable list
+containing $S_b$ and contained in $U$ eventually. Its union with $A$
+is stable and has size at least $k+s$. The union and $W\setminus A$
+recover $A$. Therefore
+\[
+ |\mathcal H_b|\le 2^{|W|}\sum_{j\ge k+s}t_j
+       \le 2^{|W|+1}t_{k+r+d+1}
+       \le 2^{|W|+1}\eta_k t_{k+r+d}.
+\]
+Multiply by $(\log k)^c$ and use the first two bounds.
+\end{proof}
+
+This locates the remaining exhaustive decoding of
+Proposition~\ref{pr:latent}. Outside a family negligible on the
+stated scale, even an arbitrarily large extension cannot win while
+still avoiding those missing small labels. The argument gives no
+uniform procedure to recognize every such obstruction. It does
+not remove the decoding.
+
+\form{See \lname{Census.inherits}, \lname{shadow_small},
+\lname{shadow_live}, \lname{failed_live}, \lname{count},
+\lname{outside} and \lname{saving}. The observation in
+Proposition~\ref{pr:latent} is a separate argument on paper.}
+\clearpage
+\section{How to inspect the result}\label{sec:scope}
+
+Run the checks in the accompanying README on a fresh copy. In
+the resulting Lean project the following is a short query.
+\begin{verbatim}
+import FCBridge
+open Erdos1189.Sieved
+#check Meter.returns
+#check Meter.minimum_iff
+#check Meter.joint
+#check Meter.Symmetry.incidence
+#check Meter.Census.reads
+#check Meter.Census.saving
+#eval Meter.search 5
+\end{verbatim}
+The last line returns the family $\{2,3,4,6,12\}$ with counts
+$17,0,423285$. The evaluation illustrates the definitions. The
+quantifiers over all $k$ come from the theorems.
+
+\paragraph{Relation to the previous review.}
+The \href{https://erdosproblemaday.com/submission/92mdeh}{review
+of 92mdeh} objected to summing over all subsets of a factorial
+period. Here the answer follows from a partition with forced labels,
+exact simultaneous decisions after deletions and local searches
+joined at a common exterior. The programs do not form that power
+set. The exterior comparison includes \emph{all} heights up to the
+answer. The interior one compares their combined cost to placements
+of just \emph{one} minimizer. The combined cost actually exceeds
+$v_k(a)$ eventually, since $v_k(a)\le 2^{4k}$.
+
+\paragraph{Limits.}
+Proposition~\ref{pr:latent} rules out a blanket assertion that no
+exhaustive decoding survives. Theorem~\ref{th:observed} explains
+why the full decoding and the data used at a point have different
+scales. Theorem~\ref{th:comparison} compares to a necessary test.
+For incidence permutations, \filt\ counts orbits with
+\emph{some} representative passing two stronger tests. These require
+a line for each digit and prevent coverage of a marked class by
+any $u+1$ others. Its paper bounds still give a saving when
+$1\le u=o((\log\log k)^2\log\log\log k)$.
+Requiring a private point against \emph{all} other classes
+can leave too few placements even on irreducible lists with
+$\max D/m(k)\to1$, by \filt, Theorem 5.2. Requiring coverage there
+can only reduce the count.
+Whether the latter comparison can hold for exact minimizers is open.
+None of these bounds asserts polynomial time or a lower bound on
+the complexity of the minimum as a function of $k$.
+
+\smallskip
+\noindent{\small\sffamily\bfseries\color{pine}Companion texts in this edition}\par
+{\small\noindent
+\main\ \emph{The least maximum of an irreducible covering set},
+\lname{1189.pdf}.\par\noindent
+\rate\ \emph{A logarithmic saving for the least maximum and the cost
+of the search}, \lname{rate.pdf}.\par\noindent
+\filt\ \emph{How many placements survive local tests?},
+\lname{filters.pdf}.\par
+\smallskip\noindent
+This AI-assisted draft uses the definitions and sources in \main.
+OpenAI Codex agents contributed the mathematical arguments, counterexample,
+formal proofs, tests and writing. See \lname{NOTICES.md} for roles
+and attribution. No independent human review is implied.\par}
+\input{decoding}
+\end{document}

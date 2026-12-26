@@ -1,0 +1,150 @@
+\section[From words to integers]{Distinct integer labels and arbitrary reassignment}\label{sec:arith}
+
+The preceding product uses many copies of one support. Each copy needs
+a \emph{different integer modulus}. Enlarging a label by a factor
+generally makes covering harder. We first arrange that all extra factors
+can be read at a common residue, then prove that this is forced under
+every putative covering of a subfamily.
+
+\subsection{The lower coordinates}
+For $L\ge5$ put
+\[
+ N=\lcm(1,\ldots,L),\qquad
+ B_L=\{p^{j+1}i:p\text{ prime},\ j\ge0,\ p^{j+1}\le L,\ 1\le i<p\}.
+\]
+All these labels divide $N$, since the two factors are coprime. The
+prime $p$ is the largest prime factor of the label and its exponent
+recovers $j+1$. Thus the labels are distinct and $|B_L|=f(N)$.
+Also $N\notin B_L$. Otherwise the largest prime factor $p$ of $N$
+would be at least five, and $p-1$ and $p-2$ would both divide the
+multiplier $i<p$. This is impossible. The lower labels and their
+intended marks are related to the construction for the neighbouring
+problem \cite[Section~2]{martins}.
+
+\begin{lem}[One hole]\label{le:low}
+The following three properties hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The mark $p^j i$ on row $p^{j+1}i$ covers everything except
+the zero class modulo $N$.
+\item No subset of $B_L$ covers all integers with any marks.
+\item If a subset with arbitrary marks misses at most one class
+modulo $N$, that subset is all of $B_L$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+For (a) let $z$ be missed. If $N\nmid z$, take the smallest
+$1\le m\le L$ not dividing $z$. A prime power dividing $m$ must
+fail, so minimality implies $m=p^{j+1}$. Write $z=p^j w$ and let
+$i=w\bmod p$. Then $1\le i<p$ and $i\mid z$ since $i<m$.
+Consequently $z\equiv p^j i$ modulo both $p^{j+1}$ and $i$, a
+contradiction. The zero class is indeed missed.
+
+For (b) take a hypothetical irreducible core $T$ in $B_L$. Each
+member $p^{j+1}i$ gives one of the $p-1$ distinct slots of digit
+$(p,j+1)$ in the period \emph{of $T$ itself}. Thus $|T|\le f(L_T)$,
+contradicting Lemma~\ref{le:expand}. For (c) add the new label $N$
+marked at the missing residue. Any irreducible core of this cover
+must contain $N$ by (b), so has period exactly $N$ and requires
+at least $f(N)+1$ rows. Nothing can have been omitted.
+\end{proof}
+\form{\lname{Low.reads}, \lname{Low.fit}, \lname{Low.fails},
+\lname{Low.low_int}, \lname{Low.complete}. An upper bound
+$|B_L|\le f(N)$ suffices for (c) in Lean.}
+
+\subsection{The integer realization}
+Give every coordinate $i$ of a critical plan a different prime alphabet
+size $u_i>L$. Assume different types have different nonempty supports.
+For each type of support $S$ and quota $d_S$ take a set $T_S$ of
+$d_S$ positive divisors of $N$. The sets $T_S$ may overlap. Require
+\begin{equation}\label{eq:read}
+ [1,L]\subseteq \bigcup_S T_S.
+\end{equation}
+Add to $B_L$ the following upper labels, writing $V(S)$ for the
+product of alphabet sizes.
+\[
+ m(S,t)=tV(S),\qquad V(S)=\prod_{i\in S}u_i,\qquad t\in T_S.
+\]
+
+\begin{prop}[Saturation at every hole]\label{pr:packing}
+All labels are distinct, and their union is irreducible.
+\end{prop}
+\begin{proof}
+The prime factors above $L$ determine the nonempty support, after
+which $t$ is recovered by division. Lower labels have no such prime
+factor. Use the marks of Lemma~\ref{le:low}(a) below. Above, take a
+cover of the plan and match its copies on $S$ to the $d_S$ distinct
+factors $t$. Use the required letters modulo $u_i$ for $i\in S$ and
+zero modulo $t$, simultaneously by the Chinese remainder theorem.
+This covers every remaining integer since it is a multiple of $N$.
+
+Suppose a subset covers under some entirely new assignment $a$.
+Let $H$ be the set of residues modulo $N$ missed by the lower rows
+still present. By Lemma~\ref{le:low}(b), $H$ is nonempty. Fix
+\emph{any} $z\in H$. Every word on the upper coordinates occurs
+at an integer congruent to $z$ modulo $N$. A label $m(S,t)$ can
+contribute there only if present and
+\[
+                   a(m(S,t))\equiv z\pmod t .
+\]
+Project the contributing rows onto the upper coordinates. They cover
+the whole upper product, and on each support the number of distinct
+marks is at most the number of contributing labels, itself at most
+$d_S$. Criticality forces equality throughout. Thus every upper
+label is present and satisfies the displayed congruence at every
+$z\in H$.
+
+Any two members of $H$ now agree modulo every $t$ in \eqref{eq:read},
+hence modulo $N$. Lemma~\ref{le:low}(c) forces every lower row as
+well. No constraint on the new marks was carried over from the
+intended placement.
+\end{proof}
+\form{\lname{Box.Distinct.realize}, \lname{Box.Packing.number_inj},
+\lname{positive}, \lname{saturation}, \lname{irreducible}. The last
+three names are in \lname{Box.Packing}.}
+
+\subsection{Supply of small factors and primes}
+From here on $n=32^s$ with $s$ a sufficiently large integer. Write
+$\mathcal P_a(n)$ for the primes in $(n^a,n^{a+1}]$. We record
+explicit loose constants so that even the floors can be checked.
+\begin{lem}[Supply]\label{le:bands}
+For $1\le a\le74$ and $D\ge n^{a+1}$,
+\begin{equation}\label{eq:bands}
+ D\le4800\sum_{p\in\mathcal P_a(n)}\floor{D/p}.
+\end{equation}
+In particular $|\mathcal P_a(n)|\ge n^a/4800$.
+\end{lem}
+\begin{proof}
+Use Chebyshev's inequalities in the following weak forms, valid for
+all sufficiently large $r$,
+\[
+  5(r+1)\pi(32^{r+1})\ge26\cdot32^r,\qquad
+  5r\,\pi(32^r)\le4\cdot32^r.
+\]
+For the first one can use
+$\pi(t)\log t\ge t\log 2-\log(t+1)$, and for the second
+$\pi(t)\le(4\log 2)t/\log t$ eventually.
+Thus $(32^r,32^{r+1}]$ has at least $32^r/(r+1)$ primes.
+Split the required band into its $s$ such intervals. On each,
+$D\le2p\floor{D/p}$ and $r+1\le75s$. Each contributes at least
+$D/(64\cdot75s)$ to the sum. This proves \eqref{eq:bands}.
+For the cardinality bound use $\floor{D/p}\le D/n^a$.
+\end{proof}
+
+Set $L=n^{39}$. For any quota $d\le n^{75}$ we can choose $d$ distinct
+divisors $t$ of $N$ with $t\le9600d$, including $[1,L]$ if $d\ge L$.
+For $d<L$ take $[1,d]$. Otherwise consider the stock
+\[
+ p i,\qquad p\in\mathcal P_{38}(n),\qquad
+ 1\le i\le\floor{9600d/p}.
+\]
+Here $i\le9600n^{37}<p$, so these are distinct lower labels and
+hence divide $N$. By \eqref{eq:bands} the stock has at least $2d$
+members. Its union with $[1,L]$ contains a $d$-set including that
+whole interval. In particular any single quota at least $L$ can
+ensure \eqref{eq:read}. We will require
+$d_S V(S)\le n^{200}$ on every type. This gives
+$\max m(S,t)\le9600n^{200}$, while every lower label is at most
+$L^2$.
+\form{\lname{Supply.coarse_lower}, \lname{coarse_upper},
+\lname{rich_powers}, \lname{tags} and \lname{transfer}, all in
+\lname{Supply}. The linear construction needs only Chebyshev bounds.}

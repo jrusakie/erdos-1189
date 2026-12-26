@@ -1,0 +1,1113 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,xcolor,fancyhdr,microtype,enumitem,booktabs}
+\usepackage[unicode=true]{hyperref}
+\definecolor{ink}{HTML}{142D45}
+\definecolor{pine}{HTML}{006057}
+\definecolor{muted}{HTML}{465F72}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,
+ pdftitle={A logarithmic saving for the least maximum and the cost of the search},
+ pdfsubject={Research draft on Erdos problem 1189}}
+\urlstyle{same}
+\DeclareMathSizes{10}{10}{8}{6}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}ERD\H OS \#1189\enspace/\enspace SUPPLEMENT}
+\fancyhead[R]{\small\sffamily\color{muted}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace#1}{}}
+\input{author}
+\fancyfoot[R]{\sffamily\bfseries\color{pine}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{eg}[thm]{Example}
+\newtheorem{rmk}[thm]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cov}{\mathcal C}
+\newcommand{\irr}{\mathcal I}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\pto}{\rightsquigarrow}
+\newcommand{\replace}[3]{#1-#2+#3}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\low}[1]{{\downarrow}#1}
+\newcommand{\bbone}{\mathbf{1}}
+\newcommand{\lname}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\form}[1]{\par\smallskip\noindent{\small\sffamily\color{pine}Lean\enspace}%
+  {\small\color{muted}\raggedright #1\par}\smallskip}
+\newcommand{\st}{\,:\,}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\id}{id}
+\setlist{itemsep=2.5pt,topsep=5pt,parsep=0pt,leftmargin=*}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{14pt}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2.2em}}
+\makeatother
+\setlength{\emergencystretch}{1.7em}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\newcommand{\llg}{\mathcal L}
+\newcommand{\main}{\textup{[M]}}
+\begin{document}
+\noindent{\LARGE\bfseries\color{ink}A logarithmic saving for the least maximum and the cost of the search\par}
+\authorblock
+
+\noindent An irreducible covering set is a finite set of distinct moduli
+larger than one admitting a covering choice of residues, with no such
+choice on any proper subset. All residues may be reassigned.
+Let $m(k)$ be the least possible largest modulus at size $k$.
+The main article \main, Theorem 8.1, gives its leading asymptotic.
+We obtain a uniform error term and use it to quantify a saving for the
+pointwise algorithm.
+
+\section{Statement}\label{sec:statement}
+Put $c=1-\log 2$, $\llg(x)=\log\log x$ for large $x$, and
+$\calD_X=\{n\in[1,X]\cap\N:P(n)\le\sqrt X\}$, where $P$ denotes the
+largest prime factor and $P(1)=1$. All unmarked logarithms are natural.
+\begin{thm}\label{th:rate}
+For $b=1/20000$, as $k$ tends to infinity,
+\[
+ m(k)=k/c+O\big(k/(\log k)^b\big),\qquad
+ |\calD_{m(k)}\setminus A|=O\big(k/(\log k)^b\big)
+\]
+uniformly over all minimizing families $A$. The excess over $k$ of the
+exact pool $U=U^\circ_{m(k)}$ of \main, Theorem 2.4, satisfies the same bound.
+\end{thm}
+
+Write $v_j(a)$ for the number of $j$-subsets of $U$ that cover,
+pass the prime-power multiplicity test and contain no cover of at most
+$a$ rows. A power of a prime $p$ must have either zero or at least
+$p$ users. Let $J_k$ be the charge of the first-absent recursion in
+\main, Theorem 22.1, including repeated calls. It dominates the charge
+after the last pruning.
+\begin{cor}\label{co:rate}
+For fixed nonnegative integers $a,q$ and every fixed $B>0$,
+\[
+                  (\log k)^B J_k=o\big(v_{k+q}(a)\big).
+\]
+For some $b'>0$, the total work in bits \emph{outside} the fixed-list
+scans can be bounded by $\exp(O(k/(\log k)^{b'}))$.
+\end{cor}
+
+\noindent The bit cost of a scan may still dominate the whole procedure.
+No unknown threshold or comparison count enters the algorithm.
+In fact the external work itself satisfies the relative estimate
+after changing the data structures. See Theorem~\ref{th:control}
+for the cost model, the interface and a variant in which only
+fixed-list scans of size at least $k$ are excluded.
+
+\smallskip
+\noindent\textbf{Why the finite change matters.}
+The leading term in \main\ comes by letting a fixed accuracy tend
+to zero \emph{after} taking the limit in height. Doing this with a
+moving accuracy requires uniform bounds. Two anchors per cycle
+remove a product that would grow too fast. To achieve a power of
+the logarithm we go further. A set of shared tests lets a terminal
+recognize its type by reading any one of many possible markers.
+
+\medskip
+\noindent{\small\color{muted}\main\ \emph{The least maximum of an irreducible covering set},
+accompanying 132-page manuscript, especially Sections 8--11 and 22.
+The supplement uses the finite constructions of \main.
+Section~\ref{sec:lean} gives the Lean route to a positive exponent,
+Corollary~\ref{co:rate}'s relative saving and a weighted counting theorem.
+The stronger explicit $b$ and the bit implementation are paper results.}
+
+\clearpage
+\section{Two anchors per cycle}\label{sec:anchors}
+
+The original construction uses the product of \emph{all} marker primes
+on some controls. This is too costly when the number of types grows.
+Retain the terminals, gates $G_v$ and cycles of \main, Section 9.
+For $1\le s\le 2^\ell$ types take $\ell$ cycles of length at
+least three. In each cycle choose two markers as anchors.
+On the $g_v-1$ rows joining $G_v$ to the markers, and on the
+$2^\ell-s$ rows reading only markers, read just the anchors of all cycles.
+Unary rows at a marker of size $q$ still have quota $q-2$, and each
+cycle edge still has one row. Each terminal reads at least two
+different markers of its own choice per cycle.
+
+\begin{lem}\label{le:anchor}
+Suppose some type has the following property. For each marker,
+at least one of its terminals reads that marker. Under the finite
+inequalities for the controls and avoidance in \main, Section 9,
+the modified plan is critical.
+\end{lem}
+\begin{proof}
+The intended marks work since the anchors distinguish the two constant
+binary words on each cycle. Fix any new marks and possible omissions
+giving a cover. From each cycle choose two surviving words differing
+at all but at most one position, as permitted by the cycle lemma of
+\main. Work first only on their product of $2^\ell$ words.
+The joint projection on the anchors of each cycle distinguishes its
+two choices, as does each terminal's projection there.
+
+A gate can be restricted at at most one grid word, since this
+requires more than half of its alphabet to be excluded.
+At a word with no restricted gate, the simultaneous avoidance argument
+forces a marker-only row. At most $s+(2^\ell-s)=2^\ell$ words can
+therefore be served. Equality forces all marker-only rows and a distinct
+word $w_v$ of restriction for each type. At $w_v$ perform the
+induction of \main, equation (18), in order of increasing smallest band.
+An earlier terminal already committed at its own word is inactive here.
+The extra primes currently fixed occur in no current or later prefix.
+Consequently the same product inequality forces every terminal of $v$
+to be present and to agree at $w_v$, and forces all control quotas.
+This argument has used no completeness of the cycles.
+
+For the type in the hypothesis, its terminal marks now determine
+\emph{every} coordinate of $w_v$. If any cycle row is missing,
+restore one such row with marks taken from $w_v$, keeping every
+other mark. The plan still covers. Repeat the argument on any new grid
+of surviving words. The word for that type is forced by the unchanged
+terminals to be exactly $w_v$. Yet this word is forbidden by the
+restored row, a contradiction.
+\end{proof}
+
+\paragraph{Finite proof interface.}
+The Lean argument pulls the rows back along the map taking bits
+to the chosen pairs. Each marker requirement of a terminal or a
+controlled row recognizes at most one bit string. Recode the mark
+to that string, using an impossible letter when it has no preimage.
+Every other letter is unchanged. The resulting covering with the
+original binary cycles satisfies the hypotheses of the prior saturation
+theorem. Decoding the forced terminal marks gives the required word
+in the actual grid. No assignment is held fixed across a deletion.
+\form{In \lname{Erdos1189.Dense.Dc.Data}, see
+\lname{anchorPlan}, \lname{SeesAll}, \lname{Sound.pairGrid},
+\lname{Sound.model_covers}, \lname{Sound.force_anchors} and
+\lname{Sound.anchor_critical} in \lname{DcAnchors.lean}.}
+
+\clearpage
+\section{One marker per terminal suffices}\label{sec:selector}
+
+Here is the change that gives a logarithmic power. We dispense with
+cycles entirely. A terminal may read \emph{any one} marker or more.
+The construction uses additional tests to force a common indexing
+of the letters available at the different markers. We do not assume
+that the tests use the intended marks, or even that their auxiliary
+indices remain distinct.
+
+\paragraph{The input from the main article.}
+Use the $s\ge3$ types and the hypotheses on their controls, quotas,
+leaf loads and extra primes from \main, Section 9. Take a set
+$\mathcal Q$ of at least two marker coordinates of sizes $q$,
+with one distinguished coordinate $q_0$. Each terminal reads
+a nonempty subset of $\mathcal Q$, and every marker is read by
+some terminal. Delete the old cycles, marker-only rows and
+rows joining $G_v$ to the markers. Keep the terminals and all
+other rows of the types. All the coordinates introduced below
+are distinct and separate from the old coordinates.
+
+\paragraph{New coordinates.}
+The switch $L$ has size $\lambda>n=1+|\mathcal Q|$.
+A main gate $H$ and test gates $H_q$ have sizes $h,h_q$.
+Write $K$ for any one of these gates and $b(K)$ for its size.
+They are distinct from the original gates $G_v$ of sizes $g_v$.
+A register $Z$ has size $r>s$. Use also $s$ registers
+$U_i$ of sizes $b_i>2s$, $1\le i\le s$. Require
+$q>s+\sum_i b_i$ for each marker.
+
+Use the following rows with the stated quotas. The lines with $U_i$
+are shared by all uses of the same coordinates.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Use&Support&Quota\\
+\midrule
+Switch&$L$&$\lambda-n$\\
+Selection&$L,K$&$b(K)-1$ per gate\\
+Shared&$Z,U_i$&$s-1$ per $i$\\
+&$U_i,q$&$b_i-1$ per $i,q$\\
+\midrule
+Test for $q$&$H_q,Z$&$r-s$\\
+&$H_q,q$&$q-s$\\
+&$H_q,Z,q$&$s$\\
+\midrule
+Main&$H,Z$&$r-s$\\
+&$H,q$&$q-s$ per $q$\\
+&$H,q_0,G_v$&$g_v-1$ per type\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each $K$ require that the sum of its quotas in the test
+or main lines be strictly less than $b(K)/2$. The gate condition
+on the individual $G_v$ is still the address and direct-neighbour
+inequality of \main, Section 9.
+
+\begin{thm}\label{th:selector}
+With these hypotheses the resulting plan is critical.
+\end{thm}
+
+\noindent This is a finite statement about indexed rows.
+We check the supply of distinct integer labels and the required
+magnitudes separately.
+
+\clearpage
+\begin{proof}[Proof of Theorem~\ref{th:selector}]
+\emph{The intended marks.}
+Leave $n$ options at $L$, one for each $K$. At its option force
+$K$ to its designated letter. When forced, each gate leaves the
+same $s$ letters $1,\ldots,s$ at $Z$. The main gate leaves letters
+$\pi_q(1),\ldots,\pi_q(s)$ on each marker $q$, all distinct.
+Use these same letters on the tested marker when $H_q$ is forced.
+
+Designate one letter of each $U_i$ as negative. Forbid that
+letter at every one of the $s$ values of $Z$ except $i$. For
+each nonnegative letter of $U_i$ forbid $\pi_q(i)$ at $q$, for
+every $q$. Thus $Z=i$ leaves at most $\pi_q(i)$ at each restricted
+marker. The $s$ test rows cover the resulting pairs in the test
+for $q$. In the main option use the letter of $q_0$ to force the
+corresponding $G_v$, one per type. Use the intended type controls
+of \main\ and mark each terminal in its type's marker word.
+These choices suffice for coverage.
+
+\paragraph{Arbitrary new marks.}
+Start with any covering choice after possible omissions. At a
+surviving option of $L$, call $K$ restricted if its selection
+rows leave fewer than $b(K)/2$ letters. This requires more than
+half its alphabet in these rows there, so it occurs at most once.
+An unrestricted $K$ can be turned off by avoiding the projections
+of all its other rows. If none is restricted, turn all of them off.
+Any $Z$ leaves choices for every $U_i$. Each marker can then
+avoid all its incident shared rows since $q>\sum_i b_i$.
+No $G_v$ is restricted. As in \main, Section 9, turn them all off
+and use the avoidance lemma for the terminals. This gives
+an uncovered word. Thus each of at least $n$ options needs a
+different gate. All switch rows are present and there is a
+bijection of options with restricted gates. In any option we
+may turn off all gates $K$ other than the one restricted there.
+
+\paragraph{What a test forces.}
+In the option assigned to $H_q$ take any letter of $H_q$
+surviving its selection rows. Let $V$ and $R$ be the letters
+left at $Z$ and at $q$ by the two test pairs. Both sizes are
+at least $s$. For $z\in V$ let $m_i(z)$ be the minimum, over
+allowed letters of $U_i$ at $z$, of the number of active links
+to $q$, ignoring their letters at $q$. More than half the
+$b_i$ letters are allowed, hence $m_i(z)\le1$. Some letter is
+unused by the at most $b_i-1$ links. For the minimum to be one,
+that letter must be forbidden at $z$. Thus $\sum_{z\in V}m_i(z)\le s-1$.
+
+Choose minimizing letters independently. Each remaining pair at
+$Z,q$ needs a test row of its own. Otherwise the other markers
+can avoid all their shared rows, all $G_v$ can be turned off as
+above, and terminal avoidance applies. Consequently
+\[
+ s\ \ge\ \sum_{z\in V}\left(|R|-\sum_i m_i(z)\right)
+       \ \ge\ |V||R|-s(s-1)\ \ge\ s .
+\]
+There is equality throughout. The test quotas are full and
+$|V|=|R|=s$. All $r-s>0$ links to $Z$ must be active at each
+allowed letter of $H_q$, so it has just one. All its selection
+rows are needed.
+
+\clearpage
+For each $i$, exactly $s-1$ distinct $z$ in $V$ require the
+prohibition of the unused letter. Thus all $s-1$ links on $Z,U_i$
+forbid that one letter, called negative again, on a set $B_i$
+of $s-1$ values in $V$. There cannot be two unused letters.
+All other letters occur exactly once on the links to $q$.
+The negative letter and $B_i$ are common to every test, as the
+links on $Z,U_i$ are shared.
+
+For $i\ne j$ take $z\in B_i\cap B_j$, possible since $s>2$.
+Any two nonnegative letters there minimize the respective counts.
+Equality in the last display requires their prohibitions at $q$
+to be distinct and inside $R$. Otherwise an extra pair would need
+a test row. Thus the $s$ nonempty sets of letters of $q$ used
+by the respective $U_i$ are disjoint in $R$. Each is a singleton,
+say $\{\pi_q(i)\}$, with $\pi_q$ injective. This is a new
+conclusion about the actual marks. We do not infer distinct $B_i$.
+
+\paragraph{The main option.}
+Fix an arbitrary surviving letter of $H$ and let $W,T_q$ be the
+sets left by its pairs at $Z,q$. Each size is at least $s$.
+At $z\in W$ choose the negative letter at every $U_i$ where
+possible, and otherwise any allowed letter. Then the available
+letters at $q$ include
+\[
+                   T_q\setminus\{\pi_q(i):z\in B_i\}.
+\]
+Choices from these sets for the various $q$ are simultaneous.
+
+We use the following consequence of \main, Section 9. On any $s$
+resulting words that are pairwise distinct \emph{in each marker},
+the type gates $G_v$ must each be restricted once, and every
+terminal must agree on its markers with the word of its type.
+Indeed an unrestricted word would allow turning all types off.
+A restriction consumes more than half of the $g_v-1$ links for
+a single value of $q_0$. This forces a bijection. Each terminal
+can serve at most one word because it reads a marker. The induction
+through equation (18) in \main\ therefore applies unchanged, as
+in Lemma~\ref{le:anchor}. It forces all terminals, type controls
+and links to $G_v$. The type assigned to a word depends only on
+the fixed letter of $H$ and the letter at $q_0$.
+
+If $z\in W$ lies outside all $B_i$, every marker has all of
+$T_q$ available. Pick $s$ words independently injective at every
+marker. Keep $q_0$ fixed and permute the letters of some
+$q\ne q_0$ to change the value in a word whose type has a
+terminal reading $q$. That terminal cannot agree in both grids.
+Thus $W\subseteq\bigcup_i B_i\subseteq V$ for every test.
+This forces $W=V$, the entire quota on $H,Z$ and the unique
+surviving letter of $H$, including its full selection quota.
+
+For each $i$ take $z_i\in W\setminus B_i$. These values may repeat.
+Use $\pi_q(i)$ when it belongs to $T_q$ and complete to an
+injection on the indices using letters outside the image of
+$\pi_q$, available everywhere. There are enough since $|T_q|\ge s$.
+We now have the required grid. If $|T_q|>s$, an extra unused
+letter outside that image is available. For $q_0$ it would require
+a new restriction. For any other marker it can change a letter
+already forced by a terminal. Both are impossible, proving that
+every remaining quota is full.
+\end{proof}
+
+\clearpage
+\section{Uniform supply of prefixes}\label{sec:prefixes}
+
+All choices below are made at a given real height $X$, sufficiently
+large. Use the parameters
+\begin{gather*}
+ t=\llg(X)/100,\quad \alpha=e^{-t},\quad R=\ceil{1.3t},\quad
+ \delta=e^{-4t},\quad D=\ceil{e^{6t}},\\
+ J=600D,\quad w=1/J,\\
+ \eta=\delta/(10R),\quad z=\delta/2000,\quad \eps=e^{-t/200},\quad\theta=e^{-t/100}.
+\end{gather*}
+The scale separation used repeatedly is
+\[
+  \log X=\exp(100t),\qquad
+  e^{Ct^2}(\log X)^{CJ}=o(X^{w^2})\quad(C>0\ \text{fixed}).
+\]
+In particular $X^{w^2}$ absorbs all fixed powers of $J$ and all
+counts of types below. Partial summation of the $O(1)$ remainder
+in $\sum_{p\le u}(\log p)/p=\log u+O(1)$ in \main, Section 8, gives
+\[
+  \sum_{X^a<p\le X^b}1/p=\log(b/a)+O(1/(a\log X)),\qquad
+  X^a\ge 2,\quad a\le b\le1 .                                      \tag{1}
+\]
+To count the complement of $\calD_X$, note that an integer at
+most $X$ has at most one prime divisor exceeding $\sqrt X$. Summing
+$\floor{X/p}$ over these primes incurs $O(\pi(X))=O(X/\log X)$
+rounding error. Thus $|\calD_X|=cX+O(X/\log X)$.
+
+Let $n$ be uniform on $1,\ldots,\floor X$. For the number $Z$ of
+distinct prime factors above $X^\alpha$, the sum of reciprocal primes
+in the relevant range is $t+o(1)$. Expanding $1.3^Z$ over subsets and
+bounding the probability of divisibility by their reciprocal product
+gives
+\[
+  \mathbb E\,1.3^Z\le
+   \prod_{X^\alpha<p\le X}(1+.3/p)\le\exp(.3t+o(1)).
+\]
+Since $1.3\log(1.3)-.3>.03$, we have
+$\Pr(Z>R)\le e^{-.03t}$ eventually. A repetition of a prime above
+$X^\alpha$ costs $O(X^{-\alpha})$.
+
+Write $\lambda(p)=\log_X p$. Read primes in decreasing order, stopping
+when the residual exponent $\tau=1-\sum_{p\text{ read}}\lambda(p)$
+is below the last exponent read. With no repetition, at most $R$
+large factors and no stop among them, each removal leaves at
+least half the preceding residual. The final residual is thus
+at least $2^{-R}$. It equals
+\[
+ \log_X(X/n)+\sum_{p\le X^\alpha}v_p(n)\lambda(p).
+\]
+The expectation of the latter expression without conditioning is
+$\le\alpha+O(1/\log X)$, by (1)'s weighted input and summing the
+prime powers. Indeed $\mathbb E\log(X/n)=O(1)$ by integral
+comparison, and $\mathbb E v_p(n)\le\sum_{j\ge1}p^{-j}$. The excess
+over the first terms contributes $O(1)$ before dividing by $\log X$.
+The probability loss is
+$O(2^R\alpha)=O(e^{-.09t})$. Thus all but $o(\theta X)$ members
+of $\calD_X$ have a first stop of length $2\le r\le R$ above
+$X^\alpha$. Here and below the small error terms hold as $X$ grows
+with the displayed choices of all parameters.
+
+\clearpage
+\section{Margins and terminal capacities}\label{sec:margin}
+
+Remove strips of width $10\delta$ at equality in any test
+$\tau_j-\lambda(p_j)=0$ through the stop, at $\tau_r=0$,
+at repeated exponents, and at exponents $\alpha,1/3,1/2$.
+Here $\tau_j$ is the residual after $j$ steps.
+Each strip has total weight at most
+\[
+  O\left(\frac{\delta}{\alpha}+\frac1{\alpha\log X}\right)
+   \frac{(t+o(1))^{r-1}}{(r-1)!},
+ \qquad \text{weight of }S=\frac1{V(S)}=\prod_{p\in S}\frac1p .
+\]
+Indeed, remove one specified exponent with nonzero coefficient,
+keeping the other $r-1$ primes in decreasing order. For fixed remaining
+primes, (1) bounds the sum over the removed prime in an interval
+of length $O(\delta)$. The factorial counts the orders of the
+other primes only. Each prefix accounts for at most $X/V(S)$ integers.
+Summing the strip bounds costs $O(X R^2 e^{-2t})=o(\theta X)$.
+
+Retain the complete types of the mesh of width $w$ that contain
+one of the remaining prefixes. Every test varies by at most
+$(R+1)w<\delta$ on a cell. In particular every prime choice in
+a type is a first stop and has all the margins of \main, Section 8,
+with $\delta$ in place of the fixed constant. We have
+$s\le\sum_{r=2}^R(1/w)^r\le e^{14t^2}$.
+The positive contribution from
+pairs in Section~\ref{sec:fit} ensures $s\ge3$ eventually.
+As in \main, prefixes form an antichain, and all labels
+$V(S)i\le X$ for positive integers $i$ are distinct across prefixes
+and multipliers. There are $O(X^{1-\delta})$ prefixes since
+$H_S=X/V(S)\ge X^\delta$. Thus
+\[
+               \sum_S H_S=cX+o(\theta X).                         \tag{2}
+\]
+The lower bound counts the retained integers. The upper bound
+uses $\sum_S\floor{H_S}\le|\calD_X|$ and the cost of the floors.
+
+Use the $u_i$ of \main, Section 10, with $\eta$ as above. At length
+two both are $1/2$. Otherwise add $\eta$ to each lower endpoint
+except the last and make the sum one with the last.
+At the first $r-1$ positions $\eta-w\le u_i-\lambda(p_i)\le\eta$
+for $r\ge3$. At the last, $u_r-\lambda(p_r)$ differs from $\tau_r$
+by at most $R\eta$. The margins imply, also at length two,
+\[
+           \eta/2\le u_i-\lambda(p_i)\le\lambda(p_i)-\eta/2.
+\]
+At length two use $\lambda(p_2)>1/4+\delta$. This follows from
+$\lambda(p_1)<1/2-\delta$ and $\lambda(p_1)+2\lambda(p_2)>1+\delta$.
+
+\paragraph{Discrete hypotheses.}
+Use band numbers $i$ for $(i/J,(i+1)/J]$. The inequalities of
+\lname{Dense.Good} now hold with the integer $D$ of Section~\ref{sec:prefixes}.
+The distances to the band cutoffs exceed $101/J$ even after rounding.
+At the stop, $\delta<\tau_r<\lambda(p_r)-\delta$ gives
+$3\tau_r<1-2\delta$. Hence the sum of indices is above $2J/3+100$,
+below $J-3r-100$, and adding any index puts it above $J+100$.
+Here $J\delta/R\to\infty$. A second band above $1/3$ would cause
+a stop by length two. For the antichain, inserting a larger prime
+in a stopped prefix already puts the product above $X$, and
+appending a smaller one gives a prefix that should have stopped
+earlier. Taking the same primes on shared bands gives the assertion
+for the sets of indices as well.
+
+\clearpage
+\section{Marker primes and the multipliers}\label{sec:mult}
+
+At a leaf $p$ in position $i$ of type $v$ take
+$d^*_{v,p}=\floor{(1-\theta)X^{u_i}/p}$. Before any adjustment
+each prefix has terminal quota
+\[
+  D^*_S=\prod_{p\in S}d^*_{v,p}
+   =(1+O(R X^{-\eta/2}))(1-\theta)^{|S|}H_S .
+\]
+In particular $H_S/2\le D_S^*\le(1-\theta)H_S$ for large $X$.
+In a band above exponent $1/3$, use $D_p=\floor{\sqrt X/p}$ as
+in \main. Then $d^*_{v,p}<D_p$, since $u_i\le1/2$ at such a leaf
+and $\theta X^\delta\to\infty$.
+
+\paragraph{Choice of markers.}
+Put $A=\exp(20t^2)$ and $Q=X^{z/t^2}$. Reserve $s$ primes of even
+index among the primes in $(A,64A]$ for the sizes
+$b_i$ of the $U_i$, taking indices in the full sequence.
+There are enough by Chebyshev and $s\le\exp(14t^2)$.
+Use only primes of even index between $A^4$ and $Q$ as markers.
+By (1) and the alternating sum bound their available reciprocal
+mass is $48t-O(\log t)$, so take an initial block $\mathcal Q$
+of sum $\mu\in[t,t+1]$. Thus $q>s+\sum_i b_i$ and at least
+half of the primes up to each bound remain unreserved.
+
+\paragraph{Uniform count in short initial intervals.}
+For this block and $H\ge X^\delta$, count the
+integers $1\le i\le H$ missing the entire block. Truncate
+inclusion-exclusion after the even order $u=2\ceil{10t}$.
+The error from the floors divided by $H$ is
+$O((u+1)Q^u/H)=o(e^{-t})$. For independent Bernoulli variables
+of probabilities $1/p$ the same truncated sum exceeds the
+zero-hit probability by at most
+$\mu^{u+1}/(u+1)!\le (e\mu/(u+1))^{u+1}$, by the two consecutive
+Bonferroni bounds. The probability itself is at most $e^{-t}$.
+Thus missing all markers costs a fraction $O(e^{-t})=o(\theta)$.
+We do not use their full product.
+
+Require one or more markers and exclude every $b_i$. Keep the other
+conditions of \main, Section 10, with $Y=X^z$. Marker squares cost
+$O(1/A^4)$. For primes at most $Y$, excluding their first powers
+above $Y$ costs $O(1/\log Y)$. Larger squares cost $O(1/Y)$.
+Exclude the address primes $B_i$ and the sizes $\lambda,r$ of
+$L,Z$, all of scale $X^{2z}$. The cost of the explicit exclusions
+is at most $s/A+(J^2+2)X^{-2z}=o(\theta)$.
+Together the losses are $o(\theta)$. The first $D^*_S$ permitted
+multipliers therefore fit for every $S$.
+
+Each type keeps one prefix at full quota. For any marker $q$ the
+multiplier $q$ itself is permitted. It is at most $Q<H_S/2$,
+so occurs on that prefix. This gives the incidence hypothesis
+of Theorem~\ref{th:selector}.
+
+\clearpage
+\section{Uniform bounds for the controls}\label{sec:controls}
+
+Here we check the dependence on growing parameters in the construction
+of \main, Sections 9--10. Use the original type quotas with the prime scales
+$2z$ for $B_i,L,Z$, $1/3-10z$ for the addresses $A_v$ of small leaves
+and the various $C$ coordinates, $1/3-6z$ for $G_v$ and $1/3-2z$ for $H,H_q$. An exponent $u$
+for a control means a prime between $X^u$ and $64X^u$.
+All these intervals are disjoint from the leaf bands and have
+$\gg X^u/\log X$ primes by the Chebyshev estimates of \main, Section 6.
+
+\paragraph{Large bands and addresses.}
+For a large band containing $n$ primes, $n\ge X^{1/3}$ eventually
+by the same estimates applied near its upper end. Keep the smallest
+$m^J$ primes with $m=\floor{n^{1/J}}$. The discarded fraction is
+at most $J n^{-1/J}\le J X^{-w/3}$, and the same holds for
+the reciprocal mass since the discarded primes are largest. Hence
+(2) survives with an additional loss at most $O(RJ X^{-w/3}X)$.
+Also $m\le X^{1/(2J)}<X^{2z}$. All small bands have plenty of
+primes by (1), and have size at most $X^{1/3-\delta}$.
+
+In each large band divide the leaves into blocks by closing a block
+at total $D_p$ at least $X^{1/3-11z}$ and keeping any final remainder.
+Each $D_p\le X^{1/6}$ and the sum over that band is $O(\sqrt X)$.
+There are $O(1+X^{1/6+11z})$ blocks of sum at most $2X^{1/3-11z}$.
+For a type, all extra primes are below $X^{1/3-50z}$ since
+$3\tau_r\le1-2\delta$. They are below its entire smallest band.
+Thus the total number of addresses and private controls at scale
+$1/3-10z$ is at most
+\[
+ e^{O(t^2)}(X^{1/3-\delta}+X^{1/6+11z}+X^{1/3-50z})
+                  =o(X^{1/3-10z}/\log X).
+\]
+At most $J^2+2$ addresses and registers at scale $2z$ fit, as do
+$s$ type gates and at most $1+Q$ switch gates at their scales. Each private $C$ exceeds
+twice its prime-side load. The small addresses exceed their band sizes. At one type gate the address
+quotas and the number of direct $C$ neighbours together are bounded
+by the last display's left side plus
+$O(R X^{1/3-10z}+RJX^{2z})=o(X^{1/3-6z})$
+for these extra terms. Thus the original gate condition holds.
+Here it is the number of direct neighbours that counts, since each
+makes at most one gate letter inadmissible in the turn-off argument
+of \main. At any switch gate $K$ the test or main load is
+\[
+ O(X^{2z}+Q^2+s X^{1/3-6z})=o(X^{1/3-2z}),
+\]
+so the projection of \emph{all} its test or main rows can be
+avoided if at least half the gate is free. Also
+$\lambda>1+|\mathcal Q|$ and $r>s$. Here $r$ in a gate bound
+means the size of $Z$, distinct from the prefix length.
+
+\paragraph{Rounding uniformity.}
+The cost $(\log X)^{CJ}$ has logarithm $O(t e^{6t})$ whereas
+$\log(X^{w^2})\asymp e^{88t}$. This also absorbs $(8J)^R$ below.
+Even the narrowest retained band has endpoint ratio $X^w\to\infty$.
+
+\paragraph{Large leaf fractions.}
+Uniformly $D_p/p\le X^{-2\delta}$, since at a large leaf
+$\lambda(p)\ge1/3+\delta$. The $J$ evenly divided quotas each
+exceed $p/(2J)$. The tight-tuple argument of \main\ therefore leaves
+at least $p/(4J)-D_p\ge p/(8J)$ at every untargeted large leaf.
+For a small leaf the corresponding allowance is $o(p)$, since
+$d^*_{v,p}/p\le X^{-\eta/2}$. Its private control can be turned off
+as in \main.
+
+\clearpage
+\section{Avoidance and distinct integer labels}\label{sec:integer}
+
+\paragraph{Avoidance.}
+For clarity, the small available fraction at large leaves can now
+depend on $X$. Set $\kappa=1/(8J)$. In the notation of the avoidance
+lemma of \main, fix at most $R$ leaves. Extra primes specified by
+earlier controls are excluded from the prefixes being tested.
+Every prefix containing an unfixed $p$ contributes at most
+$pX^{-\delta}$ rows. In the bound for $\sum_{U\ni p}w_U$ this cancels
+the factor $p$ in its denominator. There are at most $2^R$ choices of
+its fixed leaves. For the other unfixed leaves sum reciprocal
+products over subsets of the prime range above $X^\alpha$, which
+costs at most $\exp(t+o(1))$. Consequently
+\[
+  2^R\sum_{U\ni p}w_U
+      \le X^{-\delta}(8J)^R4^R\exp(t+o(1))=o(1).
+\]
+The same estimate directly controls \lname{Data.LoadBound}.
+Its product denominator uses $p/(16J)$ for every prime outside
+the fixed set, which costs at most the $2^R$ already included.
+The induction giving a remaining fraction at least $1/2$ of the
+preceding one upon insertion of an unfixed coordinate therefore
+works unchanged. This verifies the last uniformity requirement
+in Theorem~\ref{th:selector}.
+
+\paragraph{Small factors.}
+Let $N$ be the lcm of all prime powers at most $Y$ with base
+outside $\mathcal Q\cup\{b_i\}$. Use the lower rows of \main,
+Section 10. Until the \emph{first reserved prime}, all smaller
+primes are available. Thereafter products of two distinct earlier
+unreserved primes suffice for the $p-1$ multipliers at each level,
+by the half-density bound and Chebyshev. The first reserved prime
+tends to infinity. The lower rows have height at most $Y^3$
+and number at most $Y^2$.
+
+For an auxiliary support of prime product $W$ and quota $d>0$
+we need $d$ distinct divisors of $N$ at most $X^z d$. Set
+$T=(X^z d)^{1/J}$. Since $d=O(X^{1/2})$, we have
+$X^{w^2}\le X^{zw}\le T\le Y$ for large $X$. Products of $J$ distinct
+unreserved primes up to $T$, outside $\mathcal Q$ and all $b_i$,
+provide, with an absolute $c_1>0$, at least
+\[
+    \left(\frac{c_1 T}{J\log T}\right)^J
+       \ge d\exp\big(z\log X-O(J\log\log X)\big)>2d
+\]
+choices, by the elementary binomial lower bound. On the support $L,H$
+include all maximal prime powers of $N$, each at most $Y$,
+fewer than $Y<h-1$ in number.
+
+\paragraph{Height.}
+For the address rows on $(B_i,p)$ we have $dW\ll X^{2z+1-2\delta}$,
+and for reduction rows $dW\ll X^{1/3-10z+1/2}$. Other old pairs
+give $dW\ll X^{1-20z}$ as in \main. For $L,K$ we have
+$dW\ll X^{2/3-2z}$, and for $H,q_0,G_v$ the bound is
+$O(X^{1-14z}Q)$. For all remaining new supports the bound is
+$O(X^{1/3+5z})$ by the quota table, since $A,s,Q\le X^z$ and
+$A,s=X^{o(z)}$. In particular $X^z dW\le X$ throughout.
+
+\clearpage
+\section{Reaching every size}\label{sec:fit}
+
+The labels are distinct by the recovery argument of \main, Section 10.
+Every terminal reads at least two leaf primes, unlike every auxiliary
+row. The new support lines are distinct and every one
+has a new coordinate, so none collides with an old support.
+Terminal prefixes are recovered
+from the largest prime factors. At any surviving lower word under
+arbitrary new marks, project the agreeing rows to the upper coordinates.
+Every upper word is possible there by the Chinese remainder theorem.
+Theorem~\ref{th:selector} forces every upper row to be present and agreeing.
+Two surviving lower words would agree on all maximal powers of $N$
+by the reserved multipliers, so the lower word is unique. An omitted
+lower row would have left at least two. The prescribed positive
+placement of \main\ still covers, with all lower multipliers at zero.
+
+At full capacities (2) and $R\theta=o(\eps)$ give
+$cX+o(\eps X)$ terminals. All other rows total $o(\eps X)$.
+In detail, for the large address rows sum $p$ over leaves up to
+$X^{1/2-\delta}$, with the digit quotas shared over uses of a band.
+This costs $O(X^{1-2\delta})$. The reduction quotas together cost
+$e^{O(t^2)}\sqrt X$. The remaining old controls have
+at most $e^{O(t^2)}X^{1/3}$ supports of quota $O(X^{1/3})$.
+The new ones have $O(1+sQ)$ supports of that quota at most.
+There are at most $Y^2$ lower rows.
+
+\paragraph{The adjustable part.}
+The pair types above exponent $1/3$ contribute $\gg X$ terminals
+in total. Indeed exponents in $(.46,.47]$ and $(.39,.40]$ give
+uniform first stops of length two. Counting their multiples by (1)
+and subtracting the floors' error $O(X^{.87})$ gives a positive
+limiting fraction. The discarded integers and thinning cost $o(X)$.
+Each pair type above $1/3$ has weight $\asymp w^2$ by (1), so in
+particular $s\ge3$ eventually.
+
+Keep one leaf of maximum capacity at full quota in each of the
+two bands of each such type and vary the other allowances as in
+\main, Section 11. One prefix attaining the largest quota of each
+type remains unchanged. This preserves the incidence used in
+Theorem~\ref{th:selector}. The multiplier sequences are nested
+initial segments of the same list. Hence the largest prefix
+quota determines the union of extra primes for the entire type.
+Its preservation also keeps the auxiliary controls unchanged.
+All large leaf reductions stay positive. For a pair type $v$ let
+$x_v,y_v$ be the two sums of allowances less one each, and
+$A_v,B_v$ their maxima. The terminal count $(x_v+1)(y_v+1)$
+and the two reductions together give $x_v y_v$ plus a constant. Indeed the reductions subtract the two
+sums $x_v+1$ and $y_v+1$ from the fixed total of the common
+allowances on the two bands. Even for a shared band these are
+private reductions inside the type.
+Thus the total is $K_0+\sum_v x_v y_v$ over these types with
+$K_0$ fixed. Every integer between the endpoints for each factor
+is available independently.
+
+\clearpage
+\section{Inversion and charges}\label{sec:inversion}
+
+By (1) the upper endpoints in the preceding section satisfy
+$A_v,B_v\asymp w\sqrt X$ uniformly. The floor errors are at most
+$X^{1/2-\delta}+1$ per sum and the relative thinning loss is $o(1)$.
+The lower endpoints are at most $X^{1/2-\delta}+X^{1/6}$.
+Thus $U_0=\floor{X^{1/2-w}}$ is between the lower endpoints and
+one third of every upper endpoint. All upper endpoints are below
+$U_0^2$. Reserve two pair types and start their factors at
+$(2U_0,U_0)$ and $(2U_0,U_0+1)$. Their combined maximum is
+$O(w^2X)=o(\eps X)$. For the others fix $y_v=B_v$ and start at
+$x_v=U_0$. These starting products cost in total
+$O(w^{-1}X^{1-w})=o(\eps X)$, since there are $O(w^{-2})$ pairs.
+The maximum sum of products is $\gg X$, so the starting total
+lies below $(c-2\eps)X$. With the unreserved factors increased to
+their maxima the total exceeds $(c-\eps)X$.
+
+To reach any prescribed integer in this interval, stop before
+an increase would pass it. The residual is $U_0 i+j$ with
+$0\le i,j<U_0$. Change the first factors of the two reserved
+products to $2U_0+i-j$ and $2U_0+j$. Both stay in $[U_0,3U_0]$
+and the increase is $U_0(i-j)+(U_0+1)j$. This proves the claimed
+interval without any monotonicity assumption in $k$.
+
+\begin{proof}[Proof of Theorem~\ref{th:rate}]
+Take $X=k/(c-3\eps(k)/2)$, where $\eps(x)=(\log x)^{-1/20000}$.
+Then $\eps(X)/\eps(k)\to1$, so $k$ is in the interval.
+Conversely $k\le|\calD_{m(k)}|$ by prime multiplicity. Applying
+the estimate of Section~\ref{sec:prefixes} and $k\le m(k)\le X$
+proves the theorem with $b=1/20000$, including both excess bounds.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{co:rate}]
+Let $t_j$ count all stable $j$-sets in the exact pool. Section 22
+of \main\ gives $t_{k+q+d}\ll_a v_{k+q}(a)$ for some fixed shift
+$d=d(a)$, and $J_k=o(t_{k+r})$ for each fixed $r$. Each further
+rank costs a factor at most $2h/k$ by its deletion bound, with
+$h=|U|-k$. Use $r=q+d+n$ for an integer $n>B/b$ and apply the
+theorem. For the external work, $J_k\le t_k\le\binom{k+h}h$
+eventually. The logarithm is at most $h\log(e(k+h)/h)$ for $h>0$.
+This is $O(k/(\log k)^{b/2})$ by monotonicity of the bound in $h$.
+Polynomial overhead per charged operation is absorbed.
+\end{proof}
+
+\clearpage
+\section{Charging the exterior work in bits}\label{sec:control}
+
+A small number of recursive calls need not mean that generating
+them is cheap. A single unsuccessful search for a pivot might
+read an entire list. The logarithmic saving gives a way around
+this second difficulty as well.
+
+\begin{thm}\label{th:control}
+Use the recursion of \main, Section 22, with or without the last
+pruning. There is a polynomial-space implementation in which, for
+every fixed $a,q\in\N$ and $B>0$, the number of fixed-list scans
+plus all bit costs outside those scans is
+\[
+                        o\big(v_{k+q}(a)/(\log k)^B\big).
+\]
+In a variant one can include \emph{all} costs for lists scanned
+at sizes below $k$ in this bound.
+\end{thm}
+
+\paragraph{Accounting convention.}
+Use random access with polynomially bounded addresses, charging
+for the bits of the addresses, the data and the arithmetic.
+The working lists are shared membership vectors with elementary
+updates. Passing a scan its input reference and accessing its
+results are charged. The scan does the work of testing coverage
+and deletions on that fixed input, including reading it, generating
+placements, handling periods and producing its own answers. It
+maintains the least permissible deletion as it produces its flags.
+In the pruned rule reserve a reusable flag table per depth for the
+first scan, with separate scratch space for the descent. These
+tables stay in place across child calls. Charge every index query. In the unpruned
+rule only $O(\log k)$ output bits per scan are needed.
+No pivot enumeration, divisibility sieve, list generation or
+stabilization is assigned to the scan. The result says nothing
+about a comparable bit bound for testing coverage. The detailed
+data structures here are for a paper implementation.
+
+\paragraph{Where polynomial work is affordable.}
+As before let $l=\floor{\log_2 k}$, $w=10l$, $X=m(k)$ and
+$\eta_0=2h/k$. A node with $|D|>k+w$ is wide. Call the first
+nonwide node on any path a local root. The proof of Theorem 22.1
+of \main\ pays any fixed polynomial per height, initial choice,
+wide node and child of a wide node. Indeed for any fixed $r$
+the sum above rank $k+w$ is at most
+$2\eta_0^{w-r} t_{k+r}$ eventually, and $t_{k+r}$ exceeds any
+fixed polynomial. Use $r=q+2^{a+5}-(a+5)$ as before.
+Thus we can afford polynomial preprocessing at every local root.
+All uses of $X\le4k$ are eventual.
+
+\paragraph{Exceptional nodes.}
+A power $z=p^j$, $j\ge1$, is tight in $D$ if it has exactly
+$p$ users. Allow polynomial work whenever such a power
+satisfies $64z^2\le k$. This is an operational test. For the
+proof let $\mathcal E$ be the set of all stable $D\subseteq U$ of
+size at least $k$ having at most $z$ multiples of $z$ for
+\emph{some} positive integer $z$ with $64z^2\le k$.
+Write $T=\sum_{j\ge k+w}t_j$. We claim
+\begin{equation}\label{eq:rare}
+                        |\mathcal E|\le 2kT
+\end{equation}
+eventually. Fix $z$ and choose a minimizer of size $2(z+w)$.
+This size tends uniformly to infinity. Its height is at most four
+times its size by \main, Theorem 8.1. Multiply its labels by $z$ to
+form $W$. This set is stable. Existing top powers shift and keep
+their users. All rows use any newly introduced prime, and there
+are at least $z$ rows. The prices of the original powers grow by at
+most $z$ and new primes cost at most $z(z+1)$. Thus $W\subseteq U$
+since $8z(z+w),z(z+1)\le k$ once $64w^2\le k$.
+No minimizer is needed by the running algorithm.
+
+\clearpage
+From $D\cup W$ and $W\setminus D$ one recovers $D$ by subtraction.
+The union is stable, of size at least $k+w+(z+w)$, since $|D\cap W|\le z$.
+Use $\eta_0\le 1/4$ eventually. For this $z$ the number of possibilities is
+\[
+  4^{z+w}\sum_{j\ge k+w+(z+w)}t_j
+       \le 4^{z+w} 2\eta_0^{z+w}t_{k+w}\le 2T .
+\]
+This covers empty ranks too. Summing over $z$ proves \eqref{eq:rare}.
+Admitted upper endpoints do not recur. The bound just proved and
+the wide-node estimate therefore pay for the exceptional nodes
+even with any fixed polynomial factor. Their children can resume
+use of the index below.
+
+\paragraph{The local index.}
+Let $[R_0,D_0]$ be a local root. In its subtree $D$ has at most
+$w$ deletions from $D_0$. Along one path there are at most $w$
+edges. At a split by $G$ at most $e+1$ labels are missing from $D$
+in $G$, where $e=|D|-k$. Indeed the descent stops at $k-1$ at
+the latest, and a winning small part allows immediate rejection.
+Each successive compulsory set $R$ is $R_0$ with an initial
+segment of $D_0$ added, up to $O(w^2)$ exceptions.
+To see this, each update adds $\{i\in G:i<d\}$ for one pivot $d$.
+In the initial segment below the greatest such pivot, only
+omissions in that particular update can still be missing.
+Keep the short lists of differences with the respective segments.
+If the threshold increases, check exceptions of the new segment
+against previous membership. Otherwise just remove newly included
+exceptions. Root prefix counts for $D_0,R_0$ then give counts
+in any interval for $D,G,R$ and the sizes of
+$Q_d=R\cup\{i\in G:i<d\}$ with polylogarithmic work.
+The condition $|Q_d|\le k$ is an initial segment test.
+
+Store the ordered users in $D_0$ and their counts for every
+prime power. At most $O(w\log k)$ powers can have changed counts.
+Compute them from the short deletion list. A tight power already
+at the root with $p>w$ stays tight at every descendant, by
+stability and the deletion bound. For $p\le w$ there are only
+$O(w\log k)$ powers to inspect even from scratch. Each tight one
+has at most $2w$ users in $D_0$. In particular exceptional nodes
+can be detected with polylogarithmic work, by recording also
+whether a small power with $p>w$ was tight at the root.
+
+Omit from the base list $D_0\setminus R_0$ the users of the
+permanent tight groups with $p>w$. The test in \main\ uses the
+full power in the proposed pivot. Membership in any tight group
+at that prime is equivalent to membership in such a full-power
+tight group, since nonempty user sets are nested and have size
+at least $p$. Hence these omissions are valid for preselection
+as $e\le w$. Prepare prefix counts in this base list, including
+counts under divisibility by any single prime power and by both
+members of any pair of powers. Polynomial work and space suffice.
+All such preparations are done at the local root only.
+
+\clearpage
+\paragraph{Listing only the eligible pivots.}
+At a nonexceptional node let $\mathcal Z$ be the new tight
+powers with $p>w$, keeping only the smallest exponent per prime.
+These belong to the changed powers. Each satisfies $64z^2>k$.
+No label at most $4k$ can be divisible by three of them eventually.
+Thus exact inclusion-exclusion in a given interval requires only
+the single and pair counts to find how many base labels avoid
+all of $\mathcal Z$. If needed at small inputs test the bound
+$k^3>64^3x^2$ at the current height $x$, using direct enumeration
+when it fails. It holds eventually at all visited heights.
+
+Restrict to the interval $|Q_d|\le k$, remove the compulsory
+prefix and restore eligible exceptions. Remove also the few
+labels outside $G$. Users of tight groups with $p\le w$ can be
+handled individually, checking the size and intersection with
+$Q_d$ in the actual preselection test. These corrections use
+membership tests on short lists, ensuring that an index is
+never corrected twice. We have therefore counted the exact
+eligible pivots in any interval in polylogarithmic cost.
+By bisection we can list them in increasing order with
+polylogarithmic delay including exhaustion. The entire prefix
+in $G$ is used for $Q_d$, even at skipped indices.
+
+\paragraph{Handling a proposal.}
+After deleting $d$, check just the powers that suffered a loss.
+For a deficient nonempty group all remaining users must be
+deleted. Reject if this would exceed the remaining deletion
+budget. Otherwise the original user list of this group has at
+most $2w$ members. Reject if a compulsory row would be lost.
+Delete the group and update the affected powers, using current
+counts throughout. There are at most $e$ actual deletions before
+termination or rejection. This sequential version finds the
+same kernel whenever it proceeds to stability, since no stable
+subset is damaged. Even rejection by a very large group needs
+only its count. The total cost per proposal is polylogarithmic.
+
+The number of proposals is bounded by the unpruned charge $J_k$
+by preselection. This pays even for the pivot indices subsequently
+rejected by a deletion flag in the pruned rule. The current list
+vectors can be updated and restored one entry at a time, including
+temporary omissions during a descent. Returned $k$-sets within
+one local tree are compared by their at most $w$ missing elements
+of $D_0$. The smallest difference determines the lexicographic
+comparison. This applies even to a return dropping a compulsory
+label. At the local roots we may afford full copies for comparisons
+higher up. A depth-first traversal uses polynomial space.
+To return the counters as well, increment global binary counters per
+event. Differences of attempts and admissions are local to one split.
+Binary carries have constant amortized length. Counter addresses have
+$O(\log k)$ bits, since the total counts have polynomial bit length.
+The ordinary costs are now at most $J_k$ times a fixed polynomial
+in $\log k$. Apply Corollary~\ref{co:rate} with the exponent
+increased to pay for that polynomial.
+
+\paragraph{Variant.}
+Change just the initial segment to $[2,\floor{\sqrt l}]$,
+retaining $w=10l$. Precompute all answers on this segment in
+polynomial time by trying all marks on all subsets and all
+points of the factorial period. The cost is at most
+$\exp(O(\sqrt l\log(l+2)))$ up to polynomial factors.
+Only these scans can be shorter than $k$. The proof in
+\main, Section 22, needs only a segment tending to infinity
+with a polynomial number of initial choices. Hence the new charge
+is $o(t_{k+r})$ at each fixed shift $r$. Repeat the rank shifts
+in the proof of Corollary~\ref{co:rate} using the same
+$h/k=O((\log k)^{-b})$, which is a property of the optimum.
+This gives the required logarithmic saving for the new tree.
+All index arguments above are unchanged. \hfill$\square$
+
+\clearpage
+\section{The formal route to a positive exponent}\label{sec:lean}
+
+The accompanying Lean project proves the following variant with
+a common positive integer $d$. It uses the actual first component
+of the completed Formal Conjectures answer and the exact pool
+$U=U^\circ_{m(k)}$. Let $\mathcal E$ and $T$ be as in
+Section~\ref{sec:control}. The search receives $k$ alone.
+
+\begin{thm}\label{th:lean}
+For some integer $d>0$, eventually
+\[
+  \log k\ \big|m(k)/k-c^{-1}\big|^d\le 1,\qquad
+  \log k\ (2h/k)^d\le 1,\qquad h=|U|-k.
+\]
+For all fixed $B,f,q,a,L\in\N$, eventually
+\[
+  (\log k)^B L\big(J_k+k^f(1+T+|\mathcal E|)\big) < v_{k+q}(a).
+\]
+The bound without the extra cost holds for both counters, also with
+$t_{k+q}$ in place of $v_{k+q}(a)$.
+\end{thm}
+
+\form{Start in \lname{Erdos1189.Sieved.Rate} at \lname{rate},
+\lname{stable}, \lname{winning} and \lname{pruned} in
+\lname{KzProof.lean}, and \lname{exterior} in \lname{KzAnswer.lean}.
+The last inequality uses \lname{budget}. The unpruned counter
+bounds the pruned one by \lname{Sieved.Pruned.search_le}.}
+
+The statement with integer $B$ gives every fixed real $B>0$
+by rounding up. The choice of $L$ expresses little-oh without
+division by a possibly empty comparison count at small inputs.
+The exponent $1/d$ supplied here is much smaller than the one in
+Theorem~\ref{th:rate}. The proof below describes the link between
+the different numerical choices. The machine implementation of
+the local index and the optional shorter front are outside the
+formal statement.
+
+\paragraph{Finite selector and uniform window.}
+Inside \lname{Erdos1189.Dense}, \lname{Kc.Sound.critical}
+combines a covering construction with necessity for an arbitrary
+marked submultiset. The tests use \lname{Kc.Probe.sharp},
+\lname{Kc.Probe.force} and \lname{Kc.Checks.full}. They allow the
+same omitted letter in several registers. For each sufficiently
+large integer $u$ take
+\[
+  r=1000u,\quad D=9^r100^r,\quad \varepsilon=2^{-u},\quad
+  n\ge n_0(u)=2^{D^{1000}},\qquad X=n^{600D}.
+\]
+The target window for $k$ is $[(c-2\varepsilon)X,(c-\varepsilon)X]$.
+Here $n$ denotes the base of the prime bands. The parameter
+$r$ now denotes the truncation length of \main, Section 8.
+The grid errors divided by $\varepsilon$ tend to zero.
+For the mesh one can use $200000(36/100)^r$. For the tail the
+two geometric ratios in $u$ are $\exp(\log 2-1000/165)$ and
+$2(8/9)^{1000}$. These bounds follow from the finite estimates
+in \main\ and are proved in \lname{KmTail.lean}.
+
+\clearpage
+\paragraph{Products and markers.}
+The error in prime reciprocal mass on $(n^i,n^j]$ is bounded
+by $42/\log(n^i)$ for $1\le i<j$. At the chosen scale,
+rounding down to the grid and reserving a fraction $D^{-3}$
+in the quotas leave each normalized axis between $1-4D^{-3}$
+and $1$ times its ideal mass. Apply Bernoulli's inequality to
+the product of at most $600D$ factors \emph{before} summing over
+types. This gives the common relative error $1/D$ for every
+subfamily in \lname{Km.Large.family}. The pair reserve and the
+window are in \lname{Km.supply}.
+
+Choose one index prime per type in $(32^{D^2},32^{D^2+1}]$.
+Use also the two batches of primes with endpoints
+$2^{D^3},2^{D^{40}},2^{D^{100}}$. To see why two readings can
+be required, take a batch of primes bounded by $P$, of reciprocal
+mass $v$. The number of integers in $[1,H]$ avoiding the batch is
+at most
+\[
+                   H(e^{-v}+2^{-D}e^{2v})
+              \qquad\text{if } H\ge 2^D P^D.
+\]
+Indeed in inclusion-exclusion for a subset of $j$ primes with
+product $b$, the rounding error is at most $\min(1,H/b)$.
+This is at most $H2^{j-D}/b$ by separating $j\le D$ from $j>D$.
+Summing gives the bound. Here $5\log D\le v\le101\log D$ eventually.
+See \lname{Kl.avoiding_bound}, \lname{Kl.inputs} and
+\lname{Ka.enough}. The last step accounts also for forbidding
+the index primes. The formal construction retains two readings
+in one block. The test only needs one and the extra reading
+simplifies separation of supports.
+
+\paragraph{Realization.}
+Use only markers occurring at full quotas. A prefix kept at
+maximum quota per type preserves all of them after adjustment
+(\lname{Layout.Taken.seen}). Put $G_v$ in
+$(n^{200D-6},n^{200D-5}]$ and the new gates in
+$(n^{200D},n^{200D+1}]$. In particular $G_v$ occurs twice in the
+bound for its triple, once as a coordinate and once in the quota.
+The extra gate interval can be protected when checking separation
+since it leaves the lower period unchanged (\lname{Ka.shelf_low}).
+The bounds in \lname{Ka.Located.bill}, the fit in
+\lname{Rig.SetUp.choose} and the transfer in \lname{Rig.Placed.realize}
+supply \lname{Ka.reaches} with only the finite selector left as
+input. \lname{Sieved.Rate.realize} discharges it.
+
+\paragraph{Interpolation and cost.}
+Bracket $k$ between consecutive $n_0(u)^{600D(u)}$.
+Consecutive windows in $n$ overlap from the starting height
+onwards. Put $C=10+2\cdot10\cdot1000\cdot1001$.
+Then $2^u\le\log k\le 2^{Cu}$ and both errors in the first
+display of Theorem~\ref{th:lean} before exponentiation are bounded
+by $20000\cdot 2^{-u}$. For either error $z$, eventually
+$2^u z^2\le1$, so $d=2C$ works in the proof of
+\lname{Km.transfer}. The exported result quantifies $d$
+existentially. In \lname{Sieved.Logarithmic.paid}, $dB$ further
+rank shifts pay for $(\log k)^B$. Equation~\eqref{eq:rare}
+is \lname{Sieved.Exterior.rare}. Its weighted form uses the
+polynomial tail bound of \main\ applied with exponent $B+f$.
+The two costs are added with factor $2L$ in each estimate,
+giving the last assertion. \hfill$\square$
+
+\medskip
+\noindent{\small\color{muted}Developed and drafted by OpenAI Codex (GPT-6)
+as part of the author's requested investigation. The shared tests
+adapt a construction in a Codex subagent's research on pairs of
+terminal primes. Codex subagents also reviewed the two-anchor
+and one-marker arguments, wrote the Kc, Kl and Km formalizations, and
+reviewed the numerical and cost estimates. See \main, Section 29,
+and the accompanying notices for provenance.
+No external review or claim of priority is implied.}
+\end{document}

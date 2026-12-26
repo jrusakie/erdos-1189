@@ -1,0 +1,100 @@
+\section[Bad primes]{Why the characteristic matters}\label{sec:bad}
+
+A binary matrix is tempting to reduce modulo two. For this problem
+doing so without checking the period can create a winner at \emph{every}
+depth. We use a ten-label instance from the earlier project notes
+\emph{Camino} on a relaxation that allocates capacity independently
+in different fibres. We give the connection to modular elimination
+and an obstruction working in the transverse direction.
+
+\begin{prop}[A false positive]\label{prop:bad}
+The set
+\[
+             U=(3,4,6,8,9,12,18,24,36,72)
+\]
+does not cover. At budget $10$ its matrix $B_r$ has a dependence
+nonzero at the origin over $\mathbb F_2$ for every $r$. In contrast,
+$B_{10}$ has independent rows over $\mathbb F_5$. Even the flag rule
+for $C$ gives a nonempty output in characteristic two.
+\end{prop}
+
+\paragraph{Four cuts excluding coverage.}
+Use coordinates modulo $8$ and $9$. Label $d$ can reach
+$8/\gcd(8,d)$ binary positions and $9/\gcd(9,d)$ ternary positions.
+Call the parity chosen by $6$ the high side and the other the low
+side. On each side one may put certain labels in a first pile. Their
+binary capacities on the side must add to at least four, or there
+is a binary position they all miss. In that case the remaining labels
+must have ternary capacities adding to at least nine there. An even
+label assigned to the opposite side contributes zero to either count.
+
+Let $n$ be four minus the sum of the low-side binary capacities of
+$4$ and $8$, so $1\le n\le4$ and the high-side analogue is $5-n$.
+Let $j,m,s,t,y$ be the low-side indicators of $18,12,24,36,72$,
+respectively. Both $3$ and $9$ may contribute on either side, with
+combined ternary capacity four. Include $4,8$ in every first pile.
+The four further choices and their consequences are
+\[
+\begin{array}{ccl}
+ \text{side}&\text{additional labels}&\text{necessary alternative}\\
+ \hline
+ \text{low}&12& n\le 2m\quad\text{or}\quad j+3s+t+y\ge5\\
+ \text{low}&24,72& n\le s+y\quad\text{or}\quad j+3m+t\ge5\\
+ \text{high}&12,24,36,72& 2m+s+2t+y\le n+1\\
+ \text{high}&12,24& 2m+s+2\le n\quad\text{or}\quad j+t+y\le1 .
+\end{array}
+\]
+For $n\ge3$ the first two lines force $s=j=m=t=1$. The last
+line is then impossible. If $n\le2$ and $m=0$, the first line
+forces $s=1$ and $j+t+y\ge2$, again impossible by the last.
+If $n\le2$ and $m=1$, the third gives $s+2t+y\le n-1$, which
+contradicts the second. This proves noncoverage even allowing
+arbitrary new marks. The assertion over $\mathbb F_5$ follows from
+Lemma~\ref{le:column} and the proof of Theorem~\ref{th:smallprime}.
+
+\paragraph{A general mechanism for the error.}
+Write $L=qM$ with $M=p^n$ and $p\nmid q$. Work in characteristic $p$
+and in an extension containing a primitive $q$-th root $\xi$. Write
+$w_i=L/i$. Take $k\ge |U|$ and suppose we have integers $a_i,f_i\ge0$
+with $p^{f_i}\mid w_i$ and
+\begin{equation}\label{eq:mass}
+ \sum_{\substack{i\in U\\q\mid w_i(z+a_i)}}p^{f_i}\ge M
+       \qquad(0\le z<q).
+\end{equation}
+This only measures total capacity in the $p$-coordinate for each
+outside value. It ignores which positions each label can serve
+simultaneously.
+
+Set $t_i=-\xi^{w_i a_i}$. We claim that $t^e$ on balanced rows gives
+a dependence nonzero at every row. To see it work in the cyclic
+group algebra on $Y$, with $Y^M=1$. Substitute
+$X_i=t_i\xi^{zw_i}Y^{w_i}$ into
+$X^b\prod_i(1+X_i)$. A term counted in \eqref{eq:mass} contributes
+a factor $1-Y^{w_i}$ divisible by $(1-Y)^{p^{f_i}}$, by Frobenius.
+The product vanishes since $(1-Y)^M=1-Y^M=0$. Now sum in $z$ and
+take the constant coordinate in the basis $1,Y,\ldots,Y^{M-1}$.
+The two tests retain exactly $q\mid W(e)$ and $M\mid W(e)$.
+After division by $q$ we get the asserted relation for every column.
+The relation normalized at the origin descends to the prime field
+by linear elimination.
+
+Here $q=9$, $M=8$, $p=2$. In the order of $U$, use
+\[
+ \begin{split}
+ a&=(7,0,0,0,8,8,5,0,2,2),\\
+ f&=(3,1,2,0,3,1,2,0,1,0).
+ \end{split}
+\]
+All positions get three units from $4,8$. The labels $6,24$ supply
+five more for $z\equiv0\bmod3$, and $3$ supplies eight for
+$z\equiv2\bmod3$. For $z=1,4,7$ label $12$ supplies two and the
+groups $\{9\},\{18\},\{36,72\}$ supply eight, four and three,
+respectively. Thus \eqref{eq:mass} holds. Any dependence nonzero
+at the origin in $B_{11}$ supplies a nonzero block dependence in
+$C$ by taking a maximal support as in Theorem~\ref{th:flags}.
+Every flag here is false, since no subset covers.
+\form{\lname{Camino.rectangles}, \lname{either}, \lname{false_cover},
+\lname{loses}, \lname{kills}, \lname{vanishes}, \lname{lift_cube},
+\lname{sum_balance}, \lname{wasted}, \lname{spurious}, \lname{enough},
+\lname{wrong_prime}, \lname{to_diagonal} and \lname{false_flag}.
+No enumeration of all matrix columns is needed.}

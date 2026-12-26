@@ -1,0 +1,206 @@
+\section[Eliminating digits]{Eliminating digits under arbitrary reassignment}\label{sec:peel}
+This appendix gives a structural test for a special case, a necessary
+test in general and a reduction preserving every deletion. The cost
+barrier in Section~\ref{sec:cost} is one reason to distinguish such
+a test from the general rule in Theorem~\ref{th:minimax}.
+
+Take a finite set $U$ of coordinates with finite nonempty alphabets
+of sizes $q_j$, and an indexed family $A$ of rows with supports
+$S_i\subseteq U$. On every indicated coordinate of every row choose
+one letter. A family wins if some choice of these marks covers the
+product. It is critical if it wins and no proper subfamily wins.
+Rows may have identical supports. The complement of a cylinder is a
+clause whose literals have the form $x_j\ne a$. Thus the
+fixed-mark version is related to minimal unsatisfiability over finite
+domains. For the case of deficiency one and related degree bounds see
+\cite[Lemma~2.5.4 and Theorem~2.5.5]{kull} and
+\cite[Section~15.4]{kz}. We prove the statements needed here, including
+the effect of changing all marks.
+
+Write $N_A(T)=\{i\in A:S_i\cap T\ne\varnothing\}$,
+$n_A(T)=|N_A(T)|$, $c(T)=\sum_{j\in T}(q_j-1)$ and
+$\deg j=n_A(\{j\})$. A coordinate is active if it occurs.
+A family projected on $T$ uses the supports $S_i\cap T$.
+
+\begin{thm}[Local degree]\label{th:local}
+Suppose $A$ is critical, $T$ is nonempty and every coordinate of $T$
+is active. Write $s(T)=n_A(T)-c(T)$. Then
+\[
+          s(T)\ge1,\qquad
+          \min_{j\in T}(\deg j-q_j)\le2(s(T)-1).
+\]
+In particular $\deg j\ge q_j$ at each active coordinate. If $s(T)=1$,
+equality $\deg j=q_j$ holds somewhere in $T$, and the neighbours
+$N_A(T)$ projected on $T$ are themselves critical.
+\end{thm}
+\begin{proof}
+A family on $H$ can be avoided for every choice of marks if at most
+$c(W)$ rows are supported entirely in $W$ for every $W\subseteq H$.
+Indeed Hall's theorem matches each row to a slot of one of its
+coordinates. Avoid the letters matched to each coordinate. In
+particular this criterion tests the empty set as well.
+
+Every nonempty $H\subseteq T$ has a winning family of neighbours
+projected on $H$. In a winning placement fix the exterior to avoid
+the non-neighbours, possible by criticality. Take $H$ minimizing
+$s(H)$ among nonempty subsets of $T$. In the projected family the
+number of rows internal to a proper $W\subsetneq H$ is
+$n_A(H)-n_A(H\setminus W)\le c(W)$. Call these the proper inequalities.
+
+More generally, in a winning family of $n$ rows on nonempty $H$
+satisfying the proper inequalities, $s=n-c(H)>0$ by avoidance.
+We prove the degree assertion for this family by induction on $n+|H|$.
+If a proper nonempty $W$ has equality, avoid its internal rows on
+$W$ by the slot argument and project the others to $H\setminus W$.
+This leaves a winner. It has the same surplus and the same degrees
+on the remaining coordinates. The proper inequalities follow by
+adjoining $W$ to the tested subset and subtracting $c(W)$. Use
+induction. Otherwise all nonempty proper inequalities are strict.
+
+If every alphabet is a singleton, every degree is at most $n=s$.
+Otherwise take a coordinate of size $q\ge2$. If its degree is at
+most $q$ we are done. If larger, some letter is prescribed there
+by $r\ge2$ rows. Delete the letter from the alphabet and discard
+these rows. Covering survives on this smaller product, and so do the
+proper inequalities, since any affected proper set lost just one
+slot. The new surplus is $s-r+1$. The degree supplied by induction
+increases by at most $r$ on restoration. Use $r\le2(r-1)$ to conclude.
+
+Apply this to the minimizing $H$. Degrees in $H$ are unchanged and
+$s(H)\le s(T)$. For $s(T)=1$ the proper inequalities on the
+projection to $T$ follow directly from $s(T\setminus W)\ge1$.
+After any deletion even the inequality for $W=T$ holds, so no
+assignment can win. The singleton inequalities give the last
+degree conclusions.
+\end{proof}
+\form{\lname{Incidence.escape}, \lname{projected_bound},
+\lname{local_bound}, \lname{tight_digit}, \lname{projected_core},
+\lname{integer_degree}.}
+
+\begin{thm}[Subfamilies under contraction]\label{th:contract}
+Let $R=N_A(T)$ be nonempty and critical in projection on $T$.
+Suppress $T$ and replace $R$ by one new row on
+$\bigcup_{i\in R}(S_i\setminus T)$. For a subfamily $B\subseteq A$
+keep $B\setminus R$ and include the new row exactly when $R\subseteq B$.
+Then $B$ wins if and only if this compressed family wins. The full
+families are critical simultaneously.
+\end{thm}
+\begin{proof}
+Use a winning placement of $B$ and look at an exterior word missed
+by the rows outside $R$. The rows of $B\cap R$ consistent with that
+word on their exterior coordinates must cover $T$. By criticality
+they include every row of $R$. Hence if there is any gap then
+$R\subseteq B$, and all gaps agree everywhere on the union of the
+exterior supports. The new row can cover them all. If there are no
+gaps any needed new mark will do. In reverse, copy the new row's
+letters on the exterior parts of the old rows and use any winning
+marks on the interior. If the new row is absent, any retained
+fragment of $R$ is superfluous. Finally every proper subfamily maps
+to a proper subfamily and each proper subfamily of the compressed
+family is obtained this way. The new row has its own index, even
+in the presence of a duplicate support.
+\end{proof}
+
+\begin{cor}[A test using only incidences]\label{co:peel}
+For $A$ a set of labels put $L=L_A$. The conjunction
+$\irr(A)$ and $|A|=f(L)+1$ has a polynomial-time test given the
+factorizations. Repeatedly take \emph{any} digit of degree equal to
+its alphabet size and contract it. Accept exactly when there are
+no digits left and one row remains. Getting stuck earlier is failure.
+\end{cor}
+\begin{proof}
+On one digit, $q$ incident rows projected to that digit are critical
+by using one row per letter. Contraction preserves criticality,
+activity of every remaining digit and the difference $|A|-c(U)$.
+When the difference is one and the family is critical, if $U$ is
+nonempty apply Theorem~\ref{th:local} to $U$ to obtain a move. With
+no digits a critical family has one row. The same invariants give
+the converse, and each move removes a column from a finite incidence
+matrix. Recomputing all degrees and merging rows directly suffices.
+\end{proof}
+For instance $D_{12}$ has supports $\{u\},\{v\},\{u,w\},\{u,v\},
+\{u,w,v\}$ with alphabet sizes $2,3,2$ on $u,v,w$ respectively.
+Merge at $w$. The list is now $\{u\},\{v\},\{u,v\},\{u,v\}$.
+Keeping both copies is essential. The next merge is at $v$ and
+the last at $u$.
+\form{\lname{Incidence.compressed}, \lname{core_compressed},
+\lname{factor_core}, \lname{one_digit}, \lname{merge_all},
+\lname{merge_iff}, \lname{peel_step}, \lname{words_iff},
+\lname{integer_iff}, \lname{integer_peel}.}
+
+\subsection{Exchanging a whole block for a price}
+\begin{cor}[Critical choices and equal supports]\label{co:copies}
+Compression in Theorem~\ref{th:contract} is a bijection of
+\emph{all} critical subfamilies. It preserves any price evaluated
+after expanding the selected blocks.
+
+In any resulting pool distinguish $c$ indexed rows with the same
+support $W$. Write $A$ for a choice of other rows, and let $h(A)$
+be the minimum, over markings of $A$, of the number of different
+restrictions to $W$ of uncovered words. Take any $r$ of the $c$
+distinguished rows. The resulting family wins precisely for
+$h(A)\le r$. It is critical precisely for
+\begin{equation}\label{eq:copies}
+ h(A)=r,\qquad h(A-i)>r\quad(i\in A).
+\end{equation}
+Thus, with multiplicative weights $w_1,\ldots,w_c$, the contribution
+from the distinguished rows for such an $A$ is $e_r(w_1,\ldots,w_c)$.
+\end{cor}
+\begin{proof}
+A critical subfamily cannot contain a nonempty proper fragment of
+$R$. Removing the fragment leaves its compression unchanged. On the
+remaining subfamilies, expansion is inverse to compression, and both
+maps preserve inclusions. Any proper winning subfamily of an
+expansion would compress to a proper winner, and vice versa.
+
+With the other marks fixed, each new row can supply just one
+restriction on $W$. One row per missing restriction suffices and
+the unused rows can be marked arbitrarily. Minimize over all marks
+of $A$. For $r>0$ the necessity of the last copy gives $h(A)=r$,
+also true for $r=0$ when $A$ wins. Each other deletion requires a
+fresh minimization, giving the remaining conditions by
+Lemma~\ref{le:fresh} or its identical product proof.
+\end{proof}
+\form{\lname{Incidence.all_choices}, \lname{transfer}, \lname{with_copies},
+\lname{core_erase}, \lname{copies_core}.}
+
+\paragraph{Computing the deficit without the copy alphabets.}
+Here is a separate implementation argument for cyclic tags. Suppose
+the common label is $d$ and $L$ is a common period divisible by $d$.
+For a marked word $a$ on the ordinary sites let $Y(a)$ indicate that
+\emph{every} multiple of $d$ is hit. Use the origin test and successive
+intersections with translates by $d,2d,4d,\ldots$ until at least
+$L/d$ translates have been covered. Let $\tau_s$ add $s$ to all
+active marks. The bit $1-Y(\tau_s a)$ indicates a gap above $-s\bmod d$.
+Compute in $\mathbb F_2[t]/(t^{c+1})$ with coefficients represented by
+the binary programs of Section~\ref{sec:rotation}. Starting with
+$H_1=Y+(1-Y)t$, use
+\[
+           H_{i+j}(a)=H_i(a)H_j(\tau_i a)
+\]
+to build $H_d$ by doubling and appending a single position as required.
+Only disjoint intervals are concatenated. Overrunning the length by
+rounding it up to a power of two could count a gap twice.
+For every marked word the untruncated product is a single monomial
+of coefficient one and exponent the number of missing restrictions.
+Thus the sum of coefficients through $r\le c$ gives its threshold
+bit even in characteristic two. Eliminate the ordinary marks
+existentially to get $N_r=[h\le r]$. The required bit is
+\[
+ N_r(A)(1-N_{r-1}(A))\prod_{i\in A}(1-N_r(A-i)),\qquad N_{-1}=0 .
+\]
+This construction discards all $c$ mark alphabets of size $d$.
+Before elimination of ordinary marks it uses
+$O(1+\log(L/d)+(c+1)^2\log d)$ binary operations on programs.
+These are counts of operations on entire programs, whose widths
+can still be large. For a selected set satisfying \eqref{eq:copies},
+return to the threshold program \emph{before} existential elimination.
+Restrict it to placements on exactly this set of ordinary rows and
+use Theorem~\ref{th:localbases} to recover a word passing the
+threshold $r$. It exists since $N_r=1$ and has exactly $r$ gaps
+since $N_{r-1}=0$. Now recover those distinct gaps by bisecting
+the counted interval, testing lengths by the same products.
+No interval now has more than $r$ gaps. Give each gap to a different copy and expand the blocks.
+The numerical instance in Section~\ref{sec:thirtyfive} simply
+reads the gaps in the selected period of twelve. The polynomial
+implementation and its independent reader are outside Lean.

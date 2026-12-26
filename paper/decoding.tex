@@ -1,0 +1,235 @@
+\clearpage
+\linespread{1.07}\selectfont
+\section{How many lists can one call encode?}\label{sec:encoding}
+
+Sections~\ref{sec:encoding}--\ref{sec:dictionary} are a paper
+argument. They give a sharp scale for the limitation in
+Proposition~\ref{pr:latent}. Write
+\[
+ N=|U|=k+h,\quad w=10\ell,\quad s=\min(w,h),\quad
+ \lambda=s\log(k/h),\qquad \eta=2h/k .
+\]
+By \main, Theorem 20.5, $h\to\infty$ and $h=o(k)$. In particular
+$\lambda/\log k\to\infty$, by considering $h<w$ and $h\ge w$
+separately. Let $\mathcal P$ consist of the stable $k$-subsets
+of $U$ losing on $S=[2,\ell]\cap\N$. They need not win as full
+lists. Fix a fraction $0<\delta<1$.
+
+Give a decoder every member of $\mathcal P$ contained in a
+\emph{winning} scan for free. At each occurrence of a large
+\emph{losing} scan on $D$ it may return at most $m$ further lists,
+even by an arbitrary rule specific to this occurrence. Let $\Phi$
+be the least $m$ sufficient to recover at least $\delta|\mathcal P|$
+different members. Define $\Psi$ by the same requirement with just
+one common dictionary of $m$ masks $H\subseteq U$. At a losing
+scan a mask gives at most one result $D\setminus H$, and only if
+$H$ is the full hit set at the first left point of an assignment
+as in Proposition~\ref{pr:latent}. We count distinct outputs
+available per call. One instruction to reread marks could have
+many outputs on different assignments.
+
+\begin{thm}\label{th:codes}
+For all fixed $a,q\ge0$, each of the four quantities
+\[
+ \log\Phi,\quad \log\Psi,\quad
+ \log\frac{|\mathcal P|}{E'_k},\quad
+ \log\frac{v_{k+q}(a)}{E'_k}
+\]
+equals $\lambda+O(\log k)$. A common deterministic dictionary
+whose size has logarithm $\lambda+O(\log k)$ suffices for a fraction
+tending to one. In contrast, with at most $\exp((1-\eps)\lambda)$
+outputs at each losing call, any decoder recovers a fraction
+tending to zero, for every fixed $\eps>0$.
+\end{thm}
+
+\begin{thm}\label{th:length}
+Let $\sigma$ be the smallest size of a finite transversal to
+all winners. For all but $o(|\mathcal P|)$ members $A$,
+\emph{every} scanned $D\supseteq A$ loses and satisfies
+\[
+                     |D\setminus A|=\min(w,h-\sigma).
+\]
+In each such call, exactly $\ceil{\min(w,h-\sigma)/2}$ point
+records suffice and are necessary to recover $A$ as the complement
+in $D$ of their union. Here a record gives only the hit labels read
+by \lname{Ga.seek}. Different assignments in the call may be used.
+\end{thm}
+
+All limits refer to this traversal. The dictionary is an analysis
+of what can be reconstructed afterwards. Neither it nor a table of
+transversals enters the minimization. In particular these theorems
+give no lower bound for computing $m(k)$ by another method.
+\clearpage
+
+\section{Full periods and fixed omissions}\label{sec:full-periods}
+
+Write $L_A=\lcm A$ and let $t_j$ count stable $j$-subsets of $U$.
+Recall $t_{j+1}\le\eta t_j$ for $j\ge k$.
+
+\begin{lem}\label{le:periodloss}
+Uniformly for $k\le j\le N$, only $O(t_{j+2})$ of these sets have
+$L_A\ne L_U$. Uniformly for $k\le j<N$,
+\[
+                 t_{j+1}/t_j\sim (N-j)/k .
+\]
+\end{lem}
+\begin{proof}
+Put $L=L_A$ and $F_L=\{d\in U:d\nmid L\}$, of size $r$.
+Adjoining $F_L$ preserves stability. Every new prime power gets
+all its users in the stable pool $U$. For fixed $L$ one recovers
+$A$ by removing $F_L$. If $r>0$ then $r\ge2$ by stability of $U$.
+
+For each missing level $z=p^i\mid L_U$ with $z\nmid L$, the $p-1$
+labels $zu$, $1\le u<p$, belong to $F_L$. Indeed $(p+1)z\le X$
+and every prime power of $u$ costs at most $p(p-1)$ by the price
+formula. The labels for distinct missing levels are disjoint by
+largest prime and exponent. With
+$j_p=v_p(L_U)-v_p(L)$ this gives $\sum_p(p-1)j_p\le r$.
+The number of possible periods at fixed $r$ is at most $2^r$,
+since the multiset with $j_p$ copies of $p-1$ determines $L$,
+and even ordered compositions of weights up to $r$, including
+the empty composition, give only $2^r$ possibilities. The bound
+now follows by summing $2^rt_{j+r}$ over $r\ge2$.
+
+Every set of full period admits all $N-j$ single extensions in
+$U$. Conversely a set one rank up admits $k+o(k)$ stable
+deletions, uniformly, by the protection argument in
+Section~\ref{sec:transversal}. All ranks in the range occur by
+starting from $U$. Double counting proves the ratio.
+\end{proof}
+
+\paragraph{Changing finitely many labels.}
+For each fixed $b$, eventually adding or removing labels in $S_b$
+preserves stability in sets starting at rank at least $k$.
+Every fixed prime power $z\le b$ has $\gg_b k$ users in $U$.
+Indeed $z\bigU_{\floor{X/z}}\subseteq U$ eventually, by the price
+formula. Existing powers cost at most $z$ times as much and any
+new one has bounded cost. The smaller pool has linear size by
+\main, Theorem 8.1, applied to a sufficiently small fixed multiple
+of $k$. Only $h+O_b(1)=o(k)$ labels can be absent, so these changes
+also preserve the period.
+
+For fixed $T\subseteq S_b$ of size $u$, the stable $j$-sets
+avoiding $T$ are therefore counted by
+$t_{j+u}+O_b(t_{j+u+1})$ for $j\ge k$. Adjoin $T$ bijectively
+onto the sets containing $T$ at rank $j+u$. Each exception to
+containment is counted by adjoining one missing member.
+\clearpage
+
+\section{Typical losing fronts}\label{sec:trans-length}
+
+A finite transversal exists by
+\href{https://annals.math.princeton.edu/2015/181-1/p06}{B.~Hough,
+\emph{Solution of the minimum modulus problem for covering systems},
+Ann.\ of Math.\ 181 (2015), 361--382, Theorem~1}.
+Only existence is used. Take $b$ as in Section~\ref{sec:transversal}
+for $\sigma+1$ omissions. If $T\subseteq S_b$ has at most
+$\sigma$ members and $S_b\setminus T$ loses, then $T$ is a global
+transversal. Otherwise adjoin a winner avoiding $T$, contradicting
+localization. Intersecting any minimum transversal with $S_b$ now
+shows that it lies entirely in $S_b$. Write $\nu$ for their finite,
+positive number. Then
+\begin{equation}\label{eq:frontcount}
+           |\mathcal P|=\nu\,t_{k+\sigma}+O(t_{k+\sigma+1}).
+\end{equation}
+Indeed, for $\ell\ge b$ each member misses one such transversal
+or at least $\sigma+1$ labels of $S_b$. Conversely missing any
+transversal ensures loss. Two distinct minimum transversals have
+union of size at least $\sigma+1$. Apply the preceding count to
+these fixed choices.
+
+Up to $O(t_{k+\sigma+1})$ exceptions we may demand that
+$S_b\setminus A$ be precisely a minimum transversal $T$, that
+$L_A=L_U$ and that $X\in A$. For the period use
+Lemma~\ref{le:periodloss} after adjoining $T$. For $X$ observe that
+$X\in U$ by attainment, and adjoin $X$ after $T$ to a full-period
+set missing $X$. Call sets satisfying these three demands good.
+Any superset $D$ of a good $A$ with losing front still misses
+\emph{all} of $T$, or localization with fewer omissions gives
+a front win. Thus such $D$ loses.
+
+\begin{proof}[Proof of Theorem~\ref{th:length}]
+Every scan containing a good $A$ has losing front, hence loses.
+It cannot follow a successful deletion or a split with saved
+positive deletion flags, by \main, Proposition 22.6. It is the
+first large scan on its path from height $X$. All intervening
+supersets of $A$ within $U$ are stable, by full period. Thus no
+rows are lost to stabilization and each wide split loses just one
+row. When $h\ge w+\ell$ the start has size at least $k+w$.
+
+When $h<w+\ell$, almost all good $A$ miss exactly $T$ in $S$.
+An additional omission costs at most $\nu\ell t_{k+\sigma+1}$
+by adjoining it with $T$ using full period. Here $\ell\eta=o(1)$.
+The start must then be $U\setminus T$. This proves the size
+claim in both regimes. A containing scan exists by
+Proposition~\ref{pr:latent}.
+
+Each point record contains at most two labels. Partition
+$D\setminus A$ into pairs and at most one singleton. Realize
+each part separately at the first left point using the construction
+of Proposition~\ref{pr:latent}. For a part $H$, choose $Q$ anew
+from $I\setminus H$, including $p$ if $p\in I\setminus H$.
+Thus every left row required to miss exceeds $p$, and the point
+test reads exactly $H$. This attains the stated number.
+\end{proof}
+\clearpage
+
+\section{A common dictionary and its lower bound}\label{sec:dictionary}
+
+\begin{proof}[Proof of Theorem~\ref{th:codes}]
+The failed-scan bound in \main, Proposition 22.6, gives
+\[
+  E'_k\le28k^4+25k^4\sum_{j\ge k+w}t_j
+       \le 78k^4t_{k+s}
+\]
+eventually, using $t_N=1$. By \eqref{eq:frontcount} and the rank
+bound, $E'_k/|\mathcal P|=O(k^4\eta^{s-\sigma})$.
+Hence $\log(|\mathcal P|/E'_k)\ge\lambda-O(\log k)$.
+Good sets get nothing for free. With
+$m$ outputs each we recover a proportion at most
+$O(\eta)+m E'_k/|\mathcal P|$. This tends to zero if
+$m\le\exp((1-\eps)\lambda)$. In particular
+$\Phi E'_k\ge(\delta-o(1))|\mathcal P|$. It remains to construct
+one dictionary of size at most $\exp(\lambda+O(\log k))$ for the
+good sets, since $\Phi\le\Psi$.
+
+If $h<2w$, take all masks of size at most $s$. Their number is
+at most $(s+1)(\ee N/s)^s$ eventually, which suffices since
+$h\le 2s$. Apply Proposition~\ref{pr:latent}.
+If $h\ge2w$, reserve the $w+1$ largest labels $W$ of $U$, including
+$X$, all above $\ell$. Given a good $A$, put $R=W\setminus A$,
+$r=|R|\le w$ and $t=w-r$. Any $t$ further omissions $J$ from
+$U\setminus(S\cup W)$ will do.
+
+Indeed $D=A\cup R\cup J$ has size $k+w$, is stable, contains $W$
+and has the same losing front. It is actually scanned. Start at
+$X$ with this front. While the upper list is wider, pivot at its
+least member outside $D$. This retains $D$ on stabilization and
+never makes any member of $W\setminus\{X\}$ compulsory, since the
+pivot is smaller. Thus all compulsory labels lie in $D$ and at
+most $k$ are compulsory. The child passes preselection by
+\lname{Ja.keep}. The upper list strictly decreases to $D$ and
+receives its losing scan. Without the reserved labels the size
+bound on the compulsory part would need a separate justification.
+
+For each possible $R\subseteq W\setminus\{X\}$ include $R$ itself
+if $t=0$. Otherwise put $a=h-\ell-r\ge h/3$ and divide
+$U\setminus(S\cup W)$ in order into $\floor{a/t}$ groups as equal
+as possible. At least $a$ labels are absent from $A$ there and
+$a\ge t$. One group contains $t$ omissions. Include every mask
+$R\cup J$ for $J$ a $t$-subset of one group. Each group has at
+most $1+2Nt/a$ labels, so the total number over all $R$ is at
+most $2^w N(Ck/h)^w$ for an absolute $C$. Given $k$ and $U$, generation takes
+polynomial space and polynomial time per mask.
+The proof of Proposition~\ref{pr:latent} realizes the required
+$R\cup J$ in this very scan.
+
+Finally $t_{k+r_0}/C_0\le v_{k+q}(a_0)\le t_k$ for fixed
+$a_0,q$ and suitable fixed $r_0,C_0$ by Section~\ref{sec:transversal}.
+Lemma~\ref{le:periodloss} and \eqref{eq:frontcount} put its
+logarithm within $O(\log k)$ of $\log|\mathcal P|$.
+\end{proof}
+
+Almost all the recovered lists here are global losers. This explains
+why the argument gives no comparison with the intersection of winners
+and lists losing on their own front.

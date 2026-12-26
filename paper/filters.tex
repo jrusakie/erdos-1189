@@ -1,0 +1,760 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,xcolor,fancyhdr,microtype,enumitem,booktabs}
+\usepackage[unicode=true]{hyperref}
+\definecolor{ink}{HTML}{142D45}
+\definecolor{pine}{HTML}{006057}
+\definecolor{muted}{HTML}{465F72}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,
+ pdftitle={How many placements survive local tests?},
+ pdfsubject={Research draft on Erdos problem 1189}}
+\urlstyle{same}
+\DeclareMathSizes{10}{10}{8}{6}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}ERD\H OS \#1189\enspace/\enspace RESIDUES}
+\fancyhead[R]{\small\sffamily\color{muted}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace#1}{}}
+\input{author}
+\fancyfoot[R]{\sffamily\bfseries\color{pine}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{eg}[thm]{Example}
+\newtheorem{rmk}[thm]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cov}{\mathcal C}
+\newcommand{\irr}{\mathcal I}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\pto}{\rightsquigarrow}
+\newcommand{\replace}[3]{#1-#2+#3}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\low}[1]{{\downarrow}#1}
+\newcommand{\bbone}{\mathbf{1}}
+\newcommand{\lname}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\form}[1]{\par\smallskip\noindent{\small\sffamily\color{pine}Lean\enspace}%
+  {\small\color{muted}\raggedright #1\par}\smallskip}
+\newcommand{\st}{\,:\,}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\id}{id}
+\setlist{itemsep=2.5pt,topsep=5pt,parsep=0pt,leftmargin=*}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{14pt}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2.2em}}
+\makeatother
+\setlength{\emergencystretch}{1.7em}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\newcommand{\llg}{\mathcal L}
+\newcommand{\main}{\textup{[M]}}
+\newcommand{\rate}{\textup{[R]}}
+\newcommand{\ee}{\mathrm e}
+\begin{document}
+\noindent{\LARGE\bfseries\color{ink}How many placements survive local tests?\par}
+\authorblock
+
+\noindent A large space of raw residue assignments can be a poor
+benchmark if elementary necessary tests discard almost all its members.
+Here we compare the full cost of an exact optimization with visiting
+one representative of each surviving orbit on just one optimal list.
+We also show where a stronger comparison breaks down and how to exploit
+that obstruction in a search. Section~\ref{sec:sharp} gives the
+sharp order of the loss for these local tests.
+
+\section{The tests and the result}
+Let $A$ be a set of $k$ distinct integers greater than one. A placement
+marks one class for each $d\in A$. It wins if it covers $\Z$. The set
+is irreducible if some placement wins and none wins on any proper
+subset, allowing arbitrary changes of marks. Write $X=\max A$,
+$L=\lcm A$. View points modulo $L$ as words with one digit of size
+$p$ for each prime power $p^j\mid L$, $j\ge1$. Row $d$ reads precisely
+the digits with $p^j\mid d$. A point hit by just one row is private to
+that row. All logarithms are natural.
+
+Fix an integer $1\le u\le(\log k)^{1.9}$. Write
+\[
+ f(s)=\sum_p v_p(s)(p-1),\qquad S=\{s\ge1:f(s)\le u\}.
+\]
+Test a placement as follows.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $d$ there must be \emph{one} point of the marked class
+of $d$ avoiding all other marked rows $e$ with $e/\gcd(e,d)\in S$.
+In particular no union of at most $u+1$ other rows can cover that
+class, as proved below.
+\item For each digit there must be a line obtained by varying that
+digit alone, covered by $p$ distinct users of the digit. No nonuser
+may hit any point of the line, and at least one point must be private
+to a selected user. Extra users may hit other points.
+\end{enumerate}
+Both tests are necessary for a winning placement on an irreducible
+set. Every row then has a private point. The line through such a point
+for any user works, since nonusers are constant along the line and
+each user hits at most one point.
+
+\begin{thm}\label{th:local}
+Suppose $A$ is irreducible and $X\le Ck$ for a fixed $C$. Uniformly
+in $A,u$, at least
+\[
+          (k+1)!\exp\left[-O_C\left(k\sqrt{u/\log(2+u)}\right)\right]
+\]
+orbits of placements on $A$ have a representative passing both tests.
+The group consists of all permutations of the points of any common
+period preserving the collection of residue classes for $A$.
+\end{thm}
+
+\section{What test (i) excludes}\label{sec:local}
+If some other rows cover the entire marked class of $d$, restrict to
+its progression $a_d+dn$. Each nonempty intersection becomes one class
+of $n$ modulo $s=e/\gcd(e,d)$ by the linear congruence criterion.
+Take an inclusion-minimal subcover of this progression, with $r$ rows.
+Even if the periods repeat, each of its rows has a private point
+relative to this subcover. Fix such a point for the row of period $s$.
+In the digit product for the new lcm change just one digit read by
+this row to any other letter. This produces $f(s)$ missed points.
+Another row hitting two of them would hit the original point.
+Indeed if they differ at a digit that row cannot read it, and on all
+coordinates they share they agree with the original. Thus
+$f(s)\le r-1$ for each row in the subcover. If $r\le u+1$, test (i)
+excludes the subcover with a single witness. This includes all
+containments by single rows.
+
+\begin{lem}\label{le:small}
+For $R=\max(2,u+1,|S|)$ one has
+\[
+          \log R\ll \sqrt{u/\log(2+u)} .
+\]
+Every $s\in S$ is at most $2^u$ and uses only primes at most $u+1$.
+\end{lem}
+\begin{proof}
+The last assertions use $p\le 2^{p-1}$. For $u$ large put
+$\lambda=1/\sqrt{u\log u}$. Then
+\[
+ |S|\le \exp(\lambda u)\prod_p (1-\exp(-\lambda(p-1)))^{-1}.
+\]
+The logarithm of the product is the integral from $1$ to infinity of
+$\pi(t+1)\lambda/(\exp(\lambda t)-1)$, by integrating the contribution
+of each prime from $p-1$ onwards. Below $\lambda^{-1/2}$ use
+$\pi(t+1)\ll t$ for a bound $O(\lambda^{-1/2})$. Above it use Chebyshev's
+bound $\pi(t+1)\ll t/\log(1/\lambda)$ and the integrability of
+$x/(\exp x-1)$ on the positive half-line. The result is
+$O(1/(\lambda\log(1/\lambda)))$, as required.
+\end{proof}
+
+\section{Reserving the small prime factors}
+For a threshold $y\ge2$ write $D_y(d)=\prod_{p\le y}p^{v_p(d)}$.
+Define
+\[
+ W_y(d)=R\,\tau(D_y(d))\sum_{\substack{g\mid d/D_y(d)\\g>1}}\frac1g ,
+\]
+where $\tau$ counts divisors. Use thresholds $y_j=(2R)^2 2^j$ for
+$j\ge0$. At the first one with $W_{y_j}(d)\le1/8$ put
+$y(d)=y_j$, $D(d)=D_{y_j}(d)$. Such a threshold exists since
+$D_y(d)=d$ for $y\ge d$.
+
+\begin{lem}\label{le:reserve}
+For $d$ uniform on the integers from $1$ to $X$,
+\[
+   \mathbb E(\log D_y)^2\ll \log^2(2y),\qquad
+   \mathbb E\log D(d)\ll\log(2R).
+\]
+\end{lem}
+\begin{proof}
+Expand $\log D_y=\sum_{p\le y}\sum_{a\ge1}(\log p)\bbone_{p^a\mid d}$.
+Two distinct primes cost at most the reciprocal of the product of
+the powers. At a single prime count pairs by their larger exponent.
+Thus the second moment is at most
+\[
+ \left(\sum_{p\le y}\frac{\log p}{p-1}\right)^2+
+ \sum_{p\le y}(\log p)^2\sum_{a\ge1}\frac{2a-1}{p^a}
+ \ll\log^2(2y).
+\]
+We use $\sum_{p\le y}(\log p)/p=\log y+O(1)$ as in \main,
+Section 8. By partial summation it also gives
+$\prod_{p\le y}(1-1/p)^{-1}\ll\log(2y)$.
+
+Every divisor $h$ of $D_y$ is coprime to every divisor $g$ of
+$d/D_y$. For $g>1$ one has $g>y$, and the simultaneous divisibility
+costs at most $1/(hg)$. Summing first over the possible divisor pairs,
+then enlarging the sum over $g$, gives
+\[
+ \mathbb E W_y\le R\prod_{p\le y}(1-1/p)^{-1}\sum_{g>y}g^{-2}
+           \ll R\log(2y)/y .
+\]
+Use the first threshold's contribution and, to reach threshold $j+1$,
+the necessary event $W_{y_j}>1/8$. Cauchy--Schwarz and Markov give
+\[
+ \mathbb E\log D(d)\ll\log(2y_0)+
+ \sum_{j\ge0}\log(2y_{j+1})
+       \sqrt{R\log(2y_j)/y_j}
+ \ll\log(2R).
+\]
+In the sum the factor outside geometric decay is bounded by a constant
+times $(\log(2R)+j+1)^{3/2}/\sqrt R$. No independence or monotonicity
+of the threshold tests is needed.
+\end{proof}
+
+\section{Constructing many different marks}
+\begin{proof}[Proof of Theorem~\ref{th:local}]
+Fix a winning placement on $A$ and one private point $z_d^*$ for each
+row. For each digit fix a line and $p$ users as in test (ii) in this
+placement. Every prime of $L$ is at most $\sqrt X$, since its users
+already include at least $p$ different multiples. By Chebyshev
+\[
+ \#\{\text{digits}\}\le\sum_{p\le\sqrt X}\frac{\log X}{\log p}
+    =O(\sqrt X),\qquad
+ \sum_{p^j\mid L,\ j\ge1}p=O(X/\log X).
+\]
+For these estimates one can split at $X^{1/4}$, using at most
+$\log_2 X$ occurrences for each smaller prime and at most four for
+each larger one.
+
+Keep all selected users fixed. Also fix rows with $d<X^{3/4}$ or
+$D(d)>X^{1/8}$. For a fixed row use $z_d=z_d^*$, retaining its original
+mark. By Lemma~\ref{le:reserve} the logarithmic loss from all fixed
+marks relative to $\prod d$ is at most $O(X\log(2R))$. Indeed each
+of the last exceptions costs at most $8\log D(d)$.
+Treat fixed rows as already processed.
+
+At a remaining row $d$, in any order, put $y=y(d)$, $D=D(d)$, and
+\[
+            M=\gcd(L,D\cdot\lcm S).
+\]
+Pick a trial point $z$ uniformly modulo $L$ subject to
+$z\equiv z_d^*\pmod M$. Since the primes of $S$ are at most $y$,
+$\gcd(d,M)=D$. The proposed mark $z\bmod d$ is uniform among
+$d/D\ge X^{5/8}$ choices. We impose the following conditions.
+
+\paragraph{Protect previous and future points.}
+The proposed mark must miss every selected line. For each line it
+costs one forbidden mark if $d$ ignores the varying digit and at most
+$p$ otherwise. This costs at most
+\[
+          \#\{\text{digits}\}+\sum_{p^j\mid d,\ j\ge1}p
+                 =O(\sqrt X\log X)
+\]
+marks. Require also that the proposed mark miss $z_i^*$ for each
+$i\ne d$ with $d/\gcd(i,d)\in S$, and miss the chosen $z_i$ as well
+when $i$ has been processed. The number of such indices is at most
+\[
+       \sum_{\substack{s\in S\\s\mid d}}\frac{Xs}{d}
+        \le |S|\,D X/d\le X^{3/8+o(1)},
+\]
+since $d/s$ divides $i$ and every such $s$ divides $D$. Here
+Lemma~\ref{le:small} gives $|S|=X^{o(1)}$ uniformly in the stated
+range of $u$. Together these exclusions cost $o(1)$
+of the trial mass. Every earlier row, fixed or chosen, already
+protects $z_d^*$ when the analogous ratio is in $S$.
+
+\paragraph{Protect the new point.}
+For each earlier $e\ne d$ with $e/\gcd(e,d)=s\in S$, write
+$\gcd(e,d)=hg$ with $h\mid D$, $g\mid d/D$. If $g=1$ then $e=sh$
+divides $M$. The old mark misses $z_d^*$ and therefore misses $z$.
+For $g>1$, hitting $z$ requires one particular class modulo $g$,
+which has probability $1/g$ since $\gcd(g,M)=1$. Each triple
+$(s,h,g)$ identifies at most one row, so the total excluded mass
+is at most $W_y(d)\le1/8$.
+
+\paragraph{Choose one point per mark.}
+At least half the trial mass survives for large $k$, hence at least
+$d/(2D)$ distinct marks are available. For each retain \emph{one}
+surviving $z_d$ for later use. This counts placements only once.
+All required points are protected by induction. The selected users
+continue to cover their lines with the original private points at
+the centres, since every changed row misses every selected line.
+Multiplying the bounds and using Lemma~\ref{le:reserve} gives at least
+\[
+                    (k+1)!\exp[-O(X\log(2R))]
+\]
+placements, using $\prod_{d\in A}d\ge(k+1)!$.
+
+\paragraph{Symmetries.}
+Use the argument of \main, Theorem 26.1(a). Sizes of classes distinguish
+labels. For each digit let $H$ be the gcd of its users. Congruence
+modulo $H$ is generated by the equivalence relations for these users,
+by B\'ezout, even on a larger common period. Hence a symmetry preserves
+it. The digit in the image marks of the users can be specified by one
+letter for each occupied class modulo $H$, at most
+$\min(H,X/H)\le\sqrt X$ letters. For all digits this bounds the logarithm
+of each orbit size by $\sqrt X\log L=O(X)$, since
+$\log L\le\pi(\sqrt X)\log X$. Divide by that upper bound on the size
+and apply Lemma~\ref{le:small}. We need no invariance of the line
+condition under general permutations.
+\end{proof}
+
+\begin{cor}\label{co:cost}
+For $u=o((\log\log k)^2\log\log\log k)$ and \emph{every} minimizer at size $k$,
+the number of surviving orbits exceeds the bit cost of computing the
+minimum by the rule of \main, Sections 21--22, by a factor at least
+$\exp(\Omega(k\log\log k))$ for large $k$.
+\end{cor}
+\begin{proof}
+Theorem 7.1 of \main\ gives $X=O(k)$, and the loss in
+Theorem~\ref{th:local} is $o(k\log\log k)$ in the logarithm.
+Use $\log((k+1)!)=k\log k+O(k)$ and the bit upper bound
+$\exp(k\log k-\Omega(k\log\log k))$ of \main, Section 21 and
+its transfer in Section 22.
+\end{proof}
+The construction uses a winning placement only to prove the size
+comparison. The algorithm takes $k$ alone. The comparison gives no
+lower bound on optimization or on deciding either test.
+
+\section{An obstruction from private points}
+Suppose some initial digits can be ordered so that at digit $j$
+there are $p_j-1$ designated rows reading this digit and otherwise
+reading only earlier digits. Here $p_j$ is its alphabet size. Call
+them the lower rows, let $N$ be the product of these alphabet sizes,
+and for any other row $d$ write $b_d$ for the product of the
+sizes of the initial digits it reads. In the applications these
+digits are prime-power prefixes and $b_d=\gcd(d,N)$. We use
+only alphabets of size at least two before shortening.
+
+\begin{prop}\label{pr:private}
+If \emph{every} row has a private point against all the others,
+even without coverage, the lower rows leave exactly one word of the
+initial product uncovered. The total number of such placements is
+at most
+\[
+           N\,\prod_{d\text{ lower}}d
+                \prod_{d\text{ other}}\frac{d}{b_d}.
+\]
+\end{prop}
+\begin{proof}
+The empty prefix has one word. If exactly one word has survived,
+each new lower row needs a private point extending it, so agrees
+with it wherever it reads earlier digits. The new letters must be
+distinct since otherwise one of the rows would hit the private
+point of another. Exactly one extension remains. All other private
+points must extend the final word, giving the product bound, even
+allowing a separate choice of that word.
+\end{proof}
+
+\begin{thm}\label{th:limit}
+For each sufficiently large $k$ there are irreducible lists of
+size $k$ with the following properties.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item At height $O(k)$ the number of placements having a private
+point for every row is at most
+$\exp((3/4+o(1))k\log k)$.
+\item At height $(1+o(1))m(k)$ that number can be at most
+$\exp(k\log k-\Omega(k(\log k)^{.96}))$.
+\end{enumerate}
+These bounds count even the placements without coverage, before
+any symmetry reduction.
+\end{thm}
+\begin{proof}
+For (a) use the joint construction of \main, Sections 6--7.
+Here $n^{200}\asymp k$, $N=\lcm(1,\ldots,n^{39})$,
+and the lower rows are $p^j i$ for $p^j\le n^{39}$ and $1\le i<p$.
+Order the primes increasingly and the powers of each increasingly.
+The other digits of each such row are earlier. All but $o(k)$ of
+the labels are cross pairs since $k=A_0+xy+\delta$,
+$A_0\le n^{151}$, $0\le\delta\le4n^{50}$ and the pair count is
+$(x+1)(y+1)$. For these pairs $d/b_d$ is a product of two leaf
+primes, at most $n^{150}$. Since $\log N=O(n^{39})$ the result follows.
+
+For (b) take the list supplied by \rate, Sections 4--10, at the
+height bound $X_0=k/(c-3\eps(k)/2)$ with $c=1-\log 2$ and
+$\eps(k)=(\log k)^{-1/20000}$. In the rest of this proof use $X_0$
+in the estimates, regardless of the actual maximum. Write
+\[
+ Y=X_0^z,\qquad z=(\log X_0)^{-.04}/2000.
+\]
+The lower construction there uses the powers up to $Y$ of the
+unreserved primes, in the same order as in (a), with $p-1$ rows
+at each power and all additional factors supported on earlier digits.
+There are at most $Y^2=o(k)$ lower rows and $\log N=O(Y)$.
+All reserved exclusions from this lower lcm are below $\sqrt Y$
+for large $k$, since the sizes $b_i$ are at most $64\exp(20t^2)$
+and the markers are at most $X_0^{z/t^2}$ with
+$t=(\log\log X_0)/100$.
+
+Let $\calD(x)$ be the positive integers up to $x$ with no prime
+factor greater than $\sqrt x$. Section 8 of \main\ gives
+$|\calD(x)|=(c+o(1))x$. Put
+\[
+ g(d)=\sum_{\substack{\sqrt Y<p\le Y\\p\mid d}}\log p .
+\]
+For each such $p$ all products $p\,\calD(X_0/p)$ belong to
+$\calD(X_0)$. The estimate is uniform as $X_0/Y\to\infty$, whence
+\[
+ \sum_{d\in\calD(X_0)}g(d)\ \ge\
+ (c+o(1))X_0\sum_{\sqrt Y<p\le Y}\frac{\log p}{p}
+ \ \gg X_0\log Y .
+\]
+The list lies in $\calD(X_0)$ by prime multiplicity and omits only
+$o(X_0)$ elements. Removing these and the lower rows changes the sum
+by $o(X_0\log Y)$ by Cauchy--Schwarz and Lemma~\ref{le:reserve},
+since $g(d)\le\log D_Y(d)$. For all remaining rows
+$\log b_d\ge g(d)$. Apply Proposition~\ref{pr:private}, observing
+$\log Y=(\log X_0)^{.96}/2000$ and $X_0\sim m(k)$.
+\end{proof}
+
+This refutes extending the lower bound of Theorem~\ref{th:local}
+to full privacy uniformly over the stated range of lists, even
+asymptotically optimal ones. The case restricted to \emph{exact}
+minimizers is left open.
+
+\clearpage
+\section{Sharpness of the local comparison}\label{sec:sharp}
+
+Write $P(A)=\prod_{d\in A}d$ and $\psi(u)=\sqrt{u/\log(2+u)}$.
+Let $H_u(A)$ count the orbits in Theorem~\ref{th:local}, and
+let $J_u(A)$ count \emph{all placements}, before symmetry reduction,
+in which no row is covered by any union of at most $u+1$ others.
+This last count is defined also for larger positive integers $u$.
+The latter test omits the lines altogether. For every irreducible
+$A$ of height at most $Ck$, Theorem~\ref{th:local} gives
+\[
+       (k+1)!\exp(-O_C(k\psi(u)))\le H_u(A)\le J_u(A).
+\]
+The cost of these tests in the logarithm of the count has sharp
+order even at asymptotically minimum height.
+
+\begin{thm}\label{th:sharp}
+For each sufficiently large $k$ one can take a \emph{single}
+irreducible $A_k$ of size $k$ and height $(1+o(1))m(k)$ for which
+simultaneously for all $1\le u\le(\log k)^{1.9}$,
+\[
+                  J_u(A_k)\le (k+1)!\exp(-\Omega(k\psi(u))).
+\]
+\end{thm}
+\begin{proof}
+Put $u_*=\floor{(\log k)^{1.9}}$ and, with a small absolute $a>0$,
+\[
+   T(u)=\floor{a\sqrt{u\log(2+u)}},\qquad V(u)=2^{\pi(T(u))}.
+\]
+For $T=T(u)$ and $V=V(u)$, once $u$ exceeds an absolute constant,
+\[
+    N_T=\lcm(1,\ldots,T),\qquad
+    f(N_T)\ll T^2/\log T\ll a^2 u,\qquad
+    \log V\asymp\psi(u).
+\]
+Indeed each prime contributes at most $T$ to $f(N_T)$, and
+Chebyshev bounds $\pi(T)$ above and below. Fix $a$ so that
+$f(N_T)\le u$ throughout this range, increasing the constant lower
+threshold on $u$ as necessary.
+
+\paragraph{Choice independent of the test size.}
+Take the construction of Theorem~\ref{th:limit}(b), with
+$X_0,Y,t$ as there. Write $T_*=T(u_*)$, $V_*=V(u_*)$.
+We have
+\[
+  T_*=O((\log k)^{.95}\sqrt{\log\log k})=o(\log Y).
+\]
+In particular $T_*<\exp(20t^2)$ for large $k$ by the explicit
+formulas, so every prime through $T_*$ is unreserved.
+Also $\log(V_*N_{T_*})=O(T_*)$ and $V_*N_{T_*}<Y$
+eventually. All primes of odd index in the sequence of all primes
+are unreserved up to $Y$ by the choice of \rate, Section 6.
+
+For every sufficiently large prime $p\le V_*$ of odd index, replace
+the $p-1$ multipliers at its \emph{first} level by distinct products
+of subsets of the first $\ceil{\log_2 p}$ primes. Those primes are
+less than $p$ and at most $T_*$, and there are at least $p$ products.
+The labels are at most $V_*N_{T_*}$. Their largest prime and level
+distinguish them from other lower rows. They use only previous
+digits in their multipliers and divide $N$. The lower word all zero
+is still the only one escaping the prescribed marks. Under arbitrary
+other marks each surviving word has at least one surviving extension
+at each level, and at least two at a level with an omitted row.
+This is exactly the lower-word argument in \main, Section 10.
+The upper labels involve primes outside $N$, and the tests of every
+maximal power of $N$ are unchanged. Thus distinctness, the full
+reassignment proof and the tally in \rate, Sections 8--10, are
+preserved. In particular this change preserves the prescribed size
+and the asymptotic height.
+
+\paragraph{Forcing a digit by short tests.}
+Now fix $u$ above the constant threshold. Let $B$ be the sublist
+of lower rows for powers $r^j\le T$. All its labels divide $N_T$.
+Indeed a changed multiplier is squarefree on primes less than $r$.
+At the unchanged levels in this sublist the original multiplier
+is less than $r$. In increasing prime and level order, $B$ satisfies
+the hypothesis of Proposition~\ref{pr:private} on its own digits.
+It has $b=f(N_T)\le u$ rows.
+
+In any placement counted by $J_u(A_k)$ every row of $B$ has a
+private point relative to $B$ alone. The sublist leaves just one
+word modulo $N_T$. Consider any odd-indexed prime
+$\sqrt V<p\le V$. For our threshold $p>T$ and its first
+level has been changed. Since $\ceil{\log_2 p}\le\pi(T)$ all its
+multipliers divide $N_T$. Each of its $p-1$ rows must agree with the
+one word wherever it reads it, or $B$ alone covers this row. No two
+can have the same letter at $p$, or $B$ together with one covers the
+other. For \emph{every} other multiple of $p$ in $A_k$, its first
+letter at $p$ is forced to be the remaining letter. Indeed using
+any other letter makes its marked class a subset of the union of
+$B$ and just one first-level row. Each contradiction uses at most
+$b+1$ other rows. A common private point against the entire list
+has never been assumed.
+
+\paragraph{Counting the loss.}
+Fix all lower marks, allowing their full product of choices. For
+the other rows the forced digits give a loss in log count of at
+least the sum of
+\[
+          g_V(d)=\sum_{\substack{\sqrt V<p\le V,\ p\mid d\\
+                            p\text{ of odd index}}}\log p .
+\]
+As in the proof of Theorem~\ref{th:limit}(b), this sum is at least
+$\Omega(X_0\log V)$. Indeed the sum of $(\log p)/p$ on the indicated
+primes is $\tfrac14\log V+O(1)$ by the alternating sum bound and
+the estimate in Lemma~\ref{le:reserve}. The comparison with $\log D_V$
+controls the second moment uniformly. Here $X_0/V_*\to\infty$ and
+only $o(X_0)$ elements of $\calD(X_0)$ are discarded. Increasing
+the absolute threshold on $u$ absorbs both the bounded remainder
+and the $O(k)$ difference between $\log P(A_k)$ and $\log((k+1)!)$.
+
+\paragraph{Even two other rows suffice for a fixed saving.}
+For the finitely many smaller values it is enough to use $u=1$.
+Fix a positive integer $h$. The list contains all
+$2^j,3^j,2\cdot3^j$ for $1\le j\le h$ eventually. Fix the marks
+of these rows. The marks of $2^j$ leave one residue at each successive
+level by containment. At each ternary level the rows $3^j$ and
+$2\cdot3^j$ have different ternary residues, again by containment.
+The latter row must use the parity missed by row $2$. Any other
+multiple of $3^j$ must avoid both residues. For the second, a match
+would make it covered by the union of $2$ and $2\cdot3^j$.
+Inductively both residues at level $j$ extend the lone survivor at
+level $j-1$, leaving just one for all other multiples.
+
+For each fixed $g$ the list contains at least $k/g-o(k)$ multiples
+of $g$, since $g\calD(X_0/g)\subseteq\calD(X_0)$ eventually. Thus
+the loss in log count relative to $P(A_k)$ is at least
+\[
+   k\left((1-2^{-h})\log 2+(1-3^{-h})(\log 3)/2\right)-o(k).
+\]
+On the other hand
+\[
+       \log P(A_k)\le \log((k+1)!)+k\log(1/c)+o(k).
+\]
+Indeed the empirical distribution of $d/X_0$ tends to uniform on
+$[0,1]$. At any fixed $0<s\le1$, using $\sqrt{X_0}$ instead of
+$\sqrt{sX_0}$ in counting $\calD(sX_0)$ costs only $O_s(X_0/\log X_0)$
+by Chebyshev and counting multiples. The $o(X_0)$ omissions do not
+matter. Apply this convergence to $\max(\log x,-M)$, then let
+$M\to\infty$, obtaining an upper limit of $-1$ for the mean logarithm.
+Use $X_0\sim k/c$ and Stirling's formula. Since
+$\log(2\sqrt3)>\log(1/c)$, a sufficiently large fixed $h$ suffices.
+\end{proof}
+
+\clearpage
+\begin{cor}\label{co:transition}
+Put $U(k)=(\log\log k)^2\log\log\log k$ for large $k$.
+If $u=o(U(k))$, Corollary~\ref{co:cost} applies. If $u/U(k)\to\infty$,
+there are asymptotically optimal lists on which even $J_u$ is
+smaller than the number of visits in the literal full traversal
+of \main, Theorem 21.1(c).
+\end{cor}
+\begin{proof}
+For $u=o(U(k))$ one has $\psi(u)=o(\log\log k)$.
+In the other direction replace $u$ by $\min(u,u_*)$ using
+monotonicity of $J_u$, where $u_*=\floor{(\log k)^{1.9}}$.
+Then $\psi(u)/\log\log k\to\infty$. Use Theorem~\ref{th:sharp}
+and the literal visit lower bound $\exp(k\log k-O(k\log\log k))$.
+\end{proof}
+The second comparison uses the full traversal for input $k$,
+irrespective of whether it visits $A_k$. It leaves the sharpness
+question restricted to exact minimizers open.
+
+\paragraph{Which comparison does this resolve?}
+For a fixed $C>1/(1-\log 2)$, take the minimum of $H_u(A)$ over
+irreducible $k$-sets of height at most $Ck$, as a benchmark.
+Call this number $h_u$. Write $j_u$ for the analogous minimum of
+$J_u(A)$. Then
+\[
+  \log((k+1)!)-\log j_u
+       \ \le\ \log((k+1)!)-\log h_u,\qquad
+  \text{both of order } k\psi(u).
+\]
+Indeed $A_k$ belongs to this height range eventually. The same
+bounds apply if one retains only lists between the optimal height
+and the specific height bound $X_0$ in Theorem~\ref{th:limit}(b).
+Set $v=\log\log k$. Rounding down the test sizes, the following
+examples illustrate the transition.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$u$ & Order of log loss & Comparison with literal visits\\
+\midrule
+$1$ & $k$ & more orbits for every list\\
+$v^2$ & $kv/\sqrt{\log v}$ & more orbits for every list\\
+$v^2\log v$ & $kv$ & order alone inconclusive\\
+$\log k$ & $k\sqrt{\log k/v}$ & fewer placements on $A_k$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last line the bound concerns local tests on \emph{placements}.
+The front of the algorithm in \main, Section 22, instead tests a
+sublist for the existence of \emph{any} cover, with its own choice
+of residues. The two conditions do not have the same quantifiers.
+
+\clearpage
+\section{Using the obstruction in a scan}
+In a product of finite nonempty alphabets keep row indices, even on
+identical supports. A family is critical if it has a winning placement
+and no proper subfamily has one. Each row specifies one letter per
+digit in its support. An empty support covers everything.
+
+\begin{prop}[Reducing an alphabet]\label{pr:single}
+For a digit of size $p$ designate $r$ rows, $1\le r<p$, each
+reading only that digit. Remove them and shorten its alphabet to
+$p-r$ letters. In the reduced family erase the digit if only one
+letter remains. Then the following hold.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The winning flag is preserved, also after any deletions among
+the other rows.
+\item The original family is critical if and only if the reduced one
+is critical and at least one other row originally read the digit.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+At least $p-r$ letters escape the designated rows under any marking.
+Restrict to that many letters, relabel them and give arbitrary allowed
+letters to rows rendered inactive. The converse extends a winning
+choice by giving the designated rows all omitted letters. This proves
+(a) including the case of free reassignment after deletions.
+
+If there is no other user, the designated rows cannot be essential.
+Otherwise suppose the reduced family is critical. By (a) only a
+designated deletion needs checking. A win after such a deletion
+would cover at least $p-r+1$ escaping letters by the other rows.
+Fix any other user. From these letters choose $p-r$ avoiding its
+\emph{new} letter. Restriction then wins in the reduced family with
+that user deleted, a contradiction. The reverse implication follows
+from (a).
+\end{proof}
+
+This yields an exact procedure returning failure, criticality or
+a successful deletion. Shorten successively, recording the steps,
+and compute the full and single-deletion flags at the end. On
+unwinding, failure persists. A successful deletion lifts by (a).
+If the shorter family is critical, either lift criticality by (b) or
+return any designated deletion in the no-other-user case. The latter
+works because all remaining rows ignore this digit and cover on
+their own. These instructions also lift winning marks by extending
+from the chosen letters. There are at most as many steps as rows.
+When the shorter family has a successful deletion the rule need
+not determine \emph{all} successful designated deletions.
+
+\begin{cor}\label{co:reduced}
+In the two constructions of Theorem~\ref{th:limit} a single test for
+criticality, including the production of a cover, admits the respective
+bit upper bounds displayed in that theorem. At a scanned list with a
+specified initial sequence as in Proposition~\ref{pr:private}, the
+terminal enumeration uses only
+$\prod_{d\text{ other}}(d/b_d)$ assignments.
+\end{cor}
+\begin{proof}
+Shorten in the indicated order by $p_j-1$ letters each time.
+All designated rows are then single-digit rows. On the final product
+use direct enumeration, checking all points and flags and retaining
+a witness. This includes arbitrary reassignment for each flag by
+extending marks on deleted rows freely. The number of points is at
+most the original period, of logarithm $O(\sqrt X)$ as above. The
+additional work per assignment per point, including recovery by CRT,
+is polynomial in $X$. The same estimates of the products as in
+Theorem~\ref{th:limit} apply with these overheads.
+\end{proof}
+
+The same estimate as in Theorem~\ref{th:limit}(b) holds for
+$A_k$ of Theorem~\ref{th:sharp}. The modified multipliers still
+give the same lower digits. Thus the cost of testing \emph{this list}
+is smaller than even $H_u(A_k)$ throughout our range, since
+$\psi(u)=o((\log k)^{.96})$ uniformly. This distinction between
+a particular list and the entire optimization is essential.
+
+\clearpage
+\section{How to find a largest saving}
+There is a choice-free version of the reductions by $p_j-1$.
+It provides a statistic available from the input before placing a
+single mark. In the following test use the original supports $S_i$.
+Start at $E=\varnothing$ and add any digit $j\notin E$ for which
+\[
+          \#\{i:j\in S_i,\ S_i\subseteq E\cup\{j\}\}\ge p_j-1 .
+\]
+Stop when no such digit remains.
+
+\begin{prop}\label{pr:closure}
+The final $E$ is independent of order. It maximizes the logarithmic
+saving in the product of the mark counts among all sequences of
+reductions by $p_j-1$. That saving is exactly
+\[
+                    \sum_{j\in E}\deg(j)\log p_j ,
+\]
+using the original degrees. The set and the reduced product can be
+computed in polynomial time from the factorizations.
+\end{prop}
+\begin{proof}
+A row reading a digit still present cannot have been removed at an
+earlier step, since each removed row then read only the digit being
+removed. Thus the displayed test is exact even when several choices
+of rows were possible. Eligibility for any unprocessed digit persists
+as $E$ grows. Every terminal set therefore contains every admissible
+sequence, by induction along the sequence. Each step erases one
+factor $p_j$ from every original user, and the designated rows have
+no further factors when removed. This proves the formula and
+optimality. Scanning the incidence matrix after each addition
+suffices. Use products of integers to compute the ratio exactly.
+\end{proof}
+For example take $2,3,4,6,12$. Remove the first binary digit
+using row $2$. Now $3,6$ both read just the ternary digit and can
+remove it. Use $4$ to remove the second binary digit, leaving $12$
+with empty support. At every removal another user remains, so the
+original list is critical. The product drops from $1728$ to $1$.
+
+The bound on the number of removed rows in \main, Section 19, is
+compatible with this saving. Even when $o(k)$ rows disappear, many
+more can lose factors. The two examples in Theorem~\ref{th:limit}
+therefore benefit from the same deterministic procedure without any
+information about their construction.
+
+\paragraph{Optional use in the pointwise search.}
+One may even keep the exact order of all deletions in \main,
+Section 22. Attempt this extra calculation only up to the cost of
+the ordinary scan, by alternating their steps. When the short
+calculation certifies failure or criticality it supplies every flag.
+Otherwise complete the ordinary scan if necessary. Use the ordinary
+answer whenever that scan finishes first. Thus all answers, the
+charge and the bit upper bound of that rule are preserved, with at
+most constant simulation overhead in a model interleaving two work
+spaces. Charge also the preparation of Proposition~\ref{pr:closure}
+to the extra calculation. Both scans can use polynomial space,
+iterating over words and assignments and retaining flags and one
+witness per positive flag. This is a local improvement.
+The cost of the entire search still has the general bound of
+\main. The examples by themselves give no better uniform estimate
+on all the intervening scans.
+
+\medskip
+\noindent{\small\color{muted}
+\main\ denotes \emph{The least maximum of an irreducible covering set}
+and \rate\ denotes \emph{A logarithmic saving for the least maximum and
+the cost of the search}, supplied with this note. These results are
+paper arguments supplementary to the verified algorithms. OpenAI
+Codex (GPT-6) developed and drafted this note. Codex subagents checked
+the counting argument and the obstruction. They contributed an
+alternative density proof and the simultaneous and bounded-parameter
+refinements of Theorem~\ref{th:sharp}. No independent human review or claim of priority is
+implied.}
+\end{document}

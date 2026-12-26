@@ -1,0 +1,578 @@
+\section[Fixed lists at every stage]{How much support enumeration is hidden inside a query?}\label{sec:fixed}
+
+There is an important limitation to Theorem~\ref{th:rare}. A single
+call can itself explore very many different sets of labels. We now
+give a version with a stronger guarantee. We count calls down to
+the level of testing a \emph{fixed list}, with no optimization
+subroutine. We also count sets of labels that arise in the middle
+of a placement search. These are different from counts of placements. We explain two traps in the accounting and avoid
+both in the scan used in Section~\ref{sec:route}. We first use
+a variant of that rule with divisibility matchings. In
+Section~\ref{sec:sieved} we return to the simpler rule and a
+stronger comparison after simultaneous sieving.
+
+\begin{thm}\label{th:fixed}
+Let $N=|U_{m(k)}^\circ|$. There is an exact algorithm for $m(k)$
+with the following properties.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The only tests of coverage are on fixed lists. One scan
+determines coverage of its input and of all single deletions.
+For every fixed integer $q\ge0$, the total number of scans
+\emph{plus all calls to the matching algorithm}, with repetition,
+is $o\bigl(\binom{N-q}k\bigr)$ over all heights.
+\item Let $\mathcal S_j$ be the set of distinct supports of size $j$
+used for placement, even partially, as specified below. Then
+\[
+  \sum_j |\mathcal S_j|=\exp(o(k)),\qquad
+  \sum_{j\ge k} |\mathcal S_j|=o\left(\binom{N-q}k\right),\qquad
+  \max_{2\le j\le k}
+       \frac{|\mathcal S_j|}{\binom{N-q}j}=o(1).
+\]
+\item The algorithm uses polynomial space and
+$\exp(k\log k-\Omega(k\log\log k))$ bit operations. In a literal
+implementation specified below the exponent is
+$k\log k-\Theta(k\log\log k)$.
+\end{enumerate}
+\end{thm}
+The comparison in (b) includes local searches in separate zones.
+For an indication of the difference from the previous procedure,
+consider the implementation of Section~\ref{sec:stream} on the exact
+pool with increasing budgets, increasing label order in every branch
+list and no further pruning. At the final successful query the
+tested prefix at height $m(k)$ has no winner of size at most $k-1$.
+At budget $k-1$ it must try the separation with $p=B$. In this
+single failed test there are $k-o(k)$ or more exterior labels,
+since there are at most $m(k)/B$ multiples of $B$. Fix $k-o(k)$
+of them, within the exterior budget $k-1-T$. Every subset occurs
+as an exterior support. Indeed follow its labels in increasing
+order. At each step the failing prefix is nonempty since the
+empty target is feasible. Any later label has an atom hitting
+the prefix. Taking one such atom removes no atom of a still
+later label. Since there is no success all these branches run.
+Thus one test alone can visit $2^{k-o(k)}$ supports. The example
+does not apply to variants with additional pruning.
+
+\subsection{The outer recursion using fixed lists}
+Let $l=\floor{\log_2 k}$, $w=10l$ and $S_l=[2,l]\cap\N$.
+Visit the same distinct pools $U=U_x^\circ$ as in
+Section~\ref{sec:rare}, again ignoring pools of size below $k$.
+At each height use the same binary subdivision as in
+Section~\ref{sec:stream}. Write \emph{split by $G$} for passing to
+the subintervals where $G\not\pto A$. At a valid node $[R,D]$
+do the following.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item If $|D|>k+w$, split by $D$ immediately. This merely partitions
+by the first absent label in the order of pivots. Each new upper
+endpoint has size $|D|-1$.
+\item Otherwise scan $F=D\cap S_l$. If it wins, split by $F$.
+\item Otherwise scan $D$. If it loses discard the interval.
+If it wins, perform any one successful deletion, if available.
+Stop as soon as the remaining set $G$ has size $k-1$, without
+scanning it. Otherwise repeat on the new list with a fresh scan.
+Stop also on an irreducible set $G$ of size at least $k$.
+\item If $|G|=k$, return $G$, even if it omits a required label.
+If $G=D$ has more than $k$ labels, discard the interval.
+In all other cases split by $G$.
+\end{enumerate}
+
+In a split keep testing both ends by augmenting paths as in
+Section~\ref{sec:stream}. If the upper end has size $k$ and admits
+a matching, discard the interval immediately. Its only possible
+candidate admits that matching, so this shortcut leaves the emitted
+intervals unchanged.
+
+For a split, $G\subseteq D$ and each new upper endpoint is
+strictly smaller. When $|G|>k$ the absence of an injection into a
+$k$-set is automatic. A smaller splitting set is a winner and
+thus cannot match into an irreducible $k$-set. Finally an irreducible
+$D$ of size greater than $k$ has no winning $k$-subset. This proves
+soundness of each return and preservation of every candidate until
+success, by induction. Run all children or stop at the first return.
+Taking the first successful height proves optimality. In the formal
+traversal try all children, erase the least removable label each
+time and take the least available image of the computed matching
+as pivot. This argument
+does not require a minimum-height guarantee \emph{within} a child
+interval. As an optional further pruning, if $G$ is irreducible
+and $|G|>k$, discard any subinterval with upper endpoint $H\pto G$.
+A winning $k$-set there would give a proper winning image in $G$.
+
+\paragraph{Counting every scan.}
+At a node with upper endpoint $D$, the number of scans is at most
+$|D|-k+2$. Fix $q$ and $b=b(q)$ as in Lemma~\ref{le:omit-small}.
+For sufficiently large $k$ we have $b\le l$ and $S_b\subseteq U$.
+Writing $n=|U|$, every node satisfies at least one of
+\begin{equation}\label{eq:fixedcases}
+  |S_b\setminus D|\ge q,\qquad U\setminus D\subseteq S_l,
+       \qquad |D\setminus S_l|\ge k+9l .
+\end{equation}
+The second holds initially. Step 1 gives the third in every child
+and the first persists under all splits. If the first fails when
+Step 2 is reached and $D$ wins, $F$ wins by Lemma~\ref{le:omit-small}.
+Every pivot then belongs to $S_l$, preserving both the second
+and third alternatives whenever they hold. A losing $D$ in this
+range has no children.
+
+Each upper endpoint is unique at this height by the same
+disjointness argument as in Lemma~\ref{le:no-repeat}. The first
+case of \eqref{eq:fixedcases} costs at most
+\[
+  2^b\sum_{j\ge k}(j-k+2)\binom{n-q}j
+                 \ \le\ 6\cdot 2^b\binom{n-q}k
+\]
+since successive binomial coefficients decrease by at least a
+factor two for $n\le3k/2$. For the other cases use at most
+\[
+        (n+2)\left(2^l+2\binom n{k+9l}\right).
+\]
+Sum the first bound geometrically over distinct $n\le N$.
+Even after multiplication by any fixed polynomial in $k$, the
+parenthesis in the last display at $n=N$ is
+$o\bigl(\binom{N-q}k\bigr)$. Indeed $h=N-k\to\infty$ makes this
+clear for $2^l\le k$. We have
+$\binom N{k+q}\le 2^q\binom{N-q}k$ eventually, by cancelling
+factorials. Each further rank costs a factor at most $h/k=o(1)$,
+and $9l-q$ grows as a positive multiple of $\log k$. Using the
+first bound with $q+1$ now pays for all scans.
+
+\paragraph{Counting the matching tests.}
+During the subdivision by a single $G$, every binary branching
+creates a new upper endpoint on the deletion side. It has at least
+$k$ labels because of the shortcut. Such endpoints are distinct at
+one height, even across different subdivisions. Along a branch
+every deletion strictly decreases the endpoint. Across opposing
+branches a label is compulsory on one side and absent on the other.
+A restart on an emitted interval keeps its upper endpoint and is
+not charged as a deletion.
+
+Every such endpoint satisfies \eqref{eq:fixedcases}. In Step 1
+the very first deletion prevents the matching, and the third case
+holds. In the other steps the first case persists, or the pivots
+are all small as before. Thus the same bound pays for every binary
+branching. There is at most one start of a subdivision per main
+node, and a binary tree with $s$ branchings has $2s+1$ nodes.
+Each needs at most three matching calls, even if we compute the
+successful matching again to choose a pivot. This proves (a)
+subject to the scan below.
+
+\form{In \lname{Erdos1189.Fixed}, the algorithm is \lname{execute}.
+See \lname{optimum}, \lname{value_iff}, \lname{threshold_iff} and
+\lname{value_fc}. The first three use the sharp maximum and no prior formula for the minimum.
+For the bound see \lname{strong_child}, \lname{debit_tree},
+\lname{fund_small}, \lname{fixed_saving}, \lname{Fp.same_zones},
+\lname{Fp.pay_split}, \lname{Fp.charged_pay}, \lname{matching_and_scans}
+and \lname{joint_saving}.}
+
+\subsection{One scan for all the deletions}\label{sec:fixed-scan}
+Use $B,T$ of Section~\ref{sec:scalar}. Fix a partition of the positive
+integers, depending only on $k$. Group $d$ by its greatest divisor
+$p\le B$, allowing $1$. Within each group, in numerical order, take
+consecutive blocks of $64T$ labels. Only the initial segment up to
+the current height is needed. The blocks intersecting a list $D$
+are called its blocks, and we use their intersections with $D$.
+
+A scan works in one period of $D$. For any mark assignment on
+\emph{all} of $D$ and any target, give a positive flag to $*$ if
+the target is covered and to each $d\in D$ if it is covered after
+ignoring the hit of $d$. For a covered target a flag is lost precisely
+at a label having a private point there. Take the union of flags
+over the two following searches.
+\begin{description}[leftmargin=1.5em,labelindent=0pt,labelwidth=1em]
+\item[Centers.] For each block choose one letter modulo its $p$.
+Generate marks on $D$ in increasing label order with one counter
+per block. At most $2(T-1)$ marks in a block may differ from
+its chosen letter modulo $p$. Do not generate any subset of
+exceptional labels. Enforce also the following condition as soon
+as both marks in a pair are present,
+\begin{equation}\label{eq:doubling}
+     a(2d)\not\equiv a(d)\pmod d
+            \qquad(d,2d\in D,\ d\ge3).
+\end{equation}
+Evaluate the flags on the full period.
+\item[Two zones.] Choose one block $I$ and $0\le r\le p$.
+Split it into two named sets $P,Q$, each of size at least $T$.
+All labels outside $I$, even other multiples of $p$, constitute
+the exterior $O$. Try every assignment on $O$. For this fixed
+exterior, take the union of flags over assignments on $P$ for
+the target $z\bmod p<r$, using the exterior too. Do the same for
+$Q$ on the complement, with the very same exterior. Intersect
+the two unions. Both use the entire flag alphabet $\{*\}\cup D$.
+A label absent on a side has no hit there to ignore. Try all the
+choices just described.
+\end{description}
+
+Every positive flag works. For the second search take a witnessing
+assignment from each side. The two agree on the exterior, and
+ignoring the indicated label on both sides gives the claimed cover.
+In particular any marks on the local groups are safe for this test,
+even marks pointing outside their intended zone. Conversely extend
+any successful placement after a deletion by an arbitrary mark on
+the deleted row. We may enforce \eqref{eq:doubling} before
+deciding which search to use. At a conflict, change $d$ if that
+row is the deleted one. Otherwise change $2d$, since every hit
+by it is already a hit by the active $d$. For the row being changed,
+say $x$, take one of $0,1,2$ different from the mark at its half
+and from the mark at its double reduced modulo $x$, ignoring absent
+neighbours. The smaller modulus of every relevant pair is at least
+three. All incident conflicts disappear, no new one is introduced,
+and all required points remain covered. This terminates for each
+requested flag, with possibly different placements for different flags.
+
+For each block consider the number of marks with
+letter less than $r$ as $r$ increases. If some cut has at least $T$
+on each side, take the corresponding $P,Q$. Each mark from the
+block is confined to its own zone by divisibility. This witnesses
+the flag in the intersection. Otherwise in each block with at
+least $T$ labels take the first $r$ for which the prefix count
+reaches $T$. At most $T-1$ letters are below $r-1$ and at most
+$T-1$ are above $r-1$. Use $r-1$ as center. In a smaller block
+any center works. This places the flag in the first search.
+For $*$ no extension is needed, but the same normalization precedes
+the cut. Thus all flags
+are exact. In particular a scan can report a deletion which
+\emph{fails} on the first covering placement found.
+
+Use two passes in one scan. First evaluate only $*$ by the same
+two searches. A failure settles every deletion negatively as well.
+Only on a winner repeat with the full flag alphabet. Per point
+it suffices to find up to two hits and, for a unique hit, its
+label. A full bit vector of hits is unnecessary.
+
+\form{See \lname{safeScan}, \lname{ready_iff}, \lname{safe_eq},
+\lname{safe_ok}, \lname{mem_guarded}, \lname{mem_safeMarks},
+\lname{valMarks_eq}, \lname{separate_total}, \lname{guarded_complete},
+\lname{dichotomy}, \lname{fork_complete} and \lname{fork_sound}.
+The unrestricted batches used for comparison are absent from
+the definition of \lname{execute}.}
+
+\subsection{Accounting for the marks}
+Write $X=m(k)$, $h=N-k$ and $L=64T$. Eventually $X\le4k$
+by Theorem~\ref{th:density}. There are at most $X/L+B$ blocks,
+since each divisor group contributes at most one incomplete block.
+The total number of exceptions is at most
+\[
+             2(T-1)(X/L+B)\le k/4
+\]
+eventually. Choose $y=\floor{B^{1/66}}$. Lemma~\ref{le:rough}
+with $C=4$ and $A=65$ gives at most $k/4$ labels without a divisor
+in $[y,B]$. Every other label which is not exceptional has at
+most $X/y$ choices. There are at most $k+w$ labels in a scan.
+Counting empty places as cheap, the number of center assignments
+of marks per pass is bounded by
+\[
+               B^{X/L+B}\,2^X X^{k+w} y^{-\floor{k/2}}.
+\]
+Here the exceptional sets are used only to count, by grouping
+assignments according to their discrepancies. The bound even allows
+charging once for each pair of a center and an exceptional pattern
+having no assignments. The overhead for such indices is at most
+$\exp(O(k))$. At a separation, $|O|+|P|$ and $|O|+|Q|$ are
+at most $k+w-T$. The work on marks is charged to
+\[
+          \prod_{d\in O}d\,\left(1+\prod_{d\in P}d+\prod_{d\in Q}d\right).
+\]
+Each role partition costs at most $3X^{k+w-T}$ in this count.
+The number of partitions is at most $2^L$ per block and cut.
+The two lists of flags have length only $|D|+1$ and require
+no product of the two placement counts.
+
+Generate the marks on each fixed list in increasing label order.
+To charge partial center placements, ignore the extra pruning in
+\eqref{eq:doubling}. Every prefix satisfying its counters extends by
+choosing the remaining center letters themselves. Each such letter
+is a valid mark since $p\mid d$. This pays for all prefixes with a
+linear factor on the unpruned count, even if a pruned prefix has no
+permitted completion. The other searches have full product alphabets.
+Both passes are charged. Scanning the period, computing
+flags and doing the rest of the recursion add factors at most
+$\exp(O(k))$, as in Sections~\ref{sec:cost} and~\ref{sec:stream}.
+Here $w\log X=O(\log^2 k)$, $\log y=\Theta(\log\log k)$ and
+$T\log X\gg k\log\log k$. This proves the claimed bit bound.
+The counters, current placements, block partitions, flags and
+depth-first stack use polynomial space. Use booleans in the first
+pass. In the second one may keep one witness for each positive
+flag at each union or intersection. The accounting
+of repeated scans does not require saving earlier results.
+
+For the reverse bound run both searches in full in every pass,
+including the first. The returned $k$-set itself is scanned.
+At the zero centers consider the independent choices
+\[
+        d\le 3a(d)<2d,\qquad
+        a(d)\equiv0\pmod p\quad\text{if }d>6B .
+\]
+The middle third at $2d$ projects modulo $d$ into the two outer
+thirds, so \eqref{eq:doubling} holds. At most $6B$ exceptions arise
+in total, within the allowance of even one block for large $k$.
+Each $2\le d\le6B$ admits $\floor{d/2}$. For $d>6B$ put $t=d/p$.
+The $\floor{t/6}$ consecutive multiples of $p$ starting at
+$p\ceil{t/3}$ all work. Thus there are at least $d/(12B)$ choices
+per label. This gives
+\[
+      \text{visits to assignments}\ \ge\
+                 \frac{(k+1)!}{(12B)^k},
+\]
+proving the other side of (c) for this traversal only. A fixed
+decrease of the leading coefficient of $k\log k$ would require
+a further idea.
+
+\form{See \lname{valMarks_extend}, \lname{visits_with_indices},
+\lname{passes}, \lname{safe_le}, \lname{safe_visits} and
+\lname{safe_literal}. If $V$ is the count in \lname{safeEffort},
+the last two bounds are $(V C^k)^b(\floor{\log_2 k})^k\le(k!)^b$
+eventually for each fixed $C$, with a common $b>0$, and
+$(k+1)!\le V(12B)^k$ eventually. The translation to bit operations
+and space is a paper argument.}
+
+\subsection{Counting the supports inside the searches}\label{sec:allranks}
+We specify the statistic in (b) to prevent a saving at one stage
+from concealing a traversal at another. Include each scanned list,
+each prefix assigned marks, each local group and its prefixes,
+the exterior and its prefixes, and any union of the exterior and
+\emph{one} partially or fully assigned local group. Also include
+the complete list represented by an intersection of flags. Include
+the supports obtained by ignoring a single label in any of these.
+No search requires a simultaneous pair of partially assigned local
+groups. Take distinct supports across all scans and heights. As
+before, these are sets of moduli. Counting this statistic does not charge
+matchings or subsets of points of a period. Their costs in bits
+were included in (c).
+In particular the bound makes no claim that few different binary
+strings of all kinds occur in the computation.
+
+There are at most a polynomial in $k$ times $2^L$ such supports
+per scan. Indeed outside a block only prefixes of a prescribed list
+are needed, and the block contributes at most $L$ labels. Since
+$L=o(k)$ and the number of scans is $\exp(o(k))$ by (a), this gives
+the first assertion. For the relative bounds fix $q$.
+
+\paragraph{Near the top.}
+Consider $j>k-T/3$. For large $k$ no placement involving the
+exterior and just one side can reach this range since $w=o(T)$.
+Even the whole block is too small. Hence there are at most
+polynomially many such supports in each scan, including the
+single deletions. The nodes in the last two cases of
+\eqref{eq:fixedcases} have negligible total contribution relative
+to $\binom{N-q}k$, even with these factors. For $j\le k$ in the
+range in question the denominator $\binom{N-q}j$ is at least this
+large. Use \eqref{eq:fixedcases} with $q+1$ for the remaining nodes.
+Every support under one of these nodes lies in its $D$, hence
+omits $q+1$ of $S_{b(q+1)}$. Across \emph{all} these scans there
+are at most $2^{b(q+1)}\binom{N-q-1}j$ possibilities. For $j\le k$
+the ratio of the two relevant binomial coefficients is
+$(N-q-j)/(N-q)=o(1)$ uniformly. For $j\ge k$ sum the geometric
+tail starting at $k$. This gives the second assertion of (b).
+
+\paragraph{Middle ranks.}
+For $N/4\le j\le k-T/3$ use the upper bound
+$\binom Nk 2^L$ times a polynomial. Decreasing the lower index from $k$ by $\floor{T/4}$ increases
+$\binom{N-q}{\cdot}$ at each step by a factor at least
+\[
+             \frac{k-T}{h+T+1}\longrightarrow\infty .
+\]
+This gain dominates $2^L$ and every fixed polynomial, since
+$L=64T$, $T/\log k\to\infty$ and
+$\binom Nk/\binom{N-q}k\le N^q$ eventually.
+Indeed if $u=k-\floor{T/4}$ then $(N-q)-u=o(k)$.
+The given range lies between this reflection and $u$.
+Unimodality and symmetry now suffice.
+
+\paragraph{Lower ranks.}
+If $2\le j<N/4$, we cannot have an entire exterior from a scan
+on at least $k$ labels, even after ignoring one. A prefix of
+such a scan or of its exterior must lie among the first
+$j+h+L+1$ labels of the final pool. At most $h$ were absent
+from the scanned list and at most $L+1$ more are skipped. The
+small scans use only $S_l$. For the combined prefix and small
+cases the ratio to $\binom{N-q}j$ is thus at most
+\[
+             \left(\frac{j+h+L+1+l}{N-q}\right)^j=o(1)
+\]
+uniformly, by considering bounded and growing $j$ separately.
+Otherwise the entire support is within a single block of the
+fixed global partition. Among uniform $j$-subsets of the final
+pool the probability is at most $((L-1)/(N-1))^{j-1}$, by exposing
+successive elements after the first. Replacing $\binom Nj$ by
+$\binom{N-q}j$ costs a bounded factor here. This proves (b) and
+completes the proof of Theorem~\ref{th:fixed}. \hfill$\square$
+
+\form{See \lname{Visit.supports}, \lname{footprint_subset},
+\lname{outline_high}, \lname{low_bound}, \lname{low_small},
+\lname{mid_small}, \lname{high_small}, \lname{upper_tail},
+\lname{safeFootprint}, \lname{safe_subset}, \lname{safe_subexponential},
+\lname{safe_top} and \lname{safe_uniform}. The bound on the number
+of distinct supports even counts all center prefixes, whether
+their placements extend past the pair test or not.}
+
+\subsection{Two pitfalls in interpreting the count}\label{sec:pitfalls}
+
+\paragraph{Recovering candidates from auxiliary indices.}
+A support in (b) means the labels on which marks are actually
+being tried. It would be a mistake to infer from (b) alone that
+other indices cannot encode many more subsets. Here is an exact
+example. At the final height take all children, even after a
+successful return. Let $\mathcal D$ be the scanned lists of size at
+least $k$ at that height. With $U=U^\circ_{m(k)}$,
+\begin{equation}\label{eq:allfiltered}
+  \bigcup_{D\in\mathcal D}\binom Dk
+    =\left\{A\in\binom Uk:\neg\cov(A\cap S_l)\right\}.
+\end{equation}
+Every large scan follows a failed small scan and deletions
+preserve that failure. Conversely follow a set on the right down
+the intervals until the first large scan. A splitting list larger
+than $k$ cannot match into it. If a winning list inside $S_l$
+matched, its winning image would lie in $A\cap S_l$. Hence the set
+always survives until a large scan, as required.
+
+Suppose that, in the center search, one guessed exceptional sets
+in advance in every block. For $A\subseteq D$ of size $k$, take
+as exceptions $D\setminus A$ restricted to each block. This is
+permitted since $10l\le2(T-1)$ eventually. Thus even indices that
+might lead to empty batches would encode by complementation
+\emph{every} candidate on the right of \eqref{eq:allfiltered}.
+The counters avoid this enumeration. We next show that the pruning
+also limits what can be reconstructed from their inputs.
+
+\paragraph{Reconstructing discrepancies.}
+For a center trial consider just the labels whose marks agree with
+their center modulo their block divisor. Even \emph{all} subsets of
+size at least $k$ of all these agreement sets together number
+$o\bigl(\binom{N-q}k\bigr)$. This holds also for accepted prefixes.
+Indeed fix $q+1$ integers $B/2<d\le B$ with $d\ge3$, possible for
+large $k$. The pairs $d,2d$ are disjoint, and all their labels lie
+in $U$ since $2B(2B+1)=o(k)$. Both labels of a pair have largest
+divisor at most $B$ equal to $d$, and both belong to the initial
+block for $d$ since $2B<L$. If both agreed, they would violate
+\eqref{eq:doubling}. Thus across all centers, lists and heights
+the union in question has size at most
+\[
+          2^{q+1}\sum_{j\ge k}\binom{N-q-1}j
+            = o\left(\binom{N-q}k\right).
+\]
+If we include unprocessed labels as agreements, the same proof
+applies once the scan has passed $2B$. Before that stage the
+masks themselves of size at least $k$ still have the same bound.
+There are at most $2^{2B}$ per list. This factor is absorbed by
+the exceptional-node estimate of \eqref{eq:fixedcases}. On all
+other nodes the global bound by $q+1$ small omissions applies
+directly. We cannot include all subsets of the early masks here,
+since the initial mask is $D$ itself.
+
+\paragraph{Hits at one point.}
+A different trap concerns hits. With zero centers and without \eqref{eq:doubling}, assigning
+zero on $A$ and one on $D\setminus A$ would exhibit exactly $A$
+as the set of hits at zero.
+
+\begin{prop}\label{pr:hits}
+For all sufficiently large $k$, no set of rows hitting a common
+point in a center trial or either local trial, even partially,
+has size as large as $k-\floor{T/2}$.
+\end{prop}
+\begin{proof}
+A local trial omits an entire group of at least $T$ labels
+and $10l=o(T)$. In a center trial the set $A$ of hits contains
+no pair $d,2d$ with $d\ge3$. Put $n=\floor{k/8}$. We have
+$2m(n)\le8n\le m(k)$ eventually by Theorem~\ref{th:density}.
+Since $\rho(2d)\le 2\rho(d)$, every $d\in U^\circ_{m(n)}$ and
+its double are in $U$. Apart from the possible label 2, each
+such $d$ is missing from $A$ or is half a missing label. Hence
+$n\le1+2|U\setminus A|$. Now $N=k+o(k)$ and $T=o(k)$ prove
+the claim. In an implementation test the forbidden pair while
+choosing the next letter, before trying the new prefix.
+\end{proof}
+
+\paragraph{Intermediate flags.}
+The second pass may use sets of successful deletions. Even allowing
+\emph{every} subset of each list subject to that pass, the number
+of distinct such subsets of size at least $k$ is
+$o\bigl(\binom{N-q}k\bigr)$ for each fixed $q$.
+Indeed a large list $D$ reaching the pass wins and has a losing
+small part. It must omit at least $q+1$ labels of $S_{b(q+1)}$.
+The same is true of every subset, so the geometric tail bound
+of the high-rank argument applies. The extra symbol $*$ can
+be stored separately.
+
+There is a stronger interpretation. Allow any large scanned list
+$D$ meeting every set of at most $q$ labels which intersects
+\emph{all} winners. If $F=S_{b(q+1)}\setminus D$ had at most $q$
+elements, a winner $G$ would avoid $F$. Apply the small-segment
+lemma to $G\cup D$. This gives a winner in $D\cap S_l$, again
+impossible. The test involving all winners is used only to describe
+the bound.
+
+For completeness, even the label sets of size at least $k$ stored
+in the matching algorithm can be included at this scale. Charge
+a subdivision to the main node that started it. If this node omits
+$q+1$ bounded labels, all its matching lists, images and sets of
+visited vertices are subsets of the same upper endpoint and the
+preceding tail bound applies. Otherwise it splits by the whole
+endpoint or by the small front, if it splits at all. In the first
+case the first deletion ends a branch. In the second all pivots
+are in $S_l$. Thus the subdivision costs only polynomially many
+sets, since $2^l\le k$. The exceptional term in
+\eqref{eq:fixedcases} absorbs this polynomial by the estimate
+following that equation. We count the two sides of a matching as
+separate lists. None of these comparisons bounds arbitrary
+decodings of mark vectors or bit strings.
+
+\form{See \lname{separated_hits}, \lname{pair_gap_strong},
+\lname{hit_saving}, \lname{failed_front}, \lname{flag_mask},
+\lname{at_risk} and \lname{masks_saving}. The reverse inclusion
+in \eqref{eq:allfiltered}, the bound on agreement sets and the
+count of distinct internal matching lists are paper observations. The repeated matching-call
+bound in (a) is formal.}
+
+\subsection{Running the rule in Lean}\label{sec:gc}
+
+The proof of the counts uses sets of assignments as mathematical
+objects. Comparing functions for equality is unnecessary in an
+implementation. We give executable Lean code and prove that its
+answer, including the particular set of labels returned, agrees with
+the counted recursion.
+
+\begin{prop}\label{pr:gc}
+For every $k$, \lname{Fixed.Gc.run} returns the first component
+of the report in \lname{Fixed.execute}. The option-valued result
+\lname{Fixed.Gc.minimum} is $\mathrm{some}(x)$ if and only if $x$
+is the least member of $E_k$.
+\end{prop}
+\begin{proof}
+A product of alphabets is generated one row at a time. At a leaf
+apply the continuation to the current assignment and return its
+set of flags. Take unions on the way back. Induction on the remaining
+rows proves that this gives exactly the union over the product.
+Use the same argument for the counters with the doubling test,
+and for assigning the two roles in a block.
+For each target point scan the active list up to the second hit.
+No hit removes every flag. Exactly one removes only that row's
+flag. A second hit leaves every flag intact. Induction on the number
+of points shows that this procedure, with any initial set of
+flags, retains precisely the flags that cover the target.
+
+In the two-zone search we skip the extreme cuts, take only marks
+pointing to the assigned zone, and skip the second side if the first
+has no flags. The flag set of an individual partition might shrink.
+For completeness start with a witness for \emph{one} flag and
+normalize it before choosing the branch. A cut with at least $T$
+on each side is interior since $T>0$. Use the partition induced by
+the witness. Every mark is then tried, the common exterior is the
+one in the witness, and the same flag is recovered on both sides.
+If no cut qualifies, the centers still realize the flag. This proves
+equality of the unions and hence of both passes of every scan.
+
+Finally, explore the intervals in depth first order, retaining the
+better of two answers at a time. Sort by height and break ties by
+the same injective key as in the counted rule. Selecting the best
+of the two child optima gives the optimum of the union, with the
+empty answer neutral. Induction over the split, the main recursion
+and the successive heights proves the assertion. This evaluation
+retains a node's local report and dispenses with the list of emitted
+intervals and the accumulated trace of a subtree.
+\end{proof}
+\form{See \lname{Ga.score_eq}, \lname{Gc.vote_iff},
+\lname{Gc.test_eq}, \lname{Gb.best_union},
+\lname{Gb.stream_eq}, \lname{Gc.run_eq}, \lname{Gc.returns},
+\lname{Gc.minimum_iff} and \lname{Gc.minimum_fc}.
+The executable tests in \lname{checks/Trials.lean} are separate
+from these proofs. The bit and space analysis is for the prescribed
+algorithms and makes no claim about the Lean compiler or run time.}

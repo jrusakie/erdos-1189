@@ -1,0 +1,250 @@
+\section[One elimination]{A binary matrix for the pointwise minimum}\label{sec:matrix}
+
+There is also a formula with no guessed witness, no short list and
+no test for each deletion. Its entries are obtained by comparing
+small exponents and testing divisibility. It can be more expensive
+than the algorithm in Section~\ref{sec:stream}. The interest of this
+formula is the characterization of the minimum itself, together
+with the simultaneous treatment of all smaller cardinalities.
+
+\subsection{The rule}
+Fix $U$, a budget $k$ and a positive common multiple $L$ of $U$.
+Use $L=1$ for the empty pool. For $r\ge0$ form $B=B_r(U,k)$ with
+the following indices and entries. The variables of an index are
+numbered by $i\in U$.
+\begin{align*}
+ W(e)&=\sum_{i\in U} e_i(L/i),\\
+ \text{rows}\quad & e\in\{0,\ldots,r+1\}^U,\quad
+      |\supp e|\le k,\quad L\mid W(e),\\
+ \text{columns}\quad & b\in\{0,\ldots,r\}^U,\quad
+      |\supp b|\le k,\\
+ B(e,b)&=\bbone_{\{b_i\le e_i\le b_i+1\ \forall i\in U\}}.
+\end{align*}
+The divisibility condition means that $\sum e_i/i$ is an integer.
+Changing the common multiple makes no difference. Rank and elimination
+are over $\mathbb Q$. Keep the row $e=0$.
+
+For the minimum set $r=k+1$. Make a second binary matrix by
+\[
+          C(e,b)=B(e,b)\bbone_{\{\supp e=\supp b\}}.
+\]
+Compute a basis for its left nullspace. Flag a row index if it has
+a nonzero coordinate in at least one basis vector. Equivalently,
+reduce each unit vector against the \emph{same} echelon form of the
+columns and flag the nonzero remainders. Put
+\begin{equation}\label{eq:flags}
+ \mathcal L(U,k)=\min_{\subseteq}
+      \{\supp e: e\text{ flagged}\},
+\end{equation}
+where $\min_{\subseteq}$ keeps all inclusion-minimal members.
+
+\begin{thm}[All degrees in one matrix]\label{th:flags}
+$\mathcal L(U,k)$ consists of precisely the irreducible subsets of
+$U$ of size at most $k$. For $k\ge5$, take $x=(k+1)2^j$ with
+$j=0,1,\ldots,k$ in order. At the first $x$ for which the expression
+has a nonempty index set, return
+\begin{equation}\label{eq:binary}
+       \boxed{\displaystyle
+       m(k)=\min_{\substack{S\in\mathcal L(U_x,k)\\ |S|=k}}\max S.}
+\end{equation}
+Keeping all the maxima for degree $a\le k$ gives
+$E_a\cap[1,x]$. A support achieving the displayed minimum is
+an optimizer.
+\end{thm}
+
+The elimination is simultaneous but $C$ is block diagonal. In
+particular its indices can include a block for every candidate support.
+The procedure eliminates the placement search. It need not compress
+the number of supports. We give an alternative below which works
+with the undivided matrix $B$ and learns only shorter winners.
+
+\subsection{Why this works}
+For a monomial $X^e$ write $\Pi X^e=X^e$ if $L\mid W(e)$
+and zero otherwise. Extend by linearity. Throughout a calculation at
+budget $k$, kill a monomial as soon as its support exceeds $k$.
+Each column of $B$ is the coefficient vector of
+\[
+               \Pi\left(X^b\prod_{i\in U}(1+X_i)\right).
+\]
+Call an index with $L\mid W(e)$ balanced. We use the following
+degree fact, proved in Appendix~\ref{sec:degree}.
+\begin{lem}[Column lemma]\label{le:column}
+In a pool $V\subseteq U$, if no subset of size at most $k$ wins,
+then at $r\ge k$ all balanced rows of $B_r(V,k)$ are independent.
+The same is true with balance replaced by
+$W(e)\equiv c\bmod L$ for any fixed $c$.
+Conversely a covering subset of size at most $k$ gives a row
+dependence nonzero at the origin for the balanced matrix at any depth.
+\end{lem}
+
+For the converse, choose a primitive $L$-th root $\omega$, put
+$t_i=-\omega^{-(L/i)r_i}$ on the covering subset with marks $r_i$
+and zero elsewhere. Evaluation at $t$ kills every column. Indeed
+projection is averaging under $X_i\mapsto\omega^{(L/i)z} X_i$.
+Each rotated product vanishes because some row covers $z$.
+Evaluation kills discarded monomials as well. This gives
+$\sum_e t^e B(e,b)=0$ with $t^0=1$. A relation exists over
+$\mathbb Q$ by rational elimination. The same transfer between
+fields applies when any one specified coordinate must be nonzero.
+
+\begin{lem}[Identification of a block]\label{le:block}
+For every balanced row $e$ in $C$ the flag at $e$ is set if and only
+if $S=\supp e$ wins.
+\end{lem}
+\begin{proof}
+Suppose $S$ loses. Restrict to the rows and columns of support exactly
+$S$, and subtract $\bbone_S$ from both indices. This gives all exponents
+in the smaller box for $V=S$ and $r=k$, with row congruence
+$W(e')\equiv-W(\bbone_S)\bmod L$. The inequalities defining the entries
+are unchanged. The column lemma applies since $|S|\le k$ and no subset
+of $S$ can win. Hence no flag in this block is set. This includes the
+empty block support.
+
+If $S$ wins, use the evaluation just described for a placement on all of
+$S$, assigning arbitrary marks to any unnecessary rows. In a column of
+support $S$ only rows of support containing $S$ can contribute. All strict
+supersets have evaluation zero. Restricting to the block thus gives a
+dependence nonzero at every row of that block.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:flags}]
+We still have to show that a row with support $S$ \emph{exists}
+for every irreducible $S$ of size at most $k$. Use the dependence
+at the origin in $B_{k+1}(S,k)$. Among its nonzero coordinates take
+one with maximal support $T$ under inclusion. In any column of
+support $T$, only rows of that exact support can contribute, by
+maximality. Hence we have a nontrivial dependence in the block of
+$T$. By Lemma~\ref{le:block}, $T$ wins. Irreducibility forces $T=S$.
+Now every flagged support is winning, and every winner contains an
+irreducible subset. This proves \eqref{eq:flags}.
+The conclusion about heights follows from \eqref{eq:pool}.
+The last height in the rule is at least $M(k)$, so an answer is
+reached. In any successful box the least height is the global least
+height since all smaller competitors fit there.
+\end{proof}
+\form{\lname{Phase.entry}, \lname{zero_one}, \lname{Row.independent},
+\lname{placement_rows}, \lname{highest_wins}, \lname{irred_pattern},
+\lname{flagged_iff}, \lname{one_elimination}, \lname{minimal_iff},
+\lname{spectrum}, \lname{solve} and \lname{returns}. The formal
+proof of independence uses multiplication by $\prod_{i\in S}X_i$ and
+projection, implementing the shifted congruence directly.}
+
+\subsection{Allowed supports by row filtering}
+Take $B_r(U,k)$ and retain the rows with support in $\mathcal D$,
+as in Theorem~\ref{th:prices}. The following conditions are
+equivalent for $r\ge k+1$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Some allowed set of size at most $k$ wins.
+\item The filtered rows have a nontrivial dependence.
+\item The unit vector at the origin is outside the column span of
+the filtered matrix.
+\end{enumerate}
+Indeed, evaluation in (a) is supported on subsets of an allowed
+set and yields (c), which implies (b). For (b) take a maximal
+support as in the flag proof. Its block has a dependence, so the
+support itself wins. This argument works at all larger depths by
+the same proof of block independence. Conversely, if only the pool
+is shrunk to $V$ and the budget to $j\le k$, retain the rows
+$\supp e\subseteq V$, $|\supp e|\le j$. Columns outside the new
+box become zero. The others give exactly $B_r(V,j)$.
+Thus in this case Lemma~\ref{le:column} suffices already at $r\ge j$.
+In all cases (a) implies (c) even at depth zero. For instance, for
+$U=\{2,3,6\}$ and $k=3$ depth zero cannot reject. Its only column
+has the two rows $000,111$. At depth one the column $b=010$
+has just $111$, so subtraction gives the origin.
+
+\paragraph{The price equations.}
+By separation, (c) asks for coefficients $f(e)$ supported on retained
+rows, $f(0)=1$, summing to zero on each cube $b+\{0,1\}^U$.
+Extend $f$ by zero to the entire exponent box. An omitted column
+with excessive support would give the identity zero automatically.
+In a single coordinate let $\delta_j$ denote the unit vector at $j$.
+The $r+1$ vectors
+$\delta_j+\delta_{j+1}$, $0\le j\le r$, have the same span as
+\[
+  \delta_0+\sigma(a)\delta_a,\qquad
+  \sigma(a)=(-1)^{a+1},\qquad 1\le a\le r+1.
+\]
+Indeed the second list is obtained by alternating prefix sums of
+the first, with invertible triangular change of basis. Apply
+this change in each coordinate of the cube. Orthogonality now reads
+\[
+  1+\sum_{(S,a|_S)\text{ in }a}
+       f(a\bbone_S)\prod_{i\in S}\sigma(a_i)=0 .
+\]
+This is \eqref{eq:prices} with a reversible change of signs, using
+the size cap as part of $\mathcal D$. This proves all remaining
+claims of Theorem~\ref{th:prices}. A small-depth rejection remains
+conclusive. A small-depth failure to reject need not be conclusive.
+\form{\lname{Phase.whole}, \lname{blocks}, \lname{irreducible},
+\lname{partial_test}, \lname{Row.screen_iff},
+\lname{Pattern.flat_iff}, \lname{price_rule}, \lname{exhaustive}.}
+
+\subsection{Learning without branching on sets}
+Here is a second use of the same matrix. Keep $B_{k+1}(U_x,k)$
+fixed. Ask for the existence of an allowed winner of size at most
+$k$ in any subpool $D$ by filtering on the hereditary restriction
+and on containment in $D$. This requires just one column-space
+test per question.
+
+Start with $\calP$ empty and ask for a free winner. On failure,
+there is no irreducible $k$-set at this height. On success, scan
+labels in decreasing order, dropping a label whenever the answer
+on the remaining pool stays affirmative. Call the final pool $A$.
+Then $A$ wins, is free and is irreducible. Indeed every allowed
+winner left at the end must contain every retained label. Any
+proper winning subset would still be allowed. Also $A$ has least
+height among such winners. For any different competitor the first
+difference in scan order is a label it has and $A$ omits, since
+a competitor still present could have authorized its own omissions.
+If $|A|=k$, return $A$.
+
+Otherwise, restart with the full pool and replace the allowance
+test by $S\pto A$. This too is hereditary. Scan in \emph{increasing}
+order, again deleting whenever possible. The resulting winner
+$G$ leads to $A$, hence is shorter than $k$. It is a generator of
+the whole box. Indeed any winning predecessor has an irreducible
+predecessor $H$ in $U_x$ and $H\pto G\pto A$. For each threshold
+$s$ the set $G$ has at least as many labels $\le s$ as $H$,
+by the matching. If $H\ne G$ this contradicts the first-difference
+property of the increasing scan. Since the order is antisymmetric,
+there is no strict winning predecessor. Also $G$ is new because
+$A$ was free. Insert $G$ in $\calP$ and repeat. The number of
+rounds is one plus the number learned. Each uses at most
+$1+2|U_x|$ column-space tests and needs only divisibility matchings
+to implement the restrictions. Doubling as in \eqref{eq:binary}
+therefore gives an optimum without computing $\mathcal L$.
+\form{\lname{Row.greedy}, \lname{Dominant.least},
+\lname{Dominant.strongest}, \lname{strongest_basis}, \lname{newest},
+\lname{rounds}, \lname{unbranched} and \lname{unbranched_exact}.
+The variant \lname{Span.solve} combines the row restrictions for
+ordinary subpools with the binary subdivision of
+Section~\ref{sec:stream}. See \lname{Span.returns}.}
+
+\input{prime}
+
+\subsection{Resources and recovery}
+At depth $r=k+1$, before the balance test there are at most
+\[
+       N=\sum_{j=0}^k\binom{|U|}{j}(k+2)^j
+\]
+rows and at most that many columns. Sparse generation may start
+with the support and insert only positive powers. Each entry is
+computable in polynomial time in $k$, $|U|$ and the bit sizes of
+the labels. Exact echelon reduction takes polynomial bit cost in
+these parameters and $N$, for example by pivoting on independent
+rows and columns and using ratios of minors. For a binary matrix
+of order at most $N$, minors have $O(N\log(2N))$ bits by the
+determinant expansion. One can process each row against the result,
+then compare supports in at most $N^2$ pair tests. In the learning
+version there are at most $2^x+1$ rounds. The proof of
+Theorem~\ref{th:linear} gives $x=O(k)$ for the first successful
+box, so the binary-matrix methods have bit cost at most
+$\exp(O(k\log k))$. This estimate is for a suitable implementation
+and makes no small-space claim.
+
+If the actual marks are required too, Appendix~\ref{sec:recover}
+explains how a quotient of the same binary matrix determines the
+translation classes and how to read their relative marks. Appendix~\ref{sec:early}
+gives an adaptive version, including a test to stop early. The
+rational elimination alone suffices for \eqref{eq:binary}.

@@ -1,0 +1,63 @@
+import FCBridge
+section
+open Erdos1189.Sieved.Pruned
+
+#check returns
+#check threshold
+#check minimum_fc
+#check live_saving
+#check failed_saving
+#eval search 9
+end
+
+#check Pinned1189.erdos_1189.parts.i
+#check Pinned1189.erdos_1189.parts.ii
+#check Pinned1189.erdos_1189.parts.iii
+#check Pinned1189.erdos_1189.parts.iv
+#check Pinned1189.check_answer_one
+#check Pinned1189.check_answer_two
+#check Erdos1189.admissible_size
+#check Erdos1189.Refined.second_order
+#check Erdos1189.minimum_theta
+#check Erdos1189.Dense.asymptotic_minimum
+#check Erdos1189.Dense.minimizers_dense
+
+#print Erdos1189.Sieved.Pruned.search
+#print Erdos1189.Fixed.finalStock
+#print Erdos1189.Sieved.live
+#print Erdos1189.Sieved.Exterior.wide
+#print Erdos1189.Sieved.Exterior.sparse
+#print Erdos1189.Sieved.Exterior.exceptional
+#print Erdos1189.Sieved.Exterior.special
+#print Erdos1189.Sieved.Rate.budget
+#check Erdos1189.Sieved.Rate.realize
+#check Erdos1189.Sieved.Rate.rate
+#check Erdos1189.Sieved.Rate.winning
+#check Erdos1189.Sieved.Rate.pruned
+#check Erdos1189.Sieved.Rate.exterior
+#print axioms Erdos1189.Sieved.Pruned.minimum_iff
+#print axioms Erdos1189.Sieved.Rate.exterior
+
+open Erdos1189.Sieved
+#check Meter.returns
+#check Meter.minimum_iff
+#check Meter.joint
+#check Meter.Symmetry.incidence
+#check Meter.Census.reads
+#check Meter.Census.saving
+#eval Meter.search 5
+
+#check Meter.same
+#check Meter.minimum_fc
+#check Meter.threshold_iff
+#check Meter.Symmetry.on_minimizers
+#check Meter.Census.outside
+#print Meter.search
+#print Meter.total
+#print Meter.Point.seen
+#print Meter.Census.includeAll
+#print axioms Meter.minimum_iff
+#print axioms Meter.joint
+#print axioms Meter.Symmetry.incidence
+#print axioms Meter.Census.saving
+#print axioms Meter.Census.reads
