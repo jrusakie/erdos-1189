@@ -1,0 +1,92 @@
+\subsection{The exact entry height of a label}\label{sec:hull}
+There is a sharp version of the prime sieve. It describes exactly
+which labels are individually available \emph{before} we ask for a
+specific number of them. Set
+\[
+   \rho(d)=\max\left(12,d,\max_{p^j\parallel d} (p+1)p^j\right)
+   \qquad(d>1),\qquad U_x^\circ=\{d>1:\rho(d)\le x\}.
+\]
+\begin{thm}\label{th:price}
+The least height of an irreducible family containing $d$ is $\rho(d)$.
+It can be attained by a family $S$ of size $f(L_S)+1$.
+In particular $x$ occurs as the largest modulus of some irreducible
+family if and only if $x>1$ and $\rho(x)=x$.
+\end{thm}
+
+\begin{proof}
+Suppose $\irr(S)$, $\max S\le x$ and $p^e\parallel L_S$. There are
+at least $p$ distinct multiples of $p^e$ by \eqref{eq:cost}.
+The multipliers are positive and indivisible by $p$. Their maximum
+is at least $p+1$. Thus $(p+1)p^j\le x$ for $1\le j\le e$.
+Some $p$ is odd, so $x\ge12$.
+
+Conversely, fix $d\in U_x^\circ$. Consider the following ordinary rows
+and their prescribed marks,
+\[
+   B=\{p^j i\le x:p\text{ prime},\ j\ge1,\ 1\le i<p\},
+      \qquad a(p^j i)=p^{j-1}i .
+\]
+The representation is unique by the greatest prime factor and its
+exponent. Call $(p,j,i)$ the corresponding slot. No subset of $B$
+can win. In fact each irreducible core would have at most $f(L)$ rows
+for its own period $L$, contradicting \eqref{eq:cost}.
+
+If an integer $z$ misses all prescribed marks on $B$, it is divisible
+by every $y\in U_x^\circ$. Otherwise take the least positive divisor $m$
+of any member of $U_x^\circ$ that does not divide $z$. It must be a prime
+power $p^j$. Write $z=p^{j-1}w$ and take $i=w\bmod p$. We have
+$1\le i<p$ and $i\mid z$, since $i(i+1)\le x$ and hence either
+$i=1$ or $i\in U_x^\circ$. The ordinary row $p^j i$ is present since
+$p^j(p+1)\le x$. It hits $z$ by the two coprime congruences, a
+contradiction.
+
+Consequently any $y\in U_x^\circ\setminus B$ marked at zero completes $B$.
+For any irreducible core $S$ of this enlargement, $y\in S$ and
+\begin{equation}\label{eq:allslots}
+ S=\{y\}\cup\{q^a i:q^a\mid L_S,\ a\ge1,\ q\text{ prime},\ 1\le i<q\}.
+\end{equation}
+Indeed, all rows except $y$ use different slots of $L_S$.
+By \eqref{eq:cost} every one of the $f(L_S)$ slots must be used.
+
+For $d\notin B$ take $y=d$. For $d=p^j i\in B$ take
+$y=p^j(p+1)$, except that for $d=2$ take $y=12$.
+In the usual case $y\le x$. For odd $p$, every prime $q$ of $p+1$
+is smaller than $p$, so every $q^a\mid p+1$ satisfies
+$q^a(q+1)\le(p+1)p$. Also the greatest prime factor of $y$ is $p$
+and its cofactor after removing the full power is too large for
+$B$. For $p=2$ the choice is $3\cdot 2^r$ with $r\ge2$,
+and $3\cdot4\le x$. Its cofactor at 3 is at least 4.
+Thus in all cases $y\in U_x^\circ\setminus B$ and $p^j\mid y$
+in the ordinary-row case. Formula~\eqref{eq:allslots} forces
+$d\in S$. Taking $x=\rho(d)$ proves attainment and the size claim.
+The assertion about the largest modulus follows at once.
+\end{proof}
+\form{In \lname{Shell.Hull}, see \lname{power_cap}, \lname{necessary},
+\lname{one_int}, \lname{completes}, \lname{forced}, \lname{mandatory},
+\lname{extra_in}, \lname{extra_out}, \lname{sufficient},
+\lname{exact_labels}, \lname{attainable}, \lname{first_use},
+\lname{fixed_point} and \lname{stock_iff}.}
+
+This yields an explicit list of short obstructions. For each
+$y\in U_x^\circ\setminus B$ the core just obtained is unique. In
+\eqref{eq:allslots} one may use
+\[
+     L(y)=\lcm(y,1,\ldots,P(y)-1)
+\]
+instead of $L_S$, where $P(y)$ is the greatest prime factor of $y$.
+Indeed all $1\le i<P(y)$ divide $L_S$ by the slots of $P(y)$, so
+$L(y)\mid L_S$. The rows for $L(y)$ together with $y$ still
+cover. In the least missing divisor argument take divisors of $L(y)$.
+Every multiplier $i<q$ with $q\mid L(y)$ divides $L(y)$, and
+$P(y)$ remains its greatest prime factor. Irreducibility then
+forces equality. Thus in a pool comprising ordinary rows and one
+additional label, a single inclusion test decides coverage.
+
+The argument uses the one-hole construction of the kind in
+\cite[Section~2]{martins} and the slot count of Lemma~\ref{le:expand}.
+The fixed-cardinality problem has additional constraints. For instance
+$30=\rho(30)$ is a possible largest modulus but is too small for
+seven rows, as shown in Section~\ref{sec:small}. For another aspect
+of the spectrum, \cite{pollspectrum} treats a sharp upper range
+at fixed cardinality.
+

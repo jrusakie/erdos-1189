@@ -1,0 +1,307 @@
+\section[Implicit evaluation]{Finding the minimum without building the matrix}\label{sec:implicit}
+
+We give an evaluation of the pointwise rule by arithmetic on a
+selected set of rows and columns. It combines matching with linear
+algebra. There is no initial list of supports, exponent vectors,
+period points or assignments. The state bounds below are in terms of
+the pivots found, the possible charges and the number of types of
+labels. Large intermediate spaces are possible.
+
+\subsection{Separation by partial words}
+Work in $D\subseteq V_x$, let $n=|D|$, $L=\lcm D$, and use $q$
+from \eqref{eq:stock}. Fix a hereditary condition on supports.
+The first task is to find a permitted balanced row $e$ with
+$D_w(e)\ne0$, or prove that none exists. The input $w$ has $s$
+nonzero entries with keys $b^1,\ldots,b^s$.
+In some fixed order of $D$ keep, for a partial word on $H$, the vector
+\[
+ \left(\bbone_{\{e|_H=0\}},\
+    \left(\prod_{i\in H}
+        \bbone_{\{b_i^j\le e_i\le b_i^j+1\}}\right)_{1\le j\le s}\right).
+\]
+Its initial value is all ones. Reading a letter acts by a diagonal
+matrix. At the end take the dot product with $(1,-w_{b^1},\ldots,-w_{b^s})$.
+Group partial words by
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item the current charge $\sum_{i\in H}e_iL/i\bmod L$,
+\item the cardinality of the support so far, discarding excess,
+\item the multiset of types of labels used so far.
+\end{enumerate}
+The types must determine permission, also after adjoining any common
+suffix. Here are three choices, each with a direct proof.
+\begin{itemize}
+\item To forbid containing a member of $\calP$, the type of $d$ is
+$\{C\in\calP:d\in C\}$. For each $C$ one can count how many of
+its labels have been used.
+\item For freeness from $\calP$ in the order $\pto$, use
+$\{i\in\bigcup\calP:d\mid i\}$. On the target side of each matching
+the type gives the entire neighbourhood.
+\item To require $S\pto A$, use $\{i\in A:i\mid d\}$. The type
+now gives the neighbourhood on the source side.
+\end{itemize}
+Equal multisets give a type-preserving bijection and hence transport
+all the indicated matchings. Multiplicity matters. At each group
+keep a basis of the vectors, with the original partial word of each
+basis member. Extend these representatives by each possible next
+letter, and repeat.
+
+\begin{lem}[Separation]\label{le:separation}
+At most $s+1$ words need be retained per group. If a violation exists,
+one is found, and a violation of least support size may be required.
+\end{lem}
+\begin{proof}
+A discarded vector is a linear combination of retained ones in its
+group. Under a fixed continuation the same relation holds, and all
+resulting words still agree on the group data. A nonzero value of
+the final linear functional forces a nonzero value on at least one of
+them. Iterate this argument, or inductively maintain equality of the
+spans in every group. The final group records both feasibility of the
+word and support size. Apply the dimension bound.
+\end{proof}
+Two inexpensive filters are sometimes useful. If $J$ is the remaining
+set of coordinates, its possible charges are multiples of
+$L/\lcm J$. The current charge must already be such a multiple. If
+the support budget has been exhausted it must already be zero.
+
+For a sparse combination $u$ of rows we also need the transposed
+question, to find $b$ with $u^{\top}B(\cdot,b)\ne0$. Read
+letters $b_i\in[0,r]$ and test $e_i-1\le b_i\le e_i$ for each stored
+row instead. There is no origin indicator, balance or permission
+test. A nonzero answer already has support inside some stored row.
+The same separation proof works with just one group. In Lean this
+is implemented by reading the positive letters $b_i+1$ at every
+site, so that the original incidence test can be reused.
+\form{\lname{Search.signal}, \lname{retain}, \lname{cheaper},
+\lname{width}, \lname{Profile.aligns}, \lname{transfer_source},
+\lname{transfer_target}, \lname{same}, \lname{correct},
+\lname{Global.reflected} and \lname{column}.}
+
+\subsection{Obtaining the prices by two separation calls}
+Here $B$ has only the permitted balanced rows, and all box columns,
+including harmless zero columns. To solve $Bw=\delta$, keep distinct
+selected rows $H$ and columns $J$ of equal length with invertible
+intersection $B[H,J]$. Let $P$ denote its inverse extended by zeros
+to a map from row space coordinates to column space coordinates.
+Start with empty lists and $P=0$. Keep $w=P\delta$. All selected
+equations hold.
+
+Use Lemma~\ref{le:separation} to find a violated equation $e$.
+If there is none, return $w$. For unit vectors denoted by $[\,\cdot\,]$
+form
+\[
+ u^{\top}=[e]^{\top}(I-BP),\qquad
+ v_b=(I-PB)[b],\qquad
+ y_b=u^{\top}B[b]=[e]^{\top}Bv_b .
+\]
+Only $u$ needs to be constructed at this stage. It is supported in
+$H\cup\{e\}$. Ask the transposed question for one $b$ with $y_b\ne0$.
+If none exists, $u^{\top}B=0$ but
+$u^{\top}\delta=D_w(e)\ne0$, proving inconsistency.
+Otherwise construct just this $v_b$ and set
+\begin{equation}\label{eq:cross}
+    P\leftarrow P+ v_b u^{\top}/y_b,\qquad
+    w\leftarrow w+D_w(e)v_b/y_b .
+\end{equation}
+Adjoin $e,b$ and repeat. The matrix in these formulas is accessed
+only by entries and the two separation calls.
+
+\begin{prop}[Two-sided elimination]\label{pr:cross}
+The procedure gives a solution or a contradictory combination, and
+makes at most $\operatorname{rank} B$ successful updates.
+\end{prop}
+\begin{proof}
+The row $e$ is new. The vector $u^{\top}B$ vanishes on $J$,
+so the column $b$ is new. Also $Bv_b$ vanishes on $H$.
+For any right side $d$ the new operator sends it to a vector
+supported on $J\cup\{b\}$ that still solves the old selected equations
+and corrects the error $u^{\top}d$ on the new one. The new
+square intersection thus has a right inverse and is invertible.
+This proves the invariant, the contradiction test and the bound.
+Equivalently store $P$ as a sum of the pairs in \eqref{eq:cross}.
+No neighbourhood of size $2^n$ needs to be stored or traversed.
+\end{proof}
+The same proof applies to a rectangular list of equality tests on
+a single support with a different right side.
+\form{\lname{Cross.agree}, \lname{direction_at}, \lname{advance},
+\lname{Global.exchange}, \lname{improved}, \lname{inconsistent},
+\lname{test_ok}, \lname{alternative}, \lname{Profile.fit_ok},
+\lname{decision}, \lname{oracle}. The formal invariant uses both
+annihilations and distinct pivot sets directly.}
+
+\subsection{The pointwise rule and its costs}
+Call depth $r$ \emph{adequate} at $(k,x)$ if a certificate of
+Theorem~\ref{th:one} exists at that depth for $V_x$.
+Depth $k+1$ always works. Adequacy passes to lower heights by
+restriction, dropping from the antichain all sets which no longer
+fit. It passes to larger depths by extending $w$ by zero.
+Indeed every new row has a letter at least $r+2$, so all its
+neighbours have a letter greater than $r$.
+
+\begin{thm}[Implicit minimum]\label{th:implicit}
+Use the two scans of Section~\ref{sec:matrix}, with the following
+implementation of each question. Intersect the current pool with
+$V_x^*$, use the appropriate matching type, and apply
+Proposition~\ref{pr:cross} at $r=k+1$. Answer yes exactly upon
+inconsistency. Start at $x=k+1$ and double after a negative box.
+The first returned support is an optimizer. One may substitute any
+adequate depth in each box.
+\end{thm}
+\begin{proof}
+Any permitted winner forces inconsistency at every depth by
+Theorem~\ref{th:one}'s evaluation argument. Conversely, if no
+permitted winner exists, each permitted row belongs to the domain
+of \eqref{eq:one} since permission is hereditary. Restriction of the
+certificate gives a solution, by the zero extension rule. The
+intersection with $V_x^*$ preserves all yes answers. Indeed any
+permitted winner contains an irreducible one which is still
+permitted and survives all cuts. Thus the scans have exactly
+the answers previously proved correct. The height bound and
+termination follow as in Theorem~\ref{th:flags}.
+\end{proof}
+There is a second way to control depth, with literal containment
+in place of matching. Find a minimal inconsistent pool by descending
+deletion, report it and forbid its supersets. Stop at the first
+size $k$ or, for a full catalogue, continue to consistency. Reject
+as inconclusive if a report exceeds $k$, is already forbidden or
+cannot be confirmed by a placement. Inconsistency is upward closed
+in the pool by restriction of solutions. Every permitted true
+winner forces inconsistency. Hence a confirmed report is irreducible
+by minimality and has least possible height among permitted winners
+by the first-difference argument. With only smaller reports
+forbidden it follows that the first confirmed degree $k$ is optimal
+if \emph{all} earlier reports were confirmed. In catalogue mode
+successful completion gives \eqref{eq:one}. Conversely at an
+adequate depth the true positive answers are automatic by the same
+argument as in Theorem~\ref{th:implicit}. This gives an exact
+test of adequacy. Failure to find a placement with an incomplete
+decoder alone does not disprove adequacy.
+\form{\lname{Global.enough}, \lname{forces}, \lname{oracle},
+\lname{smaller}, \lname{deeper}, \lname{at_depth}, \lname{print},
+\lname{read}, \lname{returns}, \lname{Profile.feasible_iff},
+\lname{agrees}, \lname{rounds}, \lname{equivalence} and \lname{returns}.}
+
+\paragraph{Accounting.}
+If the multiplicities of the distinct label types in $D$ are
+$n_1,\ldots,n_t$, put $H_*=\prod_j(1+n_j)\le2^n$. There are at most
+$G=(k+1)LH_*$ groups at a layer, often many fewer. If the elimination
+uses $a$ pivots, each pass extends at most $(a+2)G$ representatives
+by at most $r+2$ letters per site. The bound also covers the
+transposed pass with room to spare. A transition updates the charge,
+support, type counts and a vector of length at most $a+2$. Elementary
+echelon reduction costs $O((a+2)^2)$ field operations per attempted
+vector. At most $a+1$ pairs of passes are used. With explicit pivot
+matrices, a bound for one question is thus
+\[
+ O\big((n+1)(r+2)G(a+2)^4\big)
+\]
+field operations plus polynomial work in $x,k,r,\log L$ and the
+length of the permission list per elementary step, including
+the final matching tests. One can use balanced dictionaries on
+the actual groups. Apart from labels and this list, two layers
+of $G$ bases and representatives and $O((a+1)^2)$ pivot data
+suffice, with each word stored in $O(n\log(r+2))$ bits.
+We have $a\le(r+1)^n$ even without using independence. There are
+at most $1+2|U_x|$ questions per learning round and only one
+round more than the number of short generators learned.
+This quantifies the possible savings and also their limits.
+A pivot or type bound by a polynomial in $k$ is not known here.
+No use of the whole balanced matrix, of its diagonal blocks,
+or of a list of winning or losing supports enters the rule.
+
+\subsection{Two short answers to the negative questions}
+A verifier can skip the search entirely. Write $\mathcal Z_r(D,Q,w)$
+for vanishing of $D_w$ on all balanced rows in $D$ with support size
+at most $k$ satisfying $Q$. This takes one separation pass. Write
+$F_{\calP}(S)$ for freeness from $\calP$ in the matching order.
+
+\begin{thm}[Two vectors]\label{th:vouchers}
+For $k\ge5$, $x=m(k)$ if and only if there are a marked winner
+$A\subseteq V_x^*$ of size $k$ and maximum $x$, a collection
+$\calP$ of marked winners of smaller size and vectors $v,w$
+over $\mathbb F_q$ such that
+\begin{equation}\label{eq:two}
+  \mathcal Z_r(A,\, |S|<k,\,v),\qquad
+  \mathcal Z_r(V_{x-1}^*,\, F_{\calP},\, w).
+\end{equation}
+One can take $r=k+1$. At \emph{any} depth the two checks suffice.
+\end{thm}
+\begin{proof}
+Any proper winning subset of $A$ contradicts the first check.
+Every irreducible $k$-set of height below $x$ survives in the
+second pool and must be free by Lemma~\ref{le:transport}. It
+would contradict the second check. Conversely, use an optimizer
+and take the short generators of the earlier box. No smaller
+winner is free and hence a free winner of size $k$ there would
+itself be irreducible. Thus neither test permits a winner. Apply
+Proposition~\ref{pr:cross} at full depth. More generally adequacy
+at $(k,x)$ suffices for both applications.
+\end{proof}
+
+\begin{eg}\label{eg:two}
+For $k=6$, $x=24$, work modulo seven, at $r=1$. The positive
+supports and marks are
+\[
+\begin{array}{c|c}
+ A=(2,3,4,6,8,24)&(1,1,2,2,4,0)\\
+ C=(2,3,4,6,12)&(1,1,2,2,0).
+\end{array}
+\]
+Take $\calP=\{C\}$. The second pool is $C$ itself. Give vectors
+by their generating polynomials $\sum_b w_b X^b$,
+\[
+ v=(1-X_3)(1-X_8+X_4X_8),\qquad w=1-X_2 X_6 .
+\]
+These have just six and two nonzero entries. The checks can be made
+by multiplying by $\prod_{i\in D}(1+X_i)$ and reading the balanced
+coefficients permitted in \eqref{eq:two}. For example the second
+test keeps only proper supports, since $C$ can match into itself
+and cannot match into fewer labels. The implementation in
+\lname{verify_cross.py} uses independent spaces of partial words,
+tracking for each $C$ the subsets of $C$ matchable into the labels
+seen so far. Adjoining one label allows at most one new match in
+each old matching. This gives another way of deciding freeness.
+The pair also forms a positive and negative regression in
+\lname{checks/Trials.lean}. Removing $C$ from the list of
+prohibitions invalidates the second check.
+\end{eg}
+\form{\lname{Profile.clears}, \lname{clear_iff}, \lname{rejects},
+\lname{produces}, \lname{verify}, \lname{necessary}, \lname{exact_pair}.
+The numerical evaluation in the example is an executable test.
+There is also a separate proof of $m(6)=24$ in
+\lname{Pattern.exact_six}.}
+
+\subsection{A tempting restriction on the corrections}
+An intermediate version is useful when carrying a vector from
+height to height. Start at height zero with $w=0$, $\calP=\varnothing$.
+Find a violation of \eqref{eq:one} of least support size.
+For its support $S$, try to correct \emph{all} rows of exact support
+$S$, using only columns of support exactly $S$. Use the same
+two-sided elimination with these restrictions. If this fails, report
+$S$ and forbid its supersets. At absence of violations pass to the
+next height carrying the whole state.
+
+At each step $S$ is new. Indeed as soon as a support has been
+processed there is no remaining violation on any of its subsets.
+This invariant persists. A correction can affect only supersets of
+the new support, which cannot lie inside any old processed support.
+A new prohibition can only remove violations. The same invariant
+survives an increase of height. Thus there are at most $2^{|V_x|}$
+correction steps through height $x$, and the reports form an
+antichain. At $r=k+1$ an unsuccessful correction implies a true
+winner by block independence. Conversely, if all reports are
+confirmed at any depth, the final vector and Theorem~\ref{th:one}
+certify the result.
+
+One cannot assume that this restriction works at \emph{every}
+adequate depth. At $k=5,x=12,r=1$ the implementation first assigns
+$w_0=1$. Before $\{2,3,6\}$ is encountered the prices on its
+nonempty proper supports are zero. The rows $111$ and $222$ would
+require the one new price to be both $-1$ and $0$. The triple is
+reported, although it loses. A global solution exists at this very
+depth. For $D_{12}=\{2,3,4,6,12\}$ forbid the full support and use
+$1-X_2X_6$ as in Example~\ref{eg:two}. Reopening smaller supports
+in \eqref{eq:cross} is therefore a substantive change.
+\form{\lname{Adaptive.guard}, \lname{new_set}, \lname{next},
+\lname{drive_ok}, \lname{Cross.agrees}, \lname{sparse},
+\lname{rounds}, \lname{threshold}, \lname{exact_at} and \lname{returns}.
+The small-depth comparison is checked in \lname{checks/Trials.lean}.}

@@ -1,0 +1,158 @@
+\section[Three projections]{Constructing an indicator by three projections}\label{sec:signal}
+The previous rank formula has a column for each set under
+consideration. Here we give a way to construct the answer by
+operations on programs. It does not need those columns.
+The cost parameter will be the number of orthogonal directions
+generated, together with the program sizes. Neither parameter is
+assumed small.
+
+\subsection{Local equations for a whole box}
+Use the pool $U$ at height $x$, the notation of
+Appendix~\ref{sec:matrix} and the full exponent boxes. Write
+\[
+  E_r=\{0,\ldots,r+1\}^U,\qquad T_r=\{0,\ldots,r\}^U,\qquad
+  K_r(e,b)=[b_i\le e_i\le b_i+1\text{ for all }i].
+\]
+The matrix $K_r$ has row set $E_r$ and column set $T_r$.
+It is a tensor product and has no balance restriction. Put
+\[
+  J_r=\{0,\ldots,k(r+1)\},\qquad \Delta_j(e)=W(e)-jL,\qquad
+  f_S(e)=[\supp e\subseteq S].
+\]
+If $|S|\le k$ and $f_S(e)=1$ in $E_r$, every balanced $e$ has
+$\Delta_j(e)=0$ for one $j\in J_r$.
+
+Supply rational programs $F_j(S,e)$ on $E_k$ for $j\in J_k$,
+$V(S,b)$ on $T_r$, $G_j(S,e)$ on $E_r$ for $j\in J_r$, and $h(S)$.
+Throughout, $S$ denotes the sites selected by the mask bits.
+For every $S$ of size at most $k$ impose the following identities.
+Write $F=f_S\sum_{j\in J_k}F_j$ and $a(S)=F(S,0)$. The mask
+argument is suppressed in matrix products.
+\begin{align}
+  f_S\Delta_j F_j&=0\quad(j\in J_k),\qquad K_k^\top F=0,
+                 \label{eq:yes}\\
+  f_S\big((1-a(S))\delta-K_r V-\Delta_jG_j\big)&=0
+                       \quad(j\in J_r),\label{eq:no}\\
+  d(S)&=\sum_{i\in S}a(S-i),\quad b(S)=a(S)-d(S)h(S),\qquad
+                     d(S)b(S)=0.\label{eq:signaldrop}
+\end{align}
+Here $\delta(e)=[e=0]$. Products of functions with matching arguments
+are pointwise.
+
+\begin{prop}\label{pr:indicator}
+These equations certify $a(S)=[\cov(S)]$ and $b(S)=[\irr(S)]$
+simultaneously for all $|S|\le k$. There are solutions for $r=k$.
+\end{prop}
+\begin{proof}[Proof of soundness]
+The first equations give a left null vector supported on balanced
+rows in $S$. On a losing set the column lemma forces it to vanish.
+On a winner, restrict the second equations to balanced rows, taking
+the appropriate $j$ on each. Columns with exponents outside $S$
+vanish there. Evaluation on a covering placement on $S$ annihilates
+all the remaining columns and takes value one at the origin.
+Hence $1-a(S)=0$. These are exact rational equalities, so $d(S)$
+is zero exactly when every deletion loses. Equation~\eqref{eq:signaldrop}
+now gives the desired bit.
+\end{proof}
+As in Appendix~\ref{sec:tape}, one can check the equations on
+the entire domain by testing whether programs vanish. The size
+restriction on $S$ uses a counter. The filter $f_S$ is local,
+$\Delta_j$ is a sum of local quantities and applying $K_r$ or its
+transpose sums transitions with a fixed local stencil. Thus each
+residual has a program of polynomial size in $x,k,r$ and the supplied
+description. Build a basis of reachable rows and test against the
+final column. This checks all masks without evaluating each one
+separately. As usual the size of a certificate and the cost of
+\emph{finding} one are separate questions.
+\form{\lname{Register.test_iff}, \lname{Indicator.tests},
+\lname{measured}, \lname{safe_iff}, \lname{exact}, \lname{at_degree},
+\lname{recover}. The parameter $r$ in the negative identities may be
+smaller than $k$ if the tests actually pass.}
+
+\subsection{A rational projection procedure}
+For a symmetric rational operator $A$ and input vector $c$ we need
+a splitting
+\[
+                   c=R+A Y,\qquad AR=0 .
+\]
+Start at $R=c$, $Y=0$ and keep a list of vectors $z$ with nonzero
+pairwise orthogonal images $Az$. While $AR$ has nonzero squared
+norm, set $y=AR$ and subtract from it each earlier $z$ times
+$\langle Ay,Az\rangle/\langle Az,Az\rangle$, updating $y$ at
+each step. Then put
+\[
+   t=\frac{\langle R,Ay\rangle}{\langle Ay,Ay\rangle},
+       \quad R\leftarrow R-tAy,\quad Y\leftarrow Y+t y
+\]
+and add $y$ to the list. The residual stays orthogonal to the
+images on the list. Therefore the numerator before the update
+is unchanged by orthogonalization and equals $\|AR\|^2>0$.
+This also proves the denominator nonzero. The invariant
+$c=R+AY$ is immediate. The nonzero orthogonal directions bound
+the number of iterations by the ambient dimension. This is a
+Krylov calculation with $A^2$ using just linear combinations,
+operator applications and dot products. The latter use a contraction
+of the pointwise product with a sum over letters at every site.
+In particular the procedure needs no oracle to supply a pivot word.
+\form{\lname{Krylov.Scheme.go}, \lname{project}, \lname{Model.split}.}
+
+\subsection{Construction and short evaluation}
+Use $r=k$, $K=K_k$ and $D=\prod_{j\in J_k}\Delta_j$. Our first
+operator is block diagonal in $S$. On exponent coordinates use
+\[
+        A_S=\operatorname{diag}(1-f_S+D^2)+KK^\top .
+\]
+Take the projection on \emph{all} masks together, with input $\delta$
+in each block. This gives
+$\delta=R+A_SY$ and $A_SR=0$ in every block. The quadratic form
+is a sum of nonnegative terms, so $R$ is supported on allowed,
+balanced rows and $K^\top R=0$. Moreover
+\[
+             q(S)=R(S,0)=\langle R,\delta\rangle=\|R\|^2
+\]
+in that block. Our second operator is multiplication on mask words
+by $q$. Split the constant one to get
+\[
+                    1=z+q\mu,\qquad qz=0.
+\]
+It follows that $zR=0$. With $D_j=\prod_{\ell\in J_k\setminus\{j\}}
+\Delta_\ell$, take
+\[
+    F_j=\frac{\mu D_j R}{\prod_{\ell\in J_k\setminus\{j\}}\big((j-\ell)L\big)},\qquad
+    V=zK^\top Y,\qquad G_j=zD D_jY .
+\]
+Interpolation at
+the distinct levels gives $F=\mu R$ and $a=1-z$. Thus
+\eqref{eq:yes} holds. At rows with $f_S=1$, multiply the first
+splitting by $z$ and use $zR=0$. This gives
+$(1-a)\delta-KV=zD^2Y=\Delta_jG_j$ as required.
+Finally the third operator is multiplication by $d$ from
+\eqref{eq:signaldrop}. Split $a=b+d h$ with $db=0$. This proves
+existence in Proposition~\ref{pr:indicator}.
+
+For evaluation only $q$, $a=1-z$ and the last residual $b$ are
+needed. The arrays $F_j,V,G_j$ need never be output. Contract
+$b$ with a degree counter as in Appendix~\ref{sec:orbit}. Positive
+count, omission in descending order and the first successful box
+give the minimum and a minimizing set, with the same argument
+excluding every smaller competitor. The jumps and the count at
+the global ceiling have the interpretation in
+Appendix~\ref{sec:gap}.
+\form{In \lname{Synthesis}, see \lname{action}, \lname{split},
+\lname{normalized_at}, \lname{satisfies}, \lname{builds},
+\lname{accepts}, \lname{read}, \lname{measure}, \lname{threshold},
+\lname{through}, \lname{population}, \lname{attained} and
+\lname{returns}.}
+
+For cost accounting, a polynomial of degree $a$ in $W(e)$ can be
+evaluated with $a+1$ coordinates storing the powers up to $a$ of
+a running sum, by the binomial theorem. In particular $D$ needs
+no register of length $L$. The first projection nevertheless allows
+up to $2^n(k+2)^n$ directions, $n=|U|$, and the other two allow up to
+$2^n$ each. Without reduction even a sequence of compositions of
+small programs can produce very large intermediate programs.
+With the basis reduction of Section~\ref{sec:pivot} one must still
+charge every application, every orthogonalization and the bit sizes
+of all rational data. The verified statement is exactness and
+termination. There is no uniform improvement of Theorem~\ref{th:cost}
+claimed for this route.

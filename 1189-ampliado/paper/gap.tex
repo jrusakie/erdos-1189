@@ -1,0 +1,51 @@
+\section[Counting by ranks]{Counting once per spoiled set}\label{sec:gap}
+Here is a version of the exponent rule of Appendix~\ref{sec:matrix}
+which gives the multiplicity at each height using four ranks.
+Put $m=\max(k,x-2)$, $r=m+1$ and $U=U_x$, or take any subset of
+the pool. For $k\ge1$ put
+\[
+  B=B_r(U,k),\qquad G=\bigoplus_{i\in U} B_r(U,k-1).
+\]
+For each $S\subseteq U$ of size $k$, take a column in $J$ equal to
+the unit at the row
+$a(S)_i=i[i\in S]$. Take a column in $H$ whose $i$-th block is
+the unit at $a(S-i)$ for $i\in S$, zero for $i\notin S$.
+These rows exist since $i\le m+2$ and $W(a(T))=L|T|$.
+Denote rational rank by $\rho$.
+
+\begin{prop}\label{pr:gap}
+The number of irreducibles of size $k$ contained in $U$ is
+\[
+             \rho[\,B\mid J\,]-\rho(B)
+             -\rho[\,G\mid H\,]+\rho(G).
+\]
+\end{prop}
+\begin{proof}
+If $S$ loses, its unit column lies in the span of $B$. Otherwise
+there is a left null vector nonzero at $a(S)$. In testing columns of
+support $S$, the only possible contributing rows have support $S$,
+since the budget is $k$. Such a vector is impossible by the shifted
+independence argument in Lemma~\ref{le:block}, with $m\ge k$.
+For a winning $S$, evaluation at a covering placement, zero outside
+$S$, annihilates $B$, is nonzero at $a(S)$ and vanishes at all
+the other anchors of size $k$. Thus these winning columns are
+independent modulo the span of $B$. The same argument applies at
+degree $k-1$, including degree zero.
+
+In the second difference every set whose deletions all lose gives
+a column already in the span of $G$. For each other set $S$, take
+one winning deletion $S-i$ and use its evaluation solely in block
+$i$. It detects this column and no other, since adjoining $i$ to
+the detected support recovers $S$. This counts a spoiled set
+\emph{once}, regardless of how many deletions win. All spoiled sets
+are winners by extension. Subtraction proves the claim.
+\end{proof}
+\form{\lname{RankGap.number}, \lname{unwanted}, \lname{dimension},
+\lname{balance}, \lname{exact_count}, \lname{measured},
+\lname{through}, \lname{all}, \lname{returns}.}
+For the full pool the first positive count gives $m(k)$ for $k\ge5$
+and successive differences give the multiplicities of the possible
+largest labels. The matrices are generally large. Even just generating
+the columns of $J$ in this description visits every $k$-subset of
+the pool. This is a rank identity, with no speed claim for computing
+the minimum.

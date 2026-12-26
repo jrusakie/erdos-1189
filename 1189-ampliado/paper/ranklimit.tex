@@ -1,0 +1,213 @@
+\section[Large cut ranks]{A limitation of direct rank compression}\label{sec:ranklimit}
+
+Small widths in a worked example do not resolve the complexity
+question. This appendix gives a quantitative obstruction, including
+the intermediate space of a product. It concerns a fixed order on
+\emph{marked} sites before the irreducibility test.
+
+\begin{thm}\label{th:ranklimit}
+There are a constant $C$ and arbitrarily large budgets $K$ with
+boxes $x\le CK$ such that in increasing label order, at one cut,
+the placement indicator on the reduced pool has rank at least
+\[
+        \exp\big((12/49-o(1))K\log K\big).
+\]
+The same bound holds just before a shift product in
+\eqref{eq:shifts}, and the dimension of the reachable prefix span
+of that product before reduction from the right is at least
+\[
+        \exp\big((16/49-o(1))K\log K\big).
+\]
+These assertions hold over every field.
+\end{thm}
+
+\subsection{Forcing equality of permutations}
+Take $m$ a power of two. Use $m$ coordinates $X_h$ with at least
+$2m$ letters each, indexed by $0\le h<m$, and one coordinate $B_j$
+per bit of a number below $m$. Use fixed unary rows to cover
+the letters outside $[0,2m)$ on $X_h$ and outside $\{0,1\}$ on
+$B_j$. For every $h,j$ cover all pairs
+\[
+                (u,1-\operatorname{bit}_j(u\bmod m)),\quad 0\le u<2m .
+\]
+Thus the surviving words are exactly
+$X_h=a+m e_h$ with a common $0\le a<m$, arbitrary
+$e_h\in\{0,1\}$, and the corresponding bits.
+
+Use a covering placement of a critical plan on separate coordinates.
+For each of a collection of its rows $s$, remove the row and
+incorporate its prescription in two rows for each $h$, both also
+reading $X_h$. The left row prescribes $\pi_s(h)$, the right row
+$m+\tau_s(h)$, for permutations $\pi_s,\tau_s$. If they agree,
+the common preimage of $a$ covers both orientations. Otherwise
+choose $a$ with different preimages. Set the orientation of its
+left preimage to one and of its right preimage to zero. This evades
+every replacement for $s$. Take a private word of $s$ on the old
+coordinates, which exists by criticality. No other old prescription
+is active there.
+
+Consequently, sharing one set of new coordinates among any number
+of replaced rows, the placement covers exactly when every comparison
+agrees. We may also use several levels, with separate coordinates
+between levels. In case of failure extend by arbitrary surviving
+words in the other levels. If each left prescription is before the
+cut and each right prescription after it, the cut matrix contains
+an identity of order $\prod_s m_s!$, where $m_s$ is the size used
+for $s$. The supports in this argument need not be irreducible.
+
+\subsection{Labels of linear height}
+Let $n=32^u$ with $u$ large, $N=\lcm(1,\ldots,n)$. We first give a
+uniform supply fact. There is a fixed positive integer $A$ such that
+for every $1\le D\le n^{200}$ there are at least $2D$ divisors of $N$
+at most $AD$. For $D\le\sqrt n$ this is immediate. Otherwise write
+$D=n^s$ and put $r=\floor{4s}$, so $2\le r\le800$. Split
+\[
+                    ((s-1/8)/r,(s-1/16)/r]
+\]
+into $r$ equal subintervals. Each lies in $[3/16,3/8]$ and has
+length at least $1/(16\cdot800^2)$. In each interval the sum of
+$1/p$ over primes with $\log_n p$ there is at least some uniform
+$c>0$. Indeed it contains $\gg u$ complete intervals of exponents
+$(j/u,(j+1)/u]$, each contributing at least $1/(32(j+1))$
+by the proof of Lemma~\ref{le:bands}.
+
+Choose one such prime in each subinterval and form their product
+$P$. Then $D/n^{1/8}<P\le D/n^{1/16}$. Use all
+$Pi$ with $1\le i\le AD/P$. For large $n$, $i<An^{1/8}$ is
+smaller than each chosen prime. The products divide $N$ and the
+chosen primes can be recovered, giving distinct divisors. There
+are at least $AD c^r/2$ of them. A fixed sufficiently large $A$
+works for every $r$ in range.
+
+Take the product plan of Section~\ref{sec:linear} at scale $n$
+before the rectangular substitution, with the largest allowed
+weights $d_i,e_j$. Put $V_{ij}=u_i v_j$ for the volumes of the
+cross types and $q_{ij}=d_i e_j$ for their quotas. Then
+\[
+ n^{142}<V_{ij}\le n^{144},\qquad
+ n^{200}/4\le q_{ij}V_{ij}\le n^{200},\qquad
+                  Q=\sum_{ij}q_{ij}=\Theta(n^{200}).
+\]
+For the lower bound on $Q$ use \eqref{eq:bands} and the discarded
+leaf estimate there. For the upper bound each band has
+$\sum_{n^a<p\le n^{a+1}}1/p=O(1)$ by partial summation from
+$\pi(t)=O(t/\log t)$. Thus each sum of weights is $O(n^{100})$.
+Keep the internal rows and replace only the cross rows.
+
+Use levels $r=192u,\ldots,193u-1$, with $P_r=32^r$. For $m_r$
+take the largest power of two at most $P_r/(4(r+1))$, allowing
+a doubling at any subset of the levels. Use distinct prime sizes
+from $(P_r,32P_r]$ for the $X_h$ at level $r$. There are enough
+by Lemma~\ref{le:bands}'s prime interval estimate. Use distinct
+primes from $(n^2,n^3]$ for all $O((\log n)^2)$ bit coordinates.
+All these primes are different from those of the product plan.
+
+For $r>192u$ assign $q_{ijr}=\floor{q_{ij} n^{192}/P_r}$ copies of
+type $ij$ to level $r$. Assign the rest to the first level. This
+is possible since the later proportions sum to less than $1/31$.
+We have $q_{ijr}\asymp q_{ij} n^{192}/P_r$ uniformly, as
+$q_{ij}\ge n^{56}/4$. The number of positions with multiplicity is
+\[
+             S=\sum_r m_r\sum_{ij}q_{ijr}=\Theta(n^{392}).
+\]
+Each of the $u$ levels contributes $\Theta(n^{392}/u)$. The unary
+and binary rows imposing the bit conditions cost at most
+$O(n^{386}(\log n)^2)=o(S)$ rows. The internal and lower rows
+also cost $o(S)$. The two-sided comparison has $K_1=2S+o(S)$ rows.
+
+Use the bottom construction $B_n$ of Lemma~\ref{le:low}, with its
+fixed marks leaving just zero modulo $N$. Label each upper prescription
+by $tV$ where $V$ is the product of its coordinate sizes and $t\mid N$.
+Choose mark zero on $t$. Distinct supports have different prime
+factors above $n$, and distinct copies on one support receive different
+$t$. The comparison thus takes place exactly at the lower gap.
+
+Set $Y=n^{392}$, put the cut after $T=256AY$ and take $x=A(T+32Y)$.
+For a new position at level $r$ in type $ij$ with alphabet size $w$
+put $V=V_{ij}w$, $q=q_{ijr}$. We have $qV\le32Y$. Use the supply
+fact with $D=q$ for up to $2q$ left rows, all below $T$.
+For the right rows use $D=\floor{T/V}+q=O(n^{58})$ and discard
+the factors $\le T/V$. At least $q$ remain and $tV\le x$.
+The fixed bit rows have volume at most $n^{196}$ and multiplicity
+at most $n^{193}$, so can be put below $T$. The internal rows
+satisfy the smaller bounds in Section~\ref{sec:linear}.
+
+All labels survive the preliminary reductions. In fact the set of
+labels in $[2,x]$ whose maximal prime powers are at most $B=n^{195}$
+is stable. For $p^j\le B$ it contains the $p$ multiples $p^j i$
+with $i=1,\ldots,p-1,p+1$. Here $p+1\le B$ since $B$ is even,
+$p\nmid i$, and $B^2\le x$. All these primes are below the budget.
+Every label just constructed belongs to this stable set.
+
+Fix the unused sites at zero. Since $\log m_r\ge
+192\log n-O(\log\log n)$, the identity submatrix has logarithmic
+order at least
+\[
+             (192-o(1))S\log n
+            =(12/49-o(1))K_1\log K_1
+\]
+by $\log(m!)\ge m\log m-m$. This proves the first assertion for
+these sizes.
+
+\subsection{The larger intermediate span}
+Use two left rows per position with permutations $\pi_s,\sigma_s$
+and one right row with permutation $\tau_s$. The budget is now
+$K_2=3S+o(S)$. The condition for this comparison becomes
+\[
+             \tau_s(h)\in\{\pi_s(h),\sigma_s(h)\}
+                         \quad\text{for every }h .
+\]
+Indeed if this fails at $h$, take $a=\tau_s(h)$, give $h$
+orientation zero and give all others orientation one.
+For sufficiency use $h=\tau_s^{-1}(a)$.
+
+Restrict to unordered pairs $\{\pi,\sigma\}$ for which
+$\pi^{-1}\sigma$ is an $m$-cycle, writing each pair in a fixed order.
+The union of the two matchings is a single even cycle and its only
+perfect matchings are the two alternating ones. Thus the vector of
+scores of a chosen prefix against the chosen suffixes is
+\[
+                v=\bigotimes_s(e_{\pi_s}+e_{\sigma_s}).
+\]
+There are $m!(m-1)!/2$ choices per comparison.
+
+Let $P$ be the greatest prime of the reduced pool's period.
+The stable set above gives $P>n^{194}$ by Chebyshev, so no active
+label just used is divisible by $P$. At the start of the final
+prime stage in increasing order we are testing the multiples of
+$P$. They visit every class modulo the active period. The first
+shift is by one, so both factors are the full coverage test when
+restricted to our words. This also establishes the earlier rank
+bound at this stage for the first example.
+
+Pairing each factor's prefix with the chosen suffixes maps its state
+linearly to $v$. The corresponding tensor states thus map linearly
+to $v\otimes v$. In one comparison an off-diagonal coordinate
+$(\pi,\sigma)$ detects precisely that unordered pair. Taking such
+coordinates jointly proves independence even in characteristic two.
+The logarithm of the required dimension is at least
+\[
+ \sum_r\sum_{ij} q_{ijr}\log\big(m_r!(m_r-1)!/2\big)
+       \ \ge\ (16/49-o(1))K_2\log K_2 .
+\]
+
+To get both bounds at the same budget, start with the second
+construction with no doublings. For the first, double $m_r$ at
+successive levels until their original contributions sum to at
+least $S/2$. Each contributes $O(S/u)$, so the first construction
+now has $3S+o(S)$ rows as well. Choose $K$ equal to the larger
+size. The two masks may differ and use different fixed marks.
+The height, cut and stable-set arguments work for both. This
+proves Theorem~\ref{th:ranklimit}.
+
+\paragraph{Interpretation.}
+If a rectangular elimination uses $R$ pivot rows and scans all
+$W^2$ coordinates for each pair of rows, its $R^2 W^2$ work can
+reach $\exp((56/49-o(1))K\log K)$ or more in these boxes. Thus
+neither such a dense procedure nor a bare appeal to the generic
+$W^6$ estimate can prove the unconditional savings claimed for
+the other algorithms. This says nothing comparable about the
+running time of sparse pivots, a different order or an algorithm
+which bypasses the marked program. There is no claim that these
+particular boxes must occur on the doubling path for $m(K)$.
+The rank examples are proved on paper.

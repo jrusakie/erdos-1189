@@ -1,0 +1,137 @@
+\section[Scope and verification]{Scope, provenance and local verification}\label{sec:trust}
+
+\subsection{Comparison with earlier work}
+Erd\H os asks for extrema \cite[p.~95]{erdos}. The statement used here
+gives exact answers by finite rules. It does not stipulate a closed
+elementary expression or a polynomial running time. Whether a reviewer
+considers the structural characterization and its cost sufficient for the
+informal word \emph{determine} is a separate judgement.
+
+The earlier submission \cite{prior,review} used the factorial-period
+identity for the minimum. The review reported its own reproduction
+of four small rows and inspection of historical CI conclusions. It did
+not report rebuilding the Lean project or checking the proposed
+refinements. This revision determines the exact pool by
+factorization in Theorem~\ref{th:price}. Its main pointwise rule
+in Section~\ref{sec:route} is independent of the generator and
+matching formula of Theorem~\ref{th:minimax}, used in the formal
+answer slot. The two give the same minimum. Theorem~\ref{th:sieved}
+counts the calls even against stable winning sets and
+Proposition~\ref{pr:rapid} justifies a short evaluation for the
+first drop. Proposition~\ref{pr:pruned} reuses deletion flags and
+sharpens the estimate on failed scans. Theorems~\ref{th:density} and~\ref{th:fixed} link
+the leading constant to the numbers of matching calls, list tests
+and partial supports for the matching variant. For its executable
+version see Proposition~\ref{pr:gc}. The nested subspaces of Theorem~\ref{th:twospaces} provide a
+separate solution. Theorems~\ref{th:signed},
+\ref{th:flags} and \ref{th:read} supply independently usable
+certificates, a simultaneous rank criterion and recovery of actual
+marks. The paper also gives the
+one-sided learning and two-sided certificates of Section~\ref{sec:hunt},
+the direct evaluator and dual in Section~\ref{sec:direct},
+the polynomial-space evaluation of Section~\ref{sec:stream},
+the simultaneous evaluator of Section~\ref{sec:templates},
+the endpoint test of Theorem~\ref{th:lock} and the linear construction
+of Theorem~\ref{th:linear}. These are distinct from the numerical
+tables in \cite{prior}. No extrapolation from such tables is used.
+
+The leading logarithmic estimate, sharp maximum and order of reciprocal
+growth have previous treatments or claims
+\cite{pick,wijaya,ozturk,pollspectrum,leung}. Sun gives the divisor
+family \cite{sun}. In particular \cite{pollrec} already reports the
+drop from eight to nine, and gives a construction of height at most
+$(1+o(1))k\log k$ with a more precise reciprocal lower estimate.
+See also \cite{ben} for the distinction between minimal placements
+and irreducible supports and \cite{pollsparse} for bounds involving
+the structure of the labels. We claim no priority. Results for
+minimal systems with a fixed choice of marks, such as \cite{bbmst},
+require care in their application here.
+
+\subsection{What the formal layer certifies}
+The Lean 4.34.1 project has a closed bridge to the supplied source of
+\cite{fc}. Its four main conclusions are
+\lname{Pinned1189.erdos_1189.parts.i} through \lname{parts.iv}.
+It also supplies the three named variants. The implementation uses
+a renamed namespace, direct Mathlib imports, and proofs and values for
+the open slots. The bridge checks the definitions by reflexivity,
+including the reciprocal sum, the count and the set of largest moduli.
+Separate equalities expose the actual answer functions. A second,
+isolated Lean 4.36.0 project checks the definitions and statement
+types against the upstream module, abstracting its two open answer
+functions. The upstream module with its open proofs is outside the proof
+project. This is a source comparison plus two sets of checks in their
+respective environments, with no transfer of compiled objects between
+Lean versions.
+
+The local verification procedure checks a pinned inventory of public
+declarations, the full local inventory including generated helpers,
+the standard kernel replay on the project modules and a fresh replay
+of the dependencies reachable from the pinned roots. It rejects
+logical dependencies on postulates other than \lname{propext},
+\lname{Classical.choice} and \lname{Quot.sound}. It checks the graph in
+both directions and separately checks an export with Nanoda, a different
+kernel implementation \cite{export,nanoda}. The export check relies on
+the translation and its input data. Negative controls include mismatched
+definitions, a missing extremum condition and type and argument
+mutations of the principal proof. See the accompanying verification
+guide for versions, exact checks, assumptions and results.
+
+The formal layer covers the pointwise rules and their agreement,
+the bounded-degree and spectral criteria, the exact catalogue and its size comparison, the two-group construction and adjustment for all sufficiently large
+sizes, both order estimates, the finite state and placement bounds
+and the four filled statements. It proves the exact entry height,
+the discrete construction implying the leading constant, the necessary
+density for every optimizer and the relative call bounds including
+failures. For Theorem~\ref{th:fixed} it covers the joint charge for
+matchings and scans, the uniform support estimate and the logarithmic
+saving in visits to marks. It proves Theorem~\ref{th:sieved}
+and Propositions~\ref{pr:rapid} and~\ref{pr:pruned}, including equality
+of charges for the shortcut and monotonicity for the additional pruning.
+The extensions in Corollary~\ref{co:sieved} and
+Propositions~\ref{pr:rounds} and~\ref{pr:slow} are paper proofs.
+The further assertions on uniqueness in
+Section~\ref{sec:hull} and the shortcut for the older optimization
+procedure of Section~\ref{sec:rare} are paper arguments. It includes the contraction equivalence in
+Appendix~\ref{sec:peel} and both refined estimates in
+Appendix~\ref{sec:second}. The formal area is a finite sum. Its
+description by an integral and the ancillary real-variable comparison
+\eqref{eq:J} are explained on paper. The transition-cost analysis and
+the Python implementation are separate from the formal proof. A matching implementation
+or a checker having no detected errors is no substitute for reviewing
+the statement and its interpretation.
+
+\subsection{Authorship and assistance}
+The earlier manuscript was released by Juan Rusakiewicz Serna with
+assistance from OpenAI Codex \cite{prior}. He specified the goals of
+this revision and supplied the earlier development and subsequent
+research notes. These included the two-group construction and finite
+proofs about selectors and avoiding pairs. OpenAI Codex (GPT-6)
+worked on the mathematics, the alternative exact rules, the
+simplified size adjustment, proof audits, Lean and Python code and
+writing of this revision. Codex subagents assisted with independent
+mathematical and formal reviews and with the analysis of costs and
+limitations. For the leading constant they also formalized the
+supply of prime bands, the criticality of the product plan, the
+lower multipliers and auxiliary labels, and parts of the limiting
+argument. The main agent developed the construction and integrated
+the arguments, including the uniform incidence estimates, realization,
+control counts and adjustment to every size. The subagents also
+contributed proofs for the fixed-list scan, its filters, and the
+counts of matching calls, supports and placements. The executable
+Lean version combines their point and interval recursions with
+the main agent's generators, two-zone scan and refinement proofs.
+For the sieve the subagents contributed the layer and projection
+estimates, pivot filter, digit reduction, gap counter and the
+tail estimate with arbitrary polynomial weight. Reviews by
+subagents led to the refinements of Section~\ref{sec:slow}.
+The principal agent designed the recursion, proved the combined
+bounds and the pruning result, integrated the short evaluation
+and wrote the independent
+arithmetic reader. These assistants share
+the model family. This assessment should
+not be counted as external peer review. The counting formalization adapts \cite{wijaya},
+including the upper bound attributed there to \lname{@gdyan2022} and
+prime number theorem material from the PrimeNumberTheoremAnd project
+and \lname{@ldy985}. Its layer argument credits Star Fleet Math and
+Wouter van Doorn. Detailed source credits and licenses accompany
+the code. This is a research draft for independent review.

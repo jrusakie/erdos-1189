@@ -1,0 +1,534 @@
+\section[After the prime-power sieve]{A comparison after simultaneous sieving}\label{sec:sieved}
+
+One might object to the denominator in Theorem~\ref{th:fixed}.
+The reviewer of \cite{review} could already rule out many lists by
+testing multiplicities of prime powers. Incorporating all the
+one-label information in $\rho$ does not impose these tests on a
+\emph{set}. We now give a rule and a bound using the smaller denominator.
+The rule uses no matching algorithm.
+
+Call $D$ \emph{stable} if, for each prime dividing a label, at
+least $p$ rows are divisible by the highest power of that prime
+$p$ occurring in $D$. Equivalently require at least $p$ users
+of every occurring power of $p$. Empty sets are allowed.
+Write $X=m(k)$, $U=U_X^\circ$, $N=|U|=k+h$, and set
+\begin{align*}
+ t_j &= \#\{A\subseteq U: |A|=j,\ A\text{ stable}\},\\
+ v_j(a) &= \#\{A\subseteq U: |A|=j,\ A\text{ stable},\
+    \cov(A),\ \nexists\, B\subseteq A\text{ with }|B|\le a,\ \cov(B)\}.
+\end{align*}
+In particular the second comparison even allows the competing lists
+to be known to cover and to have passed \emph{every} obstruction
+by a winner with at most a fixed number of rows.
+
+\begin{thm}\label{th:sieved}
+There is an executable exact rule giving a minimizing family at each
+$k\ge5$. Let $J_k$ count all its fixed-list scans, admitted nodes,
+heights visited, initial choices of the small part and unsuccessful
+attempts at stabilizing a child, with addition and with multiplicity. For all fixed nonnegative integers $a,q$,
+\[
+                 J_k=o(v_{k+q}(a)),\qquad J_k=o(t_{k+q}).
+\]
+In particular take $q=0$. The rule needs none of
+$a,q,X,h,t_j,v_j(a)$ as input.
+\end{thm}
+
+\subsection{The rule and the proof of optimality}
+The kernel of $D$ is its largest stable subset. Delete the users of
+every occurring prime power with too few users and iterate to a
+fixed point. No stable subset is damaged in a round. This computes
+the kernel in at most $|D|$ rounds and polynomial work for labels
+up to $X$, using trial division. Stability is preserved by unions.
+Every irreducible set is stable by the prime-power deletion argument
+of Section~\ref{sec:hull}, so $U_x^\circ$ is stable by
+Theorem~\ref{th:price}.
+
+Use $l=\floor{\log_2 k}$, $w=10l$ and $S_l=[2,l]\cap\N$.
+Visit $1\le x\le3\cdot2^{k-3}$ in increasing order and stop at
+the first successful height. Skip $x$ if $|U_x^\circ|<k$ or
+$x\notin U_x^\circ$. Otherwise for every $F\subseteq U_x^\circ\cap S_l$
+start at
+\[
+           R=\{x\}\cup F,\qquad
+           D=(U_x^\circ\setminus S_l)\cup F .
+\]
+At every start and every proposed child replace the upper endpoint
+$D$ by its kernel. Admit the node only for
+$R\subseteq D$ and $|R|\le k\le |D|$.
+
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item At an admitted node use the same local tests as in
+Section~\ref{sec:route}. If $|D|>k+w$ report $G=D$ for splitting.
+Otherwise scan the small part $D\cap S_l$. If it wins report that
+part for splitting.
+\item In the remaining case scan $D$ and discard on failure.
+From a winner remove the least permitted label and scan afresh,
+stopping on an irreducible set or on reaching $k-1$ rows. Do not
+scan at $k-1$ and do not apply the kernel during this descent.
+Return a resulting irreducible $k$-set. If $D$ itself is irreducible
+with more than $k$ rows discard. Otherwise report the resulting
+list $G$ for splitting.
+\item On a split with $|D|>k$, propose for each $d\in G\setminus R$
+the child
+\[
+          \left[R\cup\{i\in G:i<d\},\ D-d\right].
+\]
+Use the preselection below before constructing the child. Even a
+skipped $d$ is compulsory for every later pivot. There are no
+children at $|D|=k$. Include the charges of all admitted children,
+even if an earlier child succeeded.
+\end{enumerate}
+
+\paragraph{Preselection.}
+Write $e=|D|-k$ and $Q_d=R\cup\{i\in G:i<d\}$. Skip $d$ if
+$|Q_d|>k$. For each prime dividing $d$, look at the users in $D$
+of the full power $p^{v_p(d)}$. When there are just $p$ such users
+call the group tight. Skip $d$ also if any of its tight groups
+has $p>e$ or intersects $Q_d$. Indeed no stable subset of $D-d$
+can contain \emph{any} member of that group. Hence stabilization
+would fail the size or compulsory-label test. This proves equality
+of the admitted children with and without preselection.
+
+At most $e$ unsuccessful attempts remain. A label with no tight
+group can be deleted without spoiling stability. For a lower power
+involving that label there are at least as many users. Thus the
+resulting child is admitted, and different such deletions give
+different children. Of the other pivots actually tried, two cannot
+use the same prime for a tight group. Groups for one prime are
+nested and those of size $p$ coincide. The earlier label would be
+compulsory for the later pivot. Assigning any tight prime to each
+such pivot therefore embeds them into $[1,e]$. We can charge one
+unit per admitted node, plus the number of attempted pivots less
+the number of distinct admitted children at each split. In this
+way every kernel computation on a proposed child is charged,
+including failures. Every root kernel is already charged as an
+initial choice.
+
+\paragraph{Correctness.}
+Any irreducible competitor at height exactly $x$ belongs to its
+corresponding start and survives stabilization. It cannot contain a
+splitting list $G$, which is too large or a smaller winner. Its
+first missing element of $G$ sends it to exactly one child.
+A discarded list either cannot contain a winning $k$-set or cannot
+contain an irreducible one. The upper endpoint strictly decreases on
+each edge. Thus, if there is a competitor, some return must occur.
+A return needs only to be an irreducible $k$-set at height at most $x$.
+This holds by the scan proof regardless of whether all of $R$
+survived the descent. Since every smaller height has failed, this also
+proves optimality and the exclusion of \emph{all} smaller competitors.
+If several children or starts succeed use the same order on returned
+lists as in Proposition~\ref{pr:gc}.
+
+For $k=6$ only height 24 reaches the starts. The choices at the front
+are $\varnothing$ and $\{2\}$. Both nodes are admitted. The first
+large list loses. The second permits the deletion of 3 and the next
+list is irreducible. The total is $24+2+2+5=33$, including the two
+small scans. There are many more than 33 elementary operations.
+\form{In \lname{Erdos1189.Sieved} see \lname{kernel},
+\lname{closed}, \lname{preserve}, \lname{pivots_eq},
+\lname{pivots_bound}, \lname{fork_choose},
+\lname{visit_ok}, \lname{visit_full}, \lname{trial_full},
+\lname{search}, \lname{returns}, \lname{minimum_iff},
+\lname{threshold} and \lname{minimum_fc}. The last result identifies
+the value in the filled formal answer. The rule uses
+\lname{Fixed.Gc.test} and reports its charge along with the optimum.}
+
+\subsection{A tail bound within the sieve}
+By Theorem~\ref{th:rare}, $h\to\infty$ and $h=o(k)$.
+In each stable $D\subseteq U$ protect $p$ users of the highest
+power of each prime $p$ occurring. The protected set has size
+uniformly $o(k)$, since $p\le\sqrt X$, $X=O(k)$, and
+$\sum_{p\le\sqrt X}p=O(X/\log X)$ by Chebyshev.
+Every intermediate subset containing the protected set is stable.
+
+Count pairs of successive stable ranks related by inclusion.
+For $k\le j<N$ there are at least $k/2$ stable deletions from
+each member of rank $j+1$, and at most $N-j$ reverse extensions.
+Consequently, eventually,
+\begin{equation}\label{eq:stableratio}
+                t_{j+1}\le\eta\,t_j,\qquad \eta=2h/k=o(1).
+\end{equation}
+This holds also for $j\ge N$. In any subpool of $U$, whether
+stable or not, the same proof starting at $j\ge k-c$ for fixed $c$
+works with ratio $2(h+c)/(k-c)$. For fixed $q$ the count $t_{k+q}$
+dominates every fixed polynomial in $k$. Indeed take a subset of $U$
+of size $k+q+d$ containing its protected set, possible eventually
+for each fixed $d$. Delete any $d$ of the unprotected labels.
+There are at least $k/2$ to choose from. Now take $d$ larger than
+the degree of the polynomial.
+
+\paragraph{Paying for all scans and nodes.}
+Every admitted upper endpoint is distinct even across heights.
+It records its maximum $x$ and its small part $F$, and opposite
+children are separated by a compulsory versus an absent label,
+even without a size restriction. Along a branch the upper endpoint
+strictly decreases. At such a node the number of scans is at most
+$|D|-k+2$.
+
+Fix $q$. Choose $b$ as in Lemma~\ref{le:omit-small} for $q+1$.
+Eventually $b\le l$ and
+\[
+        S_b\subseteq W=U^\circ_{12+b(b+1)}\subseteq U .
+\]
+For every $D$ missing at least $q+1$ members of $S_b$,
+adjoining $W$ raises its rank by at least $q+1$ and preserves
+stability. From $D\cup W$ and $D\cap W$ we recover $D$.
+The sum of $|D|-k+2$ over these endpoints is at most
+\[
+     2^{|W|}\sum_{s\ge0}(s+2)t_{k+q+1+s}
+         \ \le\ 6\cdot2^{|W|} t_{k+q+1}=o(t_{k+q}),
+\]
+by \eqref{eq:stableratio} with $\eta\le1/2$. Doubling this pays
+also for the nodes and the unsuccessful child attempts, since
+$1+e\le |D|-k+2$.
+
+Call a node wide if $|D|>k+w$. Among the remaining endpoints with
+fewer omissions, every nonwide node is terminal. If $D$ loses
+it is discarded, and if it wins then its small part wins by
+Lemma~\ref{le:omit-small}. This part is compulsory. Thus these
+nonwide nodes are starts or children of wide nodes, as omissions
+persist. The number of initial choices is at most $X2^l=O(k^2)$
+and there are at most $N$ children of each wide node. It suffices
+to pay a polynomial per height, start and wide node. For any fixed
+$C$ the wide nodes together cost at most
+\[
+            O(k^C)\sum_{j\ge k+w}t_j
+              \ \le\ O(k^C)\eta^{w-q} t_{k+q}
+              =o(t_{k+q}).
+\]
+This proves the bound for $t_{k+q}$, including rejected initial
+choices, repeated scans, failures and the successful height.
+
+\subsection{Restricting the comparison to winners}
+Choose an irreducible family $P$ of size $c=a+5$ and put $K=2^c$.
+By Theorem~\ref{th:cut} every irreducible family of size at most $c$
+is contained in $S_K$. Set $b=K+2K^2$ and use the fixed stable $W$
+above with this new $b$. Map each stable $D\subseteq U$ to
+\[
+                         (D\cup W)\setminus S_K.
+\]
+The cost in rank is at most $K$ and the multiplicity at most $2^{|W|}$.
+The image is stable. A power exceeding $K$ has lost no user. For
+each power $z$ of $p$ with $z\le K$, the $p$ distinct rows
+$z(K+i)$, $1\le i\le p$, belong to $S_b\setminus S_K$.
+
+Apply this to rank $k+q+K-c$. The images have rank at least
+$j=k+q-c$. In $U\setminus S_K$ their entire tail is bounded by
+twice the number at rank $j$ by the subpool version of
+\eqref{eq:stableratio}. Adjoining $P$ at that rank is injective
+and produces stable winners. A winning subset of size at most $a$
+would contain an irreducible one in $S_K$, hence in $P$, which is
+impossible. We have proved
+\[
+              t_{k+q+K-c}\le 2^{|W|+1}v_{k+q}(a).
+\]
+Use the preceding estimate for $J_k$ with $q+K-c$ in place of
+$q$. This finishes the proof of Theorem~\ref{th:sieved}. \hfill$\square$
+
+\form{See \lname{stable_stock}, \lname{room_final},
+\lname{layers_size}, \lname{base_small}, \lname{level_small},
+\lname{tall_small}, \lname{charged_pay}, \lname{volume_cost},
+\lname{search_bound}, \lname{live_compare}, \lname{stable_saving}
+and \lname{live_saving}. The proof of the bound uses linear growth.
+The algorithm and optimality proof do not require this estimate.}
+
+\subsection{What else can be charged?}\label{sec:stable-supports}
+
+\begin{cor}\label{co:sieved}
+For this recursion with the scans in Section~\ref{sec:fixed-scan},
+the number of \emph{distinct stable} placement supports of size
+at least $k$ is $o(v_{k+q}(a))$ for each fixed $a,q$. One may
+include stable lists of that size produced during stabilization
+and the additional masks described below. Parts (b) and (c) of
+Theorem~\ref{th:fixed} hold for the same scan implementation with
+their original denominators and conventions.
+\end{cor}
+\begin{proof}
+Under a node missing $q+1$ small labels every subset inherits the
+omissions. Apply the argument adjoining $W$ once per distinct
+stable subset of size at least $k$. Under every other node there
+are only polynomially many placement supports of these sizes.
+No block by itself, or exterior with one of its two groups, can
+reach $k$, since $64T=o(k)$ and $T>w$. The other supports are
+lists, prefixes and single deletions, polynomially many per scan.
+The same polynomial allowance covers the stabilization rounds
+for all proposed children, including failed ones, of each such
+exceptional node. Initial stabilizations also cost a polynomial.
+Thus the total is $o(t_{k+q})$ for each fixed $q$ and the comparison
+with $v$ follows by increasing $q$ as above.
+
+Even all large stable subsets of lists reaching the full deletion
+pass can be included. As in Section~\ref{sec:pitfalls}, their large
+parent wins and has a losing small part. The same holds for
+\emph{the count} of all large stable subsets of the processed
+agreement sets in that section, by a different argument.
+Take $q+1$ distinct $d=2^u3^i$ in $(B/2,B]$, one for each
+$0\le i\le q$, choosing $u$ by doubling. This is possible for
+large $k$. The pairs $d,2d$ are disjoint and no agreement set can
+contain both members of a pair. The union of the sets
+\[
+                        d\cdot\{1,2,3,4,6,12\}
+\]
+is stable. In each set the two and three users required at the
+highest powers of 2 and 3 are present and there are no other
+primes. This union has bounded size and lies in $U$ eventually
+by the price formula. Adjoin it in place of $W$. Its dependence
+on $k$ does not change the constant multiplicity bound. For masks
+including as yet unprocessed rows, before passing $2B$ count the
+masks themselves as in Section~\ref{sec:pitfalls}. The polynomial
+allowance suffices on exceptional nodes and all other masks
+inherit the omissions. Proposition~\ref{pr:hits} is unchanged.
+
+For the comparison with the ordinary binomial coefficients one
+can drop stability and count by omissions as in
+Section~\ref{sec:allranks}. Indeed the exceptional-node bound with
+any polynomial factor is $o(\binom{N-q}k)$, since it is
+$o(t_{k+q})$ and $t_{k+q}\le\binom N{k+q}\le2^q\binom{N-q}k$
+eventually. The middle and lower rank arguments use only the number
+of scans, their sizes and their internal order. All three are
+available here. Finally, the recursion uses polynomial extra work
+per node, including trying all the stabilizations, and can keep just
+the best return so far at each depth. The scan sizes are unchanged
+and a returned $k$-set is itself scanned. Both bounds on the literal
+traversal therefore follow as before.
+\end{proof}
+
+The support and bit-cost transfers in this corollary are paper
+arguments. The count $J_k$ pays for every attempted stabilization after
+preselection, and every scan once per use. Individual divisibility
+tests, points and mark assignments enter the bit cost. There is
+no claim about stable sets at all small ranks or about the number
+of irreducible $k$-sets. The winners constructed in the last step
+of the proof have a fixed core and would eventually fail the growing
+small-part test. The next comparison addresses this limitation
+only for a slower growth rate.
+
+\subsection{Two refinements of the comparison}\label{sec:slow}
+
+\begin{prop}\label{pr:rounds}
+With the preselection above one may count \emph{with repetition}
+all the lists of size at least $k$ at the beginning or end of
+stabilization rounds, even the unstable lists. Their number remains
+$o(v_{k+q}(a))$ for each fixed $a,q$.
+\end{prop}
+\begin{proof}
+Stop at a fixed point. Each effective round strictly decreases
+the size, so a proposed child has at most $e+1$ successive lists
+of the indicated sizes. For pivots outside tight groups the child
+is stable immediately. Charge it to its node. At most $e$ other
+pivots are tried. Thus a constant times $(e+2)^2$ per node suffices,
+plus a polynomial for the starts. The proof of
+Theorem~\ref{th:sieved} goes through with the weight squared, as
+$\sum_{s\ge0}(s+2)^2 2^{-s}<\infty$.
+
+The preselection itself can use positive incidence lists, without
+forming $D-d$ until needed. Indeed each list of users has size
+less than $k$ eventually, uniformly. The pool $U$ is closed under
+taking divisors greater than one. In each of the three classes
+$v_p(i)=0,1,2$ division by $p^{v_p(i)}$ injects into the nonmultiples
+of $p$ in $U$ together with 1. The other classes contain in total
+at most $X/p^3\le k/2$ labels. Thus at least $k/6-1$ labels are
+nonmultiples, and $N=k+o(k)$. A compulsory prefix need only be
+updated when a free pivot is passed, giving at most $e+1$ distinct
+sizes at or above $k$ per node. These counts concern the indicated
+lists. The cost of reading their entries is separate.
+\end{proof}
+
+\begin{prop}\label{pr:slow}
+There are finite comparison parameters $a_k,u_k,r_k\to\infty$
+specified below. Uniformly for $0\le q\le r_k/2$, the charge $J_k$
+is little-oh of the number of stable winners $A\subseteq U$ of
+size $k+q$ satisfying \emph{both} conditions
+\[
+  \nexists B\subseteq A\ \bigl(|B|\le a_k\ \text{and}\ \cov(B)\bigr),
+             \qquad \neg\cov(A\cap S_{u_k}).
+\]
+The high-rank stable support comparison and the conclusion of
+Proposition~\ref{pr:rounds} hold with the same denominator.
+\end{prop}
+\begin{proof}
+Use $\eta=2h/k$ as in \eqref{eq:stableratio} and put
+$b=\floor{(\log(1/\eta))^{1/5}}$ for large $k$.
+Let $r=r_k$ be the least size of $F\subseteq S_b$ for which
+$S_b\setminus F$ loses but $S_{4k}\setminus F$ wins, or $b$ if
+there is no such $F$. This definition concerns only the comparison.
+The calculation of $m(k)$ makes no such tests. We have
+$b\to\infty$, $b=o(B)$ and $b\le l$ eventually. By
+Lemma~\ref{le:omit-small} applied to $S_{4k}\setminus F$ we have
+$r\to\infty$. A minimizing family misses at least $r$ labels
+in $S_b$ since it wins and its part there loses. Thus $r\le h$.
+
+A nonwide node with fewer than $r$ omissions is terminal.
+Otherwise $D$ would win with a losing small part and $S_b\setminus D$
+would contradict the definition of $r$. We can therefore use the
+previous argument with $r$ added labels, bounding the counts by
+\begin{equation}\label{eq:growbound}
+      \exp(O(b^2))\,t_{k+r}
+           + k^{O(1)}\left(1+\sum_{j\ge k+w} t_j\right).
+\end{equation}
+The first factor allows for the size of the fixed pool used for
+the addition. For the processed agreement masks we need $r$ suitable
+pairs, so we modify the choice of pairs. Take the largest power of
+two $u\le B/(2r)$. There are at least $r$ integers $z$ in
+$(B/(2u),B/u]$, all at most $4r$. Take $d=uz$. Every pair $d,2d$
+belongs to
+\[
+                   u\cdot U^\circ_{12+8r(8r+1)} .
+\]
+This family is stable because the original family already has the
+prime 2. It has $O(r^2)$ labels, all in $U$ eventually by the price
+formula, since they are at most a fixed power of $\log k$.
+Adjoining it charges these masks within \eqref{eq:growbound} too.
+
+Put $c=\floor{\log_2(r/4)}$, $K=2^c$, $a_k=c-5$ and $u_k=K/4$.
+Take $P$ of size $c$ with maximum $3K/8$ by Theorem~\ref{th:cut}.
+In the projection argument for winners the new small part on
+$S_{u_k}$ is a proper subset of $P$, so it loses. The pool used
+in that argument has size $O(K^4)$ and fits in $U$.
+The tail bound outside $S_K$ is still uniform since $c=o(k)$.
+Consequently if $V_q$ is the proposed denominator, then
+\[
+                  t_{k+q+K-c}\le \exp(O(K^4)) V_q .
+\]
+At least $r/4$ steps of ratio at most $\eta$ remain from this
+rank to $k+r$. They absorb both exponential factors since
+$b^4=o(\log(1/\eta))$. They also leave an arbitrarily large
+polynomial saving for the wide term since $w-r$ is of order
+$\log k$. Finally $h-q-K+c\ge r/4\to\infty$ allows the same
+free-deletion proof as before for any fixed polynomial, and
+$\exp(O(K^4))=k^{o(1)}$. This proves all assertions.
+\end{proof}
+These refinements are paper arguments. The preselection itself,
+its local allowance of $e$ and the total $J_k$ estimate for fixed
+parameters are formalized. No lower rate is asserted for $r_k$
+and the argument does not give the front $S_l$ used by the algorithm.
+
+\subsection{Computing the drop with the executable rule}\label{sec:rapid}
+The following optional calculation often removes most of the
+work on placements for small inputs. It uses the product description
+and the contraction theorem of Appendix~\ref{sec:peel}. We include
+the budget check because the cost of the remaining product matters.
+
+\begin{prop}\label{pr:rapid}
+One may replace the scan by the procedure below, with the original
+scan as fallback. For all $k$ this yields the same minimizing set and
+the \emph{same charge} $J_k$ in Theorem~\ref{th:sieved}.
+\end{prop}
+\begin{proof}
+Use one digit for each prime-power position in the period of the
+scanned list. Maintain the full family and one subfamily for each
+requested flag, initially the full family and each of its deletions.
+Choose any digit with at most $p$ users in the full family, where
+$p$ is its alphabet size.
+
+If there are fewer than $p$ users, erase all these rows and the
+digit. In \emph{any} subfamily, for each assignment, some letter
+avoids all the affected rows. Its section must be covered by the
+unaffected rows, which ignore this digit. Conversely one may
+extend the other marks arbitrarily. At equality contract the
+$p$ rows to a single indexed row. It occurs in a subfamily exactly
+when all $p$ users do. Theorem~\ref{th:contract} proves correctness
+in both directions. Continue until no such digit remains.
+
+Write $U'$ for the remaining digits and $S_i$ for the remaining
+supports. Choose a support $W$ and put aside \emph{all} rows of
+that support, keeping their different indices. Let $O$ denote
+the remaining ordinary rows. Use a choice minimizing
+\[
+           \left(\prod_{j\in U'}p_j\right)
+           \prod_{i\in O}\prod_{j\in S_i}p_j ,
+\]
+where $p_j$ is the alphabet size. The empty support can be included
+as a choice even if absent. Lean allows all cheapest ties. Compute
+these sizes before generating words. If the bound exceeds $(k+1)^6$,
+run the original scan on the original list.
+
+Otherwise generate the marks on $O$ alone. For each requested
+subfamily $H$ count the distinct restrictions to $W$ of points
+missed by $H\cap O$. The flag succeeds for this assignment if that
+number does not exceed $|H\setminus O|$. Take the union of successes.
+Each missing restriction requires its own copy and one copy suffices
+for it, by Corollary~\ref{co:copies}. Ordinary marks absent from
+$H$ extend freely. If a digit has a unique ordinary user with
+strictly smallest support among its ordinary users we can fix
+that user's letter to zero. Indeed for each flag separately we
+can permute the alphabet of that digit throughout a witness.
+If the user is absent simply give it letter zero on extension.
+This proves equality of all flags. Thus the same descent, splits,
+stabilizations, returns and charges follow at every height.
+\end{proof}
+\form{In \lname{Rapid} see \lname{reduce_exact}, \lname{gaps_eq},
+\lname{normalize}, \lname{deficit_check}, \lname{tally_iff},
+\lname{allowed_bound}, \lname{leaf_exact}, \lname{shortcut_iff},
+\lname{test_eq}, \lname{search_eq}, \lname{returns},
+\lname{minimum_iff} and \lname{minimum_fc}. In particular
+\lname{Rapid.search} is executable, including on the two sides
+of the drop. The short product bound concerns the two products
+in the display, with a possible reduction by pinning letters.}
+
+The preliminary work and any executed short products have polynomial
+bit cost per scan. Use one bag of original labels per current row,
+and update membership of each subfamily at each elimination.
+For any successful flag give copies the required letters, put
+arbitrary legal letters on unused rows and reverse each contraction
+by copying exterior letters and assigning the $p$ different interior
+letters. The Chinese remainder theorem recovers integer marks.
+The Python implementation uses this lifting, pins the first ordinary
+user of each digit and can stop once all flags have succeeded.
+It uses the same polynomial cap after pinning. For a fixed ordinary
+assignment the missing projections after deleting one ordinary row
+are the union of the old missing projections with the projections
+of its private points. All these statistics can be read in one pass.
+
+The reduction does not change the asymptotic challenge of large
+lists. Removing a digit affects at most $p$ previously untouched
+original rows. The sum of these $p$ over the digits is at most twice
+the period cost, uniformly $o(k)$ by Section~\ref{sec:cost}. At
+least $k-o(k)$ untouched rows of a large scan thus survive, still
+with distinct nonempty supports. At most one of them can be put
+aside with the copies. Even with one letter pinned per digit the
+displayed product including the point factor is at least
+$2^{k-o(k)}$. The fallback is eventually required on every large
+scan. This explains both the importance of the budget and why
+the small examples should not be extrapolated.
+
+\paragraph{Reproducible example.}
+The following are evaluations on input $k$ alone. The six-row
+answer appears in Section~\ref{sec:route}. The two subsequent
+answers use different optimizing sets from the examples in
+Section~\ref{sec:small}. The accompanying Python calculation
+supplies the last column.
+\begin{center}\small
+\begin{tabular}{@{}rrrll@{}}
+\toprule
+$k$ & $m(k)$ & $J_k$ & Returned labels & Marks\\
+\midrule
+6 &24&33 & $2,4,6,8,12,24$ & $0,1,3,3,7,23$\\
+8 &36&219& $2,3,6,8,9,18,24,36$ & $0,0,1,3,2,5,23,17$\\
+9 &30&95 & $2,3,4,5,10,12,15,20,30$ & $0,0,1,0,1,7,2,3,29$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example at size eight there are 36 heights, eight choices
+at the front, 40 admitted nodes and 135 scans. After preselection
+all 32 attempted children are admitted. The script
+\lname{verify_sieved.py} reads the certificates without importing
+the search. It regenerates the children without preselection and
+reconstructs the first success. It verifies the 346 positive
+witnesses on 360 points and rules out the 411 distinct negative
+lists from these three runs as follows.
+
+Write a point as $b+12t$ for $0\le b<12$. Beyond the divisors of
+12 the three groups are $(8,24)$, $(9,18,36)$ and $(5,10,15,20,30)$.
+They read $t$ respectively modulo $2,3,5$. For a fixed $b$ missed
+by the divisors of 12, at least one group must fill its entire
+fiber, since three individual misses coexist by the Chinese
+remainder theorem. On the period $12p$ of each group the reader
+tests every pair of fibers by propagating the possible hit sets
+on their $2p$ points. No group can fill two fibers. Likewise
+no incomplete group can fill one. The largest of these tests
+therefore uses ten points. For each negative list even the maximum
+number of residues hit on 12 by the ordinary divisors, plus the
+number of complete groups, is below 12. These finite checks are
+independent of the code for contraction and separate from the
+general formal proof.

@@ -1,0 +1,138 @@
+\section[Simultaneous evaluation]{Simultaneous evaluation with a bit bound}\label{sec:templates}
+
+There is a way to retain binary programs through the decision on
+\emph{all} masks and obtain a time saving independent of a conjecture
+on their widths. It changes the stage at which marks are introduced.
+It is useful to distinguish this implementation from both
+\lname{packed.py} and the polynomial-space method.
+
+\begin{thm}\label{th:templates}
+For each fixed $C\ge1$ and $x\le Ck$ a deterministic algorithm
+constructs a binary program for
+$N(s)=[|s|\le k]\,[\cov(s)]$ over the reduced pool, and finds both
+optima in that box with their marks, in bit time
+\[
+           \exp\big(k\log k-\Omega_C(k\log\log k)\big).
+\]
+Here $s$ denotes both a mask and its selected labels. If there are
+no irreducible families of degree $k$ in the box it reports failure.
+The parameters can be chosen without knowing $C$.
+\end{thm}
+\begin{proof}
+Use $X=\max(k,x)$ and $k\ge5$. First, on a list of alphabets of
+product $V$, any reduced program has width at most $\sqrt V$, by
+the two dimensions of each cut. Products, complements and pointwise
+Boolean gates followed by reduction therefore cost
+$(X+k)^{O(1)}V^3$ bits in the uses below. All lists have polynomial
+length and each single alphabet has polynomial size. Existential
+or universal quantification of a letter uses the OR or AND of its
+slices, one at a time with reduction between operations. A sliced
+letter can be retained as a singleton. This argument bounds the
+\emph{construction} as well as storage of the final functions.
+
+For $1\le s_0\le k$ require degree $s_0$ on the binary mask.
+Call the $j$th selected label in increasing order slot $j$. A counter
+of previous selections tests whether $d$ occupies $j$. A prescription
+for a slot may depend on $d$ by a specified table of polynomial
+length, including a test of validity. We charge every prescription
+below. No list of the selected labels is given. To test covering,
+include a point $z$ written in mixed radix with the prime factors
+of $L$ as radices, in most significant digit first order. Their
+product is $L$. A remainder automaton with $d$ states supplies
+$z\bmod d$. Use polynomially many gates to test the slot conditions
+and to take the disjunction of hits over slots and labels. Quantify
+$z$ universally, using implication when only one zone of points
+is required. When extra mark variables occur they are quantified
+\emph{outside} the point condition.
+
+Use the constants
+\[
+ B=\max(2,\floor{(\log_2(k+2))^{1/4}}),\qquad
+ T=1+\floor{k/(8B)},\qquad C_0=\ceil{X/k}.
+\]
+Take $H$ least with $(7/8)^H k<T$ and $y$ largest with
+$y^{16C_0+2}\le B$. The first floor can be computed by first
+rounding the logarithm down. To see the dichotomy, consider a
+winning marking and each integer $2\le p\le B$ in turn. Take the
+slots with $p\mid d$, grouped by their mark modulo $p$. As long
+as at least $T$ remain and one group contains more than an eighth
+of those remaining, remove that group. At most $H=O(\log B)$
+groups are removed for any $p$.
+
+\paragraph{Few remaining slots for every $p$.}
+Guess lists of at most $H$ residues modulo each $p$. Their
+specifications cost $O(B^2)$ bits. Except at $B(T-1)\le k/8$
+exceptional slots, the removed groups of our marking give lists
+containing its residue for \emph{every} such divisor $p$.
+By Lemma~\ref{le:rough} with $A=16C_0+1$ at most $k/4$ labels lack
+a divisor in $[y,B]$, for large $k$. At any other nonexceptional
+slot there are at most $XH/y$ possible marks. Indeed one such
+divisor restricts $d$ marks to at most $Hd/p$. Guess at most
+$\floor{k/2}$ free slots, giving each a number in $[0,X)$.
+For each remaining slot give the rank of the chosen mark in
+the increasing list meeting \emph{all} its constraints, using
+indices up to $\floor{XH/y}$. A rank beyond the list, or an
+invalid mark, simply fails. This prescription is a polynomial
+table indexed by the candidate $d$.
+
+For a total rule at small sizes, allow all slots free if $y\le H$
+or if more than $k/4$ labels actually lack the required divisor.
+These tests use no asymptotic threshold. Eventually $1\le XH/y\le X$
+and $\log(y/H)=\Omega_C(\log\log k)$. With $e$ free slots the number
+of mark strings is bounded by
+\[
+       X^e(XH/y)^{s_0-e}\le X^k(H/y)^{k/2}.
+\]
+All masks and point digits together have $V\le 2^n L=\exp(O_C(k))$.
+The list choices and slot designations add only $\exp(O_C(k))$.
+This proves the claimed bit bound for this branch.
+
+\paragraph{Many remaining slots for some $p$.}
+Guess $p$, their number $t\ge T$, their slot indices and the
+residue class $r\bmod p$ for each of the $t$ slots, with at most
+$t/8$ slots per class. Require $t\le\floor{x/p}$ and $p\mid L$.
+There are at most $2^k p^t\le 2^k p^{x/p}=\exp(O_C(k))$
+designations for fixed $s_0,p,t$. Give the other slots, called
+exterior, their actual marks, at most $X^{k-t}$ choices.
+
+For each zone $z\equiv r\bmod p$ use the same exterior data.
+Use a free letter in $[0,X)$ for the mark of each designated slot
+in that zone. Require $p\mid d$, the right residue and a legal mark.
+Use the exterior and these slots alone to cover the zone.
+Existentially remove those free letters after testing the zone,
+then intersect the resulting programs in the common mask.
+The local markings can be combined since the designated slots
+are disjoint and each of their classes lies entirely in its zone.
+Conversely the original marking satisfies these tests.
+Here $V\le2^n L X^{t/8}$. Even charging cubic cost in $V$, the
+total over this branch is at most
+\[
+       \exp(O_C(k)) X^{k-5T/8}.
+\]
+This suffices since $T\log X/(k\log\log k)$ tends to infinity.
+
+\paragraph{Combining and recovering.}
+Take OR over the prescriptions of both branches on the common
+mask alphabet, reducing after each operation. Markings supplied
+by the first branch are sound even if they would have been classified
+differently by the removal process. The empty mask loses.
+Thus the result is precisely $N$, with every marking again
+available in each factor of \eqref{eq:rejection}. The priced
+pass now gives the desired supports, with extra work
+$\exp(O_C(k))$. To recover a marking, find one successful
+prescription on the reported mask in a further pass. In a zone
+with local mark variables use the program after universal point
+elimination and before local existential elimination. Restrict its
+mask and use the nonzero word routine. This costs at most another
+polynomial factor times the bound already given.
+\end{proof}
+
+All masks are represented by one program at a time. The
+prescriptions still range over many strings of numbers, and at
+some cuts a basis can include every prefix. The bound includes
+those costs. There is no polynomial space claim here. Together
+with Theorem~\ref{th:linear}, the result applies throughout
+doubling for $m(k)$. It need not apply to a box containing
+\emph{every} irreducible family of degree $k$. This variant and
+its bit accounting are proved on paper. The ingredients concerning
+small divisors and program reduction are formalized separately.

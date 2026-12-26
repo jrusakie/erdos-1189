@@ -1,0 +1,73 @@
+\subsection{Which upper lists still cover after a deletion?}\label{sec:pruned}
+
+The first full scan at a node already answers this question for
+each proposed deletion. A positive flag need not give an irreducible
+$k$-set in the child interval. Save the original flags even if the
+descent changes every mark and returns a smaller splitting set $G$.
+
+\begin{prop}\label{pr:pruned}
+In the rule of Theorem~\ref{th:sieved}, using also
+Proposition~\ref{pr:rapid}, make the following change at
+$|D|\le k+w$. Skip a pivot $d$ if the scan of $D$ did not permit
+its deletion. As always, every earlier label of $G$ remains
+compulsory for later pivots. The selected set is unchanged for every
+$k\ge5$ and the new charge $J'_k$ is at most $J_k$.
+
+Let $E'_k$ count scans of losing lists of size at least $k$,
+with repetitions. For any fixed nonnegative integers $a,b,q$,
+\[
+                    k^b E'_k=o(v_{k+q}(a)).
+\]
+\end{prop}
+\begin{proof}
+If the small part wins, all of $G$ is compulsory and there are no
+pivots. Otherwise the deletion flag from the scan of $D$ says
+exactly that $D-d$ wins. This is equivalent to its kernel winning.
+Indeed every winner contains an irreducible core, all of whose
+labels survive stabilization. Conversely one may add arbitrary
+marks on the rows removed by stabilization. Thus a skipped child
+could never return a solution, even one omitting compulsory labels.
+All remaining subproblems and their order of preference are
+unchanged. Removing $r$ proposals loses at most $r$ distinct admitted
+children, so the charge for unsuccessful attempts cannot increase.
+Induction up the recursion gives the claim.
+
+The small part always has size less than $k$. During the descent
+every scan after a successful deletion is on a winner. Hence a node
+can contribute at most one failure to $E'_k$. If it does, it is
+a start or its parent was wide, since the new test rules out every
+other possibility. With at most $N$ children per wide node the
+disjointness argument for the upper endpoints gives, eventually,
+\[
+              E'_k\le 28k^4+25k^4\sum_{j\ge k+w}t_j.
+\]
+Here the first term more than pays for $X\le4k$ heights and at most
+$k$ starts at each. For every fixed $r$ the right side, multiplied
+by $k^b$, is $o(t_{k+r})$. Indeed $t_{k+r}$ dominates every
+fixed polynomial and the tail is at most
+$2\eta^{w-r}t_{k+r}$ by \eqref{eq:stableratio}.
+Now use the comparison with $v_{k+q}(a)$ in the proof of
+Theorem~\ref{th:sieved}.
+\end{proof}
+The last estimate is specifically for whole-list failures.
+One successful scan can still return many negative deletion flags.
+For instance every flag for deleting a label of the final
+irreducible family is negative.
+
+\form{In \lname{Erdos1189.Sieved.Pruned} see
+\lname{gate_eq}, \lname{gate_count}, \lname{suitable},
+\lname{kept_spec}, \lname{kept_answer}, \lname{kept_gap},
+\lname{travel_le}, \lname{search_le}, \lname{returns},
+\lname{minimum_iff}, \lname{threshold}, \lname{minimum_fc},
+\lname{live_saving}, \lname{child_miss}, \lname{total_miss}
+and \lname{failed_saving}. The executable \lname{search}
+returns $((A,J'_k),E'_k)$ with an option for $A$.
+The interpretation of the local counter is proved on the
+multiset of probes in \lname{gate_count}.}
+
+For $k=6,8,9$ the new pairs $(J'_k,E'_k)$ are
+$(33,1),(207,3),(89,2)$. At eight the 36 admitted nodes now
+use 127 scans. At nine the 15 nodes use 40 scans. The same
+certificates as above suffice. The reader rules out each skipped
+deletion using the fiber argument and checks the new counts
+independently.

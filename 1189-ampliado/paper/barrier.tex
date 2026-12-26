@@ -1,0 +1,146 @@
+\section[Depth obstructions]{How far can the weight alphabet be shortened?}\label{sec:barrier}
+
+A proof found at small depth is conclusive. It is tempting to expect
+the same depth to work uniformly. The obstruction below applies even
+to the exclusion of the preceding height, which need never list all
+the smaller winners. We use $r$ for the column bound, so the positive
+weight alphabet is $1,\ldots,r+1$.
+
+\begin{thm}[Depth at the optimum]\label{th:obstruct}
+Let $k\ge576$ and $t=m(k)$. Each of the following requires
+$r\ge\floor{\sqrt{k}/8}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The single vector of Theorem~\ref{th:one} at $V_t$.
+\item The second vector of Theorem~\ref{th:vouchers}, even at
+$V_{t-1}^*$ and with any valid list of short winners.
+\item A signed certificate in part \textup{(c)} of
+Theorem~\ref{th:signed} on $U_{t-1}$, with any such list and all
+weights in the stated alphabet.
+\end{enumerate}
+\end{thm}
+
+\subsection{An obstruction from a determinant}
+Let $T$ be a set of at most $k$ labels with period $L$. Work over a
+field containing a primitive $L$-th root $\omega$, passing to an
+extension if necessary. Write $a(z,i)=-\omega^{-zL/i}$. For each
+$i\in T$ choose a sequence of row vectors $g_i(n)$ on $T$ with
+$g_i(0)$ the $i$-th unit vector. Suppose that for each integer $z$
+there is a nonzero column $v(z)$ such that
+\begin{equation}\label{eq:kernel}
+ \big(g_i(n+1)-a(z,i)g_i(n)\big)v(z)=0
+       \qquad(i\in T,\quad 0\le n\le r).
+\end{equation}
+The linear functional given on monomials by
+\[
+           X^e\longmapsto\det\big(g_i(e_i)\big)_{i\in T}
+\]
+has value one at the origin. On $X^b\prod_{i\in T}(X_i-a(z,i))$
+it gives zero for every $0\le b_i\le r$, by multilinearity in
+the rows and \eqref{eq:kernel}. The support bound drops no term
+here. By the projection in Appendix~\ref{sec:degree} it vanishes
+on every column of $B_r(T,k)$. This gives a row relation with
+nonzero origin coefficient, so $Bw=\delta$ is impossible.
+
+If $T$ is permitted in a larger pool with a hereditary restriction,
+this relation still works. Extend it by zero. The rows from $T$
+remain balanced by the same integer sum test. A column using a
+positive exponent outside $T$ is identically zero on those rows.
+All other columns restrict to the original ones. Over $\mathbb C$
+the same relation precludes a signed certificate by the finite
+duality in Sections~\ref{sec:patterns} and~\ref{sec:matrix}.
+\form{\lname{Barrier.difference}, \lname{kills}, \lname{blocked},
+\lname{unit_value}, \lname{overdetermined}, \lname{excludes},
+\lname{Dial.extend_pass}, \lname{shift}, \lname{denies}.}
+
+Here is a general way of obtaining the rows. Let $L=pD$ with $p$
+prime. Take low labels dividing $D$, with marks $c_i$ leaving only
+multiples of $D$ uncovered. Take $p-1$ high labels $i=pd_i$ with
+$d_i\mid D$. Put $w_i=D/d_i$. Suppose the high labels can be put in
+bijection with $\mathbb F_p^\times$, say $i\mapsto j_i$, with
+\[
+             j_i-nw_i\ne0 \pmod p \qquad(0\le n\le r+1).
+\]
+Use the low labels and the nonzero residues as names of the columns.
+For a row unit vector $u_j$ put
+\[
+ g_i(n)=
+ \begin{cases}
+ a(c_i,i)^n u_i & i\text{ low},\\
+ (-1)^n u_{j_i-nw_i} & i\text{ high}.
+ \end{cases}
+\]
+The starting matrix is the identity with the corresponding ordering.
+A low mark hitting $z$ gives a zero difference row, with its unit
+column in the kernel. Otherwise $D\mid z$. Use the column zero
+on low coordinates and $\omega^{zj}$ on high ones. This is
+well-defined on residues modulo $p$ since $L\mid pz$. Incrementing
+$n$ multiplies the high dot product by $-\omega^{-zw_i}$, as
+required. These residues are indices, irrespective of the
+characteristic used for the elimination.
+\form{\lname{Barrier.coordinates}, \lname{witness_ne}, \lname{stride},
+\lname{compatible}, \lname{embedded}.}
+
+\subsection{A quadratic height with a large period}
+Take a prime $p\ge7$, $D=\lcm(1,\ldots,p-1)$ and put
+\[
+ T=B_{p-1}\cup\{pj:1\le j<p\},\qquad A=T\cup\{2p(p-2)\}.
+\]
+The extra tag $2(p-2)$ exceeds $p$ and divides $D$, since $p-2$
+is odd. The one-coordinate plan with $p$ letters and $p$ copies
+is critical. Every letter must be marked. The tags include
+$1,\ldots,p-1$, so Proposition~\ref{pr:packing} makes $A$
+irreducible under arbitrary reassignment. More explicitly, above
+each hole of the low rows the $p$ lifts require all $p$ upper
+labels. Two holes would have to agree modulo every tag and hence
+modulo $D$, impossible after a low deletion by Lemma~\ref{le:low}.
+For existence use the prescribed low marks and assign the $p$
+letters bijectively at that hole.
+
+The period of $T$ is $pD$, and all labels of $A$ are at most
+$2p^2$. The low marks of Lemma~\ref{le:low} work. On row $pj$ use
+$j_{pj}=-D/j\bmod p$. These run bijectively through the nonzero
+residues. For $r<p-2$ their translates $-(n+1)D/j$ avoid zero for
+every required $n$. Thus $T$ gives the determinant obstruction,
+although it cannot cover.
+\form{\lname{Barrier.Dial.critical}, \lname{extra_dvd}, \lname{pack},
+\lname{irreducible}, \lname{full}, \lname{proper_subset}, \lname{small},
+\lname{different}, \lname{surjects}, \lname{moving}, \lname{incomplete}.}
+
+\begin{proof}[Proof of Theorem~\ref{th:obstruct}]
+Choose $\floor{\sqrt{k}/4}<p\le 2\floor{\sqrt{k}/4}$ by Bertrand's
+postulate. Then $p\ge7$, $2p^2\le k$ and $p-2\ge\floor{\sqrt{k}/8}$.
+Since $t-1\ge k$, the irreducible $A$ survives in all three pools,
+including the iterated reduction. It has at most $k$ members.
+No winning set is contained in $T$, and no winning set leads to $T$
+by divisor matching, since that would also make $T$ win. Thus
+$T$ is permitted for every negative test in the statement.
+The obstruction applies, using the complex numbers in (c).
+\end{proof}
+\form{\lname{Barrier.Dial.measure}, \lname{growing}, \lname{minimum},
+\lname{survives_core}, \lname{priced}, \lname{vouchers}, \lname{depth}.
+The same example requires $r\ge p-2$ for the signed certificate
+of irreducibility on $A$ itself by \lname{deletion}.}
+
+\subsection{Without a linear height restriction}
+For an odd prime $p$, take Sun's irreducible family of all nonunit
+divisors of $2^{p-1}p$ \cite{sun}, and remove the largest label.
+Here $D=2^{p-1}$. The powers of two use the usual marks
+$2^{j-1}$ on $2^j$. The high slopes are $2^i$, $1\le i\le p-1$.
+To match them to the nonzero residues, allow a ratio
+$j_i/2^i$ whose least positive representative exceeds $p/2$.
+For any nonzero residue $x$ some $2^{b(x)}x$ lies in this half,
+by doubling until it first exceeds $p/2$. For a subset $S$ of the
+exponents modulo $p-1$ with neighbourhood $N(S)$, the map
+\[
+ S\times\mathbb F_p^\times\longrightarrow
+     \Z/(p-1)\Z\times N(S),\qquad
+ (i,x)\longmapsto(i+b(x),\,2^{i+b(x)}x)
+\]
+is injective. The image recovers $x$ and then $i$. Hall's theorem
+gives the matching. Consequently $r\ge(p-1)/2$ is necessary in
+\eqref{eq:one} at budget $2p-1$ and height $2^{p-1}p$.
+This shows the order of the sufficient depth is sharp for general
+catalogues. Neither example gives a lower bound for computing
+$m(k)$ by other methods.
+\form{\lname{Barrier.rotate_matching}, \lname{assignment},
+\lname{divisor_depth}, \lname{catalogue}.}

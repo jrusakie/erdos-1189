@@ -1,0 +1,42 @@
+{
+  "archivos": 1162,
+  "arcos": 3759358,
+  "axiomas": {
+    "Classical.choice,Quot.sound,propext": 7619,
+    "Quot.sound": 2,
+    "Quot.sound,propext": 289,
+    "ninguno": 128,
+    "propext": 63
+  },
+  "caminos": 11442,
+  "certificados": 16,
+  "clases": {
+    "ctor": 1442,
+    "def": 16969,
+    "ind": 1314,
+    "opaque": 50,
+    "postulate": 3,
+    "quot": 4,
+    "rec": 1316,
+    "thm": 67183
+  },
+  "declaraciones": 88281,
+  "etapas": 38,
+  "exclusiones": 7926,
+  "locales_alcanzables": 13718,
+  "modulos_en_clausura": 3316,
+  "origenes": 271,
+  "pdf_sha256": "9e4e97fc73cddc51cbc3478c498ff5190daaf3fc0af16be4ff12ae2b10d88994",
+  "pico_hijo_bytes": 5644795904,
+  "raices": 8101,
+  "registros_omitidos": [
+    "export",
+    "export-build",
+    "nanoda-build",
+    "official-origins",
+    "origins"
+  ],
+  "segundos_registrados": 3271.65,
+  "suplemento_sha256": "ab4082a2421d48e919b74f95af64edc1df7dceb0de07805ce9521703cf1313b9",
+  "zip_sha256": "aaea13aede598347d81868462cd9833ceefbb6c66ffa244dcc69a2274995891d"
+}

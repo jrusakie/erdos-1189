@@ -1,0 +1,25 @@
+Parts of the declarations in Erdos1189.lean and in Erdos1189/{Simpson,
+Counts, Weighted, Sun}.lean adapt the definitions and problem statements
+from FormalConjectures/ErdosProblems/1189.lean at revision e67fd72.
+
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0. See FORMAL-CONJECTURES-LICENSE.
+https://github.com/google-deepmind/formal-conjectures/blob/e67fd72ee1f47cc0f1056536be90f642ba124d55/FormalConjectures/ErdosProblems/1189.lean
+
+Changes by Juan Rusakiewicz Serna, with OpenAI Codex (GPT-6), December 2026.
+The adapted declarations use Mathlib imports, local notation, explicit
+finite answers and proofs. This attribution concerns the adapted
+declarations. The linked project is not a dependency of the proofs.
+
+This review copy also adapts the Formal Conjectures statements, definitions
+and variants in Decision, Equivalent, WUpper, the local bridge and the separate
+upstream comparison. The problem file is retained in spec/1189.lean.txt.
+
+The WAnalytic, WWiener, WBoxes, WRounds, WCode, WUpper and WLower modules
+adapt Raditya Muhyidin Wijaya, Counting irreducible covering sets by prime
+extensions, 20 December 2026, https://doi.org/10.5281/zenodo.25438616.
+The deposit credits @gdyan2022 for the formal upper bound, PrimeNumberTheoremAnd
+and @ldy985 for the prime number theorem material, and prior work including
+Star Fleet Math and Wouter van Doorn for the prime-extension framework.
+See the notices in those files and ../NOTICES.md for details of the changes.
+The Apache License, version 2.0, is included in FORMAL-CONJECTURES-LICENSE.

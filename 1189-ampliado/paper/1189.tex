@@ -1,0 +1,124 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,xcolor,fancyhdr,microtype,enumitem,booktabs}
+\usepackage[unicode=true]{hyperref}
+\definecolor{ink}{HTML}{142D45}
+\definecolor{pine}{HTML}{006057}
+\definecolor{muted}{HTML}{465F72}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,
+ pdftitle={The least maximum of an irreducible covering set},
+ pdfsubject={Research draft on Erdos problem 1189}}
+\urlstyle{same}
+\DeclareMathSizes{10}{10}{8}{6}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}ERD\H OS \#1189\enspace/\enspace IRREDUCIBLE COVERING SETS}
+\fancyhead[R]{\small\sffamily\color{muted}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace#1}{}}
+\fancyfoot[L]{\small\sffamily\color{muted}Research draft\quad$\cdot$\quad December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{pine}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{eg}[thm]{Example}
+\newtheorem{rmk}[thm]{Remark}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cov}{\mathcal C}
+\newcommand{\irr}{\mathcal I}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\pto}{\rightsquigarrow}
+\newcommand{\replace}[3]{#1-#2+#3}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\low}[1]{{\downarrow}#1}
+\newcommand{\bbone}{\mathbf{1}}
+\newcommand{\lname}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\form}[1]{\par\smallskip\noindent{\small\sffamily\color{pine}Lean\enspace}%
+  {\small\color{muted}\raggedright #1\par}\smallskip}
+\newcommand{\st}{\,:\,}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\id}{id}
+\setlist{itemsep=2.5pt,topsep=5pt,parsep=0pt,leftmargin=*}
+\setlength{\parskip}{1.8pt}
+\setlength{\parindent}{14pt}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2.2em}}
+\makeatother
+\setlength{\emergencystretch}{1.7em}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+\begin{document}
+\input{opening}
+\input{cutoff}
+\input{hull}
+\input{route}
+\input{drop}
+\input{box}
+\input{arithmetic}
+\input{linear}
+\input{density}
+\input{cycles}
+\input{densearith}
+\input{fitdense}
+\input{hall}
+\input{scalar}
+\input{threshold}
+\input{minimax}
+\input{direct}
+\input{descent}
+\input{values}
+\input{complexity}
+\input{stream}
+\input{outer}
+\input{fixed}
+\input{sieved}
+\input{pruned}
+\input{rotation}
+\input{pivot}
+\input{templates}
+\input{states}
+\input{count}
+\input{catalogue}
+\input{verification}
+
+\clearpage
+\appendix
+\addtocontents{toc}{\protect\vspace{6pt}\protect\noindent
+  {\protect\sffamily\protect\bfseries Supplements}\protect\par\protect\vspace{2pt}}
+\input{orbit}
+\input{prices}
+\input{matrix}
+\input{degree}
+\input{recovery}
+\input{gap}
+\input{sweep}
+\input{adaptive}
+\input{tape}
+\input{signal}
+\input{early}
+\input{bad}
+\input{barrier}
+\input{ranklimit}
+\input{fusion}
+\input{incidence}
+\input{second}
+\input{references}
+\end{document}

@@ -1,0 +1,181 @@
+\section[Asymptotic minimum]{An asymptotic formula for the minimum}\label{sec:density}
+
+We give a second construction. Its purpose is to determine the
+leading term without running the exact recurrence.
+Write $c=1-\log 2$.
+\begin{thm}\label{th:density}
+For the minimum in Question~\textup{(ii)},
+\[
+                  m(k)\sim \frac{k}{1-\log 2}.
+\]
+More precisely, for every sufficiently small fixed $\epsilon>0$
+and all sufficiently large $k$, there is an irreducible family of
+exactly $k$ distinct moduli at most $X=k/(c-\epsilon)$.
+\end{thm}
+The proof occupies Sections~\ref{sec:density}--\ref{sec:fitdense}.
+The result is also proved in Lean. The integer parameters used
+there are described at the end of each step. The exact algorithms
+and the two-group linear bound work without this result. We will
+use it to estimate the number of calls in Section~\ref{sec:outer}.
+
+\subsection{Why this constant appears}
+Put $P(1)=1$ and let $P(n)$ be the largest prime factor otherwise.
+By Theorem~\ref{th:cut}, all labels of an irreducible family of
+height at most $X$ belong to
+\[
+             \mathcal D_X=\{n\le X:P(n)\le\sqrt X\}.
+\]
+Here and below $n$ is a positive integer. Since at most one prime
+above $\sqrt X$ divides any such integer up to $X$,
+\[
+ |\mathcal D_X|=\floor X-\sum_{\sqrt X<p\le X}\floor{X/p}
+                  =(c+o(1))X.
+\]
+We recall the elementary input. For $\Lambda(p^j)=\log p$ on prime
+powers and zero elsewhere, Chebyshev's bound gives
+$\sum_{d\le x}\Lambda(d)=O(x)$ (sum over the exponents).
+Expanding $\log(\floor{x}!)$ as
+$\sum_{d\le x}\Lambda(d)\floor{x/d}$ and comparing the sum of
+logarithms with an integral gives
+$\sum_{d\le x}\Lambda(d)/d=\log x+O(1)$. The terms with exponent at
+least two have bounded sum. Partial summation therefore gives, for
+fixed $0<a<b\le1$,
+\begin{equation}\label{eq:mertband}
+ \sum_{X^a<p\le X^b}1/p=\log(b/a)+o(1).
+\end{equation}
+This and $\pi(X)=O(X/\log X)$ justify the displayed count.
+In particular $\liminf m(k)/k\ge1/c$.
+
+For the converse, almost all of the available integers will be used
+as rows in a product. In order to force necessity even after all
+residues change, we must control the factors of one row that are
+also coordinates of other rows. Here is the organization.
+\begin{enumerate}
+\item Split off a decreasing prime prefix $S$ from a typical label.
+The remaining factor is smaller than every prime in $S$. For fixed
+$S$ nearly $X/\prod S$ distinct labels can be used.
+\item Group these prefixes by the bands of their primes.
+A few cycles of auxiliary primes separate the groups even after
+arbitrary reassignment. Within a group we force one prime of each
+band to take a value in a prescribed range. All combinations occur.
+\item Prove necessity in increasing order of the smallest band.
+At the current step every other group that could read one of the
+fixed small factors as a prefix prime has already spent \emph{all}
+its rows elsewhere. This is the reason the separation argument
+must work for reassigned residues.
+\item Vary two sums in the two-prime groups and fill the remaining
+integer gap using two consecutive step sizes.
+\end{enumerate}
+
+\subsection{Stopping at a prime prefix}
+Write $\lambda(p)=\log_X p$. Read the prime factors in decreasing
+order, counting multiplicity. For a prefix $S=(p_1,\ldots,p_r)$ put
+\[
+ V(S)=\prod_{i=1}^r p_i,\qquad
+ \tau(S)=1-\sum_{i=1}^r\lambda(p_i).
+\]
+Stop at the first positive length for which $\tau(S)<\lambda(p_r)$.
+On $\mathcal D_X$ a stop requires at least two primes.
+\begin{lem}[Mass of prefixes]\label{le:prefixmass}
+Given any $\xi>0$, there are finitely many disjoint bands
+$(X^a,X^b]$ with fixed $0<a<b<1/2$, none meeting exponent $1/3$,
+and a finite list of types $v$. Each type is a sequence of distinct
+bands in decreasing order. \emph{Every} choice of one prime per
+band in $v$ gives a first stop $S$. With a constant $\delta>0$
+independent of $X$, one has
+\begin{equation}\label{eq:premargin}
+ \delta<\tau(S)<\lambda(p_r)-\delta,\qquad
+ \delta<\lambda(p_i)<1/2-\delta,\qquad
+ |\lambda(p_i)-1/3|>\delta .
+\end{equation}
+The same bounds apply at the endpoints. All earlier stop tests
+fail with a strict positive margin. The width in exponent of each
+band can be made arbitrarily small relative to $\delta$ and the
+maximum length $r_*$ of the types. For large $X$ the prefixes satisfy
+\[
+       \sum_v\ \sum_{S\text{ of type }v} X/V(S) \ \ge (c-\xi)X .
+\]
+\end{lem}
+\begin{proof}
+Choose $1<h<1/\log 2$, a small fixed $\alpha>0$ and
+$L=\log(1/\alpha)$. For uniform $n\le X$, let $Z$ count the
+distinct prime factors above $X^\alpha$. Its mean is $L+o(1)$
+by \eqref{eq:mertband}. Its variance is at most $L+o(1)$, by
+using $\floor{X/(pq)}\le X/(pq)$ for distinct primes and
+$X/\floor X=1+O(1/X)$. A repeated prime above $X^\alpha$ costs
+probability $o(1)$. Outside a set of probability
+$O_h(1/L)+o(1)$ we thus have $Z\le hL$ and no such repetition.
+
+If no stop has occurred by then, the residual exponent at each step
+is at least half the preceding one. The final residual is thus
+at least $2^{-hL}=\alpha^{h\log 2}$. But on the event of no repetition
+that residual equals
+\[
+     \log_X(X/n)+\sum_{p\le X^\alpha}v_p(n)\lambda(p).
+\]
+The mean of this nonnegative expression on the full sample is
+at most $\alpha+o(1)$ by the integral comparison above and
+$\sum_{p\le X^\alpha}\log p/(p-1)=\alpha\log X+O(1)$.
+Markov's inequality bounds the further loss by
+$\alpha^{1-h\log 2}+o(1)$. Choose $\alpha$ small enough to make
+the total loss less than $\xi/3$ for large $X$.
+
+For $n\in\mathcal D_X$ with such a stop we have
+$2\le r\le 1/\alpha$. On $[\alpha,1/2]^r$ discard thin closed
+strips along all equalities in the required comparisons, including
+coincidences, endpoints, exponent $1/3$, residual zero and every
+stop test. Their cost can be made less than $\xi X/3$ in total.
+Indeed each tuple of distinct primes accounts for at most $X/V(S)$
+integers. For each fixed box the sum of $1/V(S)$ is bounded above
+in the limit by the integral of $\prod_i dx_i/x_i$ on that box by
+\eqref{eq:mertband}. A finite grid covers these finitely many
+hyperplanes and their thin strips with arbitrarily small such integral.
+Refine the grid further, with equally spaced endpoints of the form
+$i/(600D)$ for arbitrarily large integers $D$, and retain the whole cells meeting the
+remaining good points, with the appropriate length and stop index.
+The strips give uniform margins on their closures for sufficiently
+fine mesh. This proves the assertion, allowing also the $o(X)$ in
+the count of $\mathcal D_X$.
+\end{proof}
+
+All prefixes in this list form an antichain under inclusion. In fact
+if $S\subsetneq T$ then each extra prime of $T$ is at most
+$X/V(S)<\min S$, making $S$ an earlier stop in $T$. Also all
+$t\le X/V(S)$ have prime factors smaller than $\min S$, so the
+products $tV(S)$ recover $S$ and $t$ uniquely. In particular
+the sum of $\floor{X/V(S)}$ is at most $X$ and the number of
+prefixes is $O(X^{1-\delta})$.
+A type of length at least three has at most one prime above
+$X^{1/3}$, since $\lambda(p_1)+2\lambda(p_2)<1$.
+Finally $\tau(S)<1/3$ with a uniform gap since
+$\tau(S)+2\lambda(p_r)\le1$ and \eqref{eq:premargin} holds.
+These last two gaps will pay for separate controls on the small
+and large primes.
+
+\paragraph{Integer version of the prefix argument.}
+For clarity about the scope of the formal verification, the
+supply lemma used there has a different proof. Write $X=n^{600D}$
+and use bands $(n^i,n^{i+1}]$. It suffices to find an antichain of
+types with the needed margins and total limiting weight arbitrarily
+close to $c$ from below. The weight of a type is the product of
+$\log((i+1)/i)$ over its indices. The formal proof counts occupied
+bands of a uniform integer and bounds their exponential moment by
+expanding into products of indicators. For different bands the
+probability of simultaneous occupation is at most the product
+of their reciprocal sums, by counting multiples. The proof uses
+minimal subsets crossing $\sum_{i\in v}i+\min v\ge600D+200$.
+It discards close pairs of indices and bounds the average residual
+on integers without a crossing. With $D=9^s B$ the loss bound is
+\[
+ e^{60-s/165}+(8/9)^s+
+      \frac{300+600\cdot9^s(9s+300)}{B}.
+\]
+Take $s$ large and then $B$ large. A final thinning of types keeps
+their total weight at most $c$ and reserves weight at least
+$10^{-5}$ in pairs above $1/3$. Thus the formal proof only needs
+the analogue of the antichain and mass conclusions, without a
+continuum argument about boundary strips.
+\form{In \lname{Dense}, see \lname{band_limit},
+\lname{smooth_limit}, \lname{Good}, \lname{Abundant},
+\lname{GridMass.grid_bound}, \lname{abundant} and
+\lname{fieldSupply}.}

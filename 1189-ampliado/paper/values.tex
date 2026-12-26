@@ -1,0 +1,85 @@
+\section[Examples and failure modes]{A matching example and three failed shortcuts}\label{sec:checks}
+Recall $V=D_{12}\cup\{8,24\}$ and $W_7,W_8$ from Section~\ref{sec:small}.
+
+\subsection{One box in full detail}
+With degree bound six there are just three generators at every $x\ge24$.
+Indeed all irreducible predecessors have height at most 24 by
+Theorem~\ref{th:cut}, and those of size five reduce to $D_{12}$.
+Any six-set must be $V$ minus one member of $D_{12}$. Omitting $2$
+is impossible. The density sum would be one, yet the classes modulo
+$3$ and $4$ intersect twice per period of length $24$. The other
+four omissions give winners. First take
+\[
+\begin{array}{c|c|c}
+ &\text{labels}&\text{marks}\\ \hline
+ G_1& 2,3,6,8,12,24 & 1,0,2,0,10,4\\
+ G_2& 2,4,6,8,12,24 & 1,0,2,6,10,18
+\end{array}
+\]
+and check their unions modulo $24$. Replacing $6$ or $12$ by $3$
+in $G_2$ gives the other two winners. Each of the four lacks one
+member of $D_{12}$, so no proper subset can win. The generators $G_1$
+and $G_2$ are incomparable. In one direction the label $3$ has no
+target and in the other the pair $2,4$ has only one target. Thus these
+two and $D_{12}$ form the basis. Three successful rounds and one
+failed round suffice in Lemma~\ref{le:all}.
+
+The effective target pool for either $G_i$ is $V$. Avoiding $D_{12}$
+simply requires missing at least one of its members, as these are all
+the divisors greater than one available to it. Among the five
+six-element endpoints, $G_1$ reaches the omissions $4,12$, and $G_2$
+the omissions $3,6,12$. For example, both $G_1-12+4$ and $G_2-12+3$
+equal $V-12$. This gives five nonempty components but only four sets.
+Each threshold is $24$ since all six targets must be used. The only
+final top is $V-12$. Every free set containing $12$ can match $12$
+to a missing divisor of $12$. Final trimming loses three supports,
+yet preserves the optimizing list $(2,3,4,6,8,24)$ and its mass $17/12$.
+
+There is also a short negative certificate at $23$.
+Here $U_{23}=\{2,3,4,6,8,9,12,16,18\}$. Every set free of $D_{12}$
+leads to $U_{23}-12$ by the same argument. That set loses, since
+a core could use neither $9$ nor $18$ nor $16$, and then could not
+use $8$. Only four labels would remain.
+\form{\lname{Small.six_no_two}, \lname{Small.six_iff},
+\lname{Small.common_image}, \lname{Small.countSix}, \lname{Small.three_gen},
+\lname{Small.four_rounds}, \lname{Small.pair23}. More generally
+\lname{Transport.through_gen} shows that increasing the degree cap
+leaves lower-degree generators unchanged. By \lname{gen_stable} they
+stabilize in height at the sharp bound for that degree.}
+
+\subsection{Adversarial checks}
+\paragraph{Private points.}
+The following three lists give labels, marks and private points,
+respectively. The period is 180.
+\[
+\begin{array}{r|rrrrrrrrrrrr}
+ d&2&3&6&5&10&15&9&20&60&45&90&36\\
+ a&1&1&2&2&8&9&6&0&36&36&0&30\\
+ z&3&4&14&12&18&54&6&120&156&126&90&30
+\end{array}
+\]
+These marks cover, and each point is hit by its own row alone. Delete
+36 and change the marks of $60,90$ to $30,66$, respectively. This still
+covers. For a smaller example of the same distinction see
+\cite[Example~7]{ben}.
+
+\paragraph{Keeping only counts of uncovered points.}
+On $D_{12}$, marks $(0,1)$ and $(0,2)$ on $4,12$ each leave eight
+holes per period. Only the second can be completed using $2,3,6$,
+for example by $1,0,4$. For the first, the row modulo two must hit the
+odds, since otherwise the five remaining odd points cannot be covered
+by $3$ and $6$. The three remaining evens $2,6,10$ are pairwise
+distinct modulo three and also modulo six, leaving at most two hits.
+This is already the smallest feasible degree and a single placed row
+cannot give a counterexample of this kind, by translation.
+
+\paragraph{Trimming too early.}
+Take $U=\{2,3,4,6,8,9,12,18,24,36\}$ and two short winners $D_{12},G_2$.
+Trimming by $\pto$ after the first gives only $U-12$. Inside this pool,
+$G_2$ has exactly six possible target labels in total, the members of
+$V-12$, and matches onto them. Each divides $24$. Hence trimming
+again gives only $U-12-24$. Its only eight-set contains the winning
+$W_7$. Yet $W_8$ in the original pool is irreducible. This is why
+the final trim is postponed or recomputed after learning a blocker.
+\form{\lname{Control.private_but_reducible}, \lname{Control.equal_counts},
+\lname{Control.singleton_swap}, \lname{Small.premature}.}

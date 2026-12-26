@@ -1,0 +1,104 @@
+\section[Cutoffs]{Digit expansion, the sharp cutoff and Sun's family}\label{sec:cut}
+For $L\ge1$ put $f(L)=\sum_{p^j\parallel L}j(p-1)$, over primes with their
+exact positive exponents, and $L_A=\lcm_{d\in A}d$ (empty lcm $1$).
+The Chinese remainder theorem identifies a period with a product of
+digit alphabets $\{0,\ldots,p-1\}$, one for each $p^i\mid L$, $i\ge1$.
+A mark on $d\mid L$ prescribes the initial $v_p(d)$ digits at each $p$.
+Every combination of these prescriptions on a \emph{single} row is legal.
+Rows may impose inconsistent conditions on one another.
+
+\begin{lem}[Expansion]\label{le:expand}
+Suppose $\irr(A)$ and use $L_A$. Give each digit of alphabet size $p$
+exactly $p-1$ slots. Each nonempty selection of slots has strictly more
+neighbouring rows than slots, a row being adjacent to all slots of every
+digit it reads. In particular
+\begin{equation}\label{eq:cost}
+ f(L_A)< |A|,\qquad
+ p^j\mid L_A,\ j\ge1\quad\Longrightarrow\quad
+ |\{d\in A:p^j\mid d\}|\ge p .
+\end{equation}
+\end{lem}
+\begin{proof}
+Fix a covering assignment. Every row has a private word, for otherwise it
+could be dropped with all other marks fixed. Suppose some nonempty slot
+set has at most as many neighbours as slots. Take such a set $V$ of
+least cardinality and let its neighbours be $N$. There is a matching
+of $N$ into $V$. Indeed, if $S\subseteq N$ sees fewer than $|S|$ slots
+in $V$, remove those slots. The remainder is nonempty, with at most
+$|N|-|S|$ neighbours, contradicting minimality. Here a violating $S$
+is nonempty and sees at least one slot. Apply Hall's theorem.
+
+Each digit in $V$ can now avoid the letters of all rows matched there.
+Change just these digits in a private word of some row in $N$ (every
+digit is read). No neighbour hits the new word and no other row sees
+the change. This contradicts covering. Take all slots for the first
+conclusion and those of digit $(p,j)$ for the second.
+\end{proof}
+This gives the cost inequality of the type proved by Simpson for regular
+covers \cite[Corollary~2]{simpson}. We have included the argument to
+specify precisely the form and hypotheses used here.
+
+\begin{thm}[Cutoff and maximum]\label{th:cut}
+If $A\in\mathcal A_k$, then $k\ge5$ and
+\[
+  \max A\le L_A\le 3\cdot 2^{k-3}\le 2^{k-1}.
+\]
+For each $k\ge5$ the sharp upper bound is attained. If $\max A\le x$
+and $p^j\mid L_A$, $j\ge1$, then $p^{j+1}\le x$.
+\end{thm}
+\begin{proof}
+There are at most $\floor{x/p^j}$ candidate multiples. This gives
+the last assertion by \eqref{eq:cost}. The period has an odd prime
+factor, since the total density of finitely many distinct positive
+powers of two as moduli is less than one. Thus $k\ge3$ by
+\eqref{eq:cost}. Use $p\le 2^{p-1}$ for every digit and the stronger
+$p\le(3/4)2^{p-1}$ for one odd prime. Both follow by induction on the
+integer alphabet size. This proves the period bound. Taking $x=L_A$
+gives $L_A\ge9$, so $k\ge5$. Finiteness of $\mathcal A_k$ follows.
+
+For $a=k-3\ge2$ take
+\[
+  \{2,2^2,\ldots,2^a\}\cup\{3,6,3\cdot 2^a\}.
+\]
+For $i<a$ use $2^{i-1}$ on $2^i$. Use $0$ on $2^a$, and $1,2,3\cdot
+2^{a-1}$ on the three other labels respectively. A point missed by the
+binary rows is $2^{a-1}$ times an odd integer. Split it according to
+its residue modulo three. If that residue is $0$, its odd multiplier
+is $3\bmod 6$. Otherwise it is hit by $3$ or $6$. For necessity, any
+winning subset contains an inclusion-minimal winning subset $B$.
+Its odd prime must be three, so all three multiples of three are
+present. Thus $f(L_B)\ge a+2$ and $|B|\ge a+3$. This allows every
+mark to change.
+\end{proof}
+\form{\lname{strict_expansion}, \lname{simpson}, \lname{prime_multiplicity},
+\lname{power_bound}, \lname{sharp_cutoff}, \lname{admissible_size},
+\lname{sharp_maximum}.}
+
+\begin{thm}[Sun \cite{sun}]\label{th:sun}
+For every odd prime $p$, the divisors greater than one of $2^{p-1}p$
+form an irreducible family.
+\end{thm}
+\begin{proof}
+The $p-1$ binary powers take the marks $2^{i-1}$ on $2^i$.
+The remaining integers are $2^{p-1}t$. For $0\le i<p$ put
+$2^{p-1}i$ on $2^ip$ and take $i=t\bmod p$. As above an irreducible
+subcover needs an odd prime, hence all $p$ multiples of $p$. Its
+period then has cost $2(p-1)$, forcing all $2p-1$ rows. The
+integers $2^{p-1}p$ are unbounded as $p$ ranges over the odd primes.
+In particular $p=3$ gives
+\[
+ D_{12}=\{2,3,4,6,12\}.
+\]
+\end{proof}
+\form{\lname{sun_covers}, \lname{sun_forced},
+\lname{erdos_1189.variants.sun}, \lname{erdos_1189.parts.iv}.}
+
+In any threshold test we may therefore start with the pool
+\begin{equation}\label{eq:pool}
+ U_x=\{2\le d\le x:p^2\le x\text{ for every prime }p\mid d\}.
+\end{equation}
+If at some stage fewer than $p$ multiples of $p^j$ remain available,
+all of them can be erased when looking for an irreducible subset. If
+exactly $p$ are available, any irreducible subset using one must use
+all of them. These tests are valid for a pool in which the full covering
+question is posed. They need not hold for a partial demand on some points.

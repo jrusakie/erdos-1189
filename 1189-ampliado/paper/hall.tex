@@ -1,0 +1,131 @@
+\section[Divisor matching]{Short covers and failed matchings}\label{sec:hall}
+
+Suppose many labels are available but the answer sought must use exactly
+$k$. A cover with fewer rows can have a much larger effect than excluding
+its supersets. Every row may be replaced by a divisor, provided no two
+replacements claim the same label. We use both consequences of this
+observation. It gives a method to exclude entire intervals of sets, and
+a way to move cover certificates between different heights.
+
+\subsection{The order and its generators}
+A \emph{box} $(k,x)$ imposes the two bounds $|A|\le k$ and
+$\max A\le x$. We also call the cardinality the degree.
+For label sets $C,D$ write $C\pto D$ if there is an injection
+$\phi:C\to D$ with $\phi(c)\mid c$. In this notation the arrow points
+from a certificate towards the sets it certifies. Put
+$\low T=\{d>1:d\mid t\ \text{for some }t\in T\}$. By Hall's theorem
+\begin{equation}\label{eq:hall}
+ C\pto D\quad\Longleftrightarrow\quad
+  |D\cap\low T|\ge |T|\quad\text{for all }T\subseteq C.
+\end{equation}
+This is a partial order. Composition gives transitivity, and for arrows
+both ways the cardinalities and sums have to agree. Each matched pair
+then consists of equal integers. In particular inclusion gives an arrow.
+
+\begin{lem}[Transfer and cancellation]\label{le:transport}
+If $\cov(C)$ and $C\pto D$, some $|C|$-subset of $D$ wins.
+The injection may always fix $C\cap D$ pointwise. If $\irr(D)$,
+then $|C|=|D|$.
+\end{lem}
+\begin{proof}
+Reduce marks modulo their images. If $T\subseteq C\setminus D$,
+let $J=C\cap D\cap\low T$. Applying \eqref{eq:hall} to $T\cup J$
+gives $|D\cap\low T|\ge |T|+|J|$ since $\low J\subseteq\low T$.
+Thus $T$ has enough neighbours outside $C$. Match the differences
+and use the identity on the common part. If $D$ is irreducible the
+winning image cannot be proper.
+\end{proof}
+
+A family $\mathcal F$ \emph{represents} the box $(k,x)$ if it consists
+of winners in $[2,x]$ of degree (cardinality) at most $k$, and every
+such winner $D$ has $C\pto D$ for some $C\in\mathcal F$. The
+inclusion-minimal winners already suffice. The minimal elements for
+$\pto$ in \emph{any} representation form the same basis
+$\calB_{k,x}$. In fact each element of a finite partially ordered set has
+a minimal predecessor, and a predecessor of a member of $\mathcal F$
+can itself be reached from $\mathcal F$. This proves both existence
+and uniqueness of the basis. Every basis member is irreducible, by
+inclusion. Every irreducible family of degree at most $k$ in the box
+has a basis predecessor of the same degree, by Lemma~\ref{le:transport}.
+Thus the degrees in the basis are precisely the attainable degrees.
+
+\begin{prop}[Local characterization]\label{pr:prime}
+A winner $A$ in the box belongs to $\calB_{k,x}$ if and only if
+neither of the following moves preserves winning.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Delete one label.
+\item Replace $u\in A$ by $up\notin A$ for a prime $p$ with $up\le x$.
+\end{enumerate}
+Both moves are tested with arbitrary new marks. Repeating available
+moves always reaches a basis member leading to $A$.
+\end{prop}
+\begin{proof}
+Either move gives a strict predecessor. Conversely, if no deletion works,
+$A$ is irreducible. If $B\pto A$ is a different winning predecessor,
+choose $b\in B\setminus A$ with matched divisor $d\in A$. This is
+possible by the equal-degree conclusion. Now $B\pto A-d+b$. Take the
+largest $u\in A$ with $d\mid u\mid b$. Choose a prime $p\mid b/u$.
+Then $up\notin A$. From $A-d+b$ match $b$ to $up$, and if $d\ne u$
+match $u$ to $d$, keeping all other labels fixed. This proves that
+$A-u+up$ wins. Finally each move strictly decreases
+$\sum_{u\in A}(x+1-u)$, initially at most $kx$.
+\end{proof}
+\form{In \lname{Transport}, see \lname{Leads.transfer},
+\lname{Leads.normal}, \lname{Represents.canonical},
+\lname{Represents.prime_test}, \lname{climb_ok}.}
+
+\subsection{An interval representation by failures of Hall's condition}
+Fix a pool $U\subseteq[2,x]$ and a finite collection $\calP$ of
+winners of degrees less than $k$. They need not be subsets of $U$.
+Call $A\subseteq U$ \emph{free} if no $C\in\calP$ has $C\pto A$.
+Every irreducible $k$-set is free, and freeness passes to subsets.
+
+Start with a single set $U$. For each $C\in\calP$ replace every current
+set $D$ by the following collection, removing duplicates. For every
+nonempty $T\subseteq C$, set $J=D\cap\low T$. Output
+\begin{equation}\label{eq:clip}
+ (D\setminus J)\cup E,\qquad
+ E\subseteq J,\qquad |E|=\min\{|J|,|T|-1\}.
+\end{equation}
+When all $C$ have been processed, retain only the $\pto$-maximal
+sets. Denote the result by $\calD(U,\calP)$. We call its members
+\emph{tops}. An interval here means all subsets of a given set, from
+the empty set to that set, ordered by inclusion.
+
+\begin{lem}[All free choices]\label{le:regions}
+Before the final trimming, the intervals below the output sets have
+union exactly the free subsets of $U$. The tops are precisely the
+$\pto$-maximal free subsets. Each free $A$ has $A\pto D$ for some top
+$D$. When all $C\in\calP$ are irreducible, the number of distinct
+sets at any step, even before trimming, is at most
+\begin{equation}\label{eq:regions}
+ \min\left\{2^{|U|},\
+  2^{\,\sum_{C\in\calP}(|C|+(|C|-1)^2)}\right\}
+ \le 2^{(\sum_{C\in\calP}|C|)^2}.
+\end{equation}
+\end{lem}
+\begin{proof}
+For $A\subseteq D$, failure of $C\pto A$ is exactly the existence
+of a nonempty $T$ with $|A\cap J|<|T|$. Extend $A\cap J$ to $E$
+of the indicated size. Conversely every subset of an output fails
+that inequality of Hall. This proves the interval claim by induction.
+A maximal free set is among the interval endpoints since inclusion
+gives an arrow. Conversely if an endpoint has a strict free successor,
+that successor lies below some endpoint. This proves the assertion
+about trimming and gives the desired predecessor relation.
+
+For $c=|C|$, all members of $J$ divide $L_C$, so
+$1+|J|\le L_C\le 2^{c-1}$. There are at most $2^c$ choices of $T$.
+Since $|E|\le c-1$, there are at most $(1+|J|)^{c-1}$ choices of
+$E$ for a given $T$. Multiply and use $c+(c-1)^2\le c^2$.
+\end{proof}
+
+Deleting endpoints contained in others is safe at intermediate
+stages. Trimming by $\pto$ at those stages can fail. A successor might
+be excluded by the \emph{next} short cover while its predecessor
+survives. Section~\ref{sec:checks} gives a verified instance. In
+particular, when a new cover is learned, one must retain the
+inclusion intervals or reconstruct them.
+\form{\lname{Transport.fracture_large}, \lname{regions_mem},
+\lname{regions_large}, \lname{regions_bound}, \lname{mem_maxima},
+\lname{extend_free}.}

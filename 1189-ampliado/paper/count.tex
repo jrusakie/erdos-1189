@@ -1,0 +1,77 @@
+\section[Counting sets]{What is counted and how accurately}\label{sec:count}
+
+The leading logarithmic equivalent in Theorem~\ref{th:answers}(i)
+is an existing result. We give two routes. One adapts the formal proof
+of Wijaya \cite{wijaya}. Appendix~\ref{sec:second} proves the finer
+estimate in \cite[Theorem~2]{prior} by preserving Hall inequalities,
+counting unordered sets with weights and controlling the loss for
+every order at once. Both the leading statement and the two refined
+estimates have formal proofs.
+
+\paragraph{Counting objects.}
+Section~\ref{sec:cut} proves finiteness before the use of finite
+cardinalities. For the upper bound, choose \emph{one} covering
+placement per irreducible set. It is minimal for its fixed marks and
+the map is injective by forgetting the marks. Thus the bound of
+Balister, Bollob\'as, Morris, Sahasrabudhe and Tiba
+\cite[Theorem~1.1]{bbmst} for minimal systems gives the required upper
+bound. The converse implication for irreducibility fails, as in
+Section~\ref{sec:checks}. The lower bound has to produce distinct sets
+that resist all new placements.
+
+The formal lower bound uses prime extensions \cite{wijaya}.
+Start at $N_0=1$, take $N_{i+1}=p_i N_i$ for primes $p_i$ that may
+repeat, and at step $i$ choose $p_i-1$ distinct divisors of $N_{i+1}$
+which do not divide $N_i$. Require $N_h>1$ and reserve it, excluding it
+from the chosen divisors. Mark each layer in bijection with
+$r N_i$, $1\le r<p_i$. Append $N_h$ with mark zero. This covers by the first step at
+which the integer fails divisibility, or by the final period. In a new
+assignment each chosen divisor at step $i$ can forbid at most one
+lift of a fixed residue modulo $N_i$ to one modulo $N_{i+1}$. Thus
+one can successively avoid all layers. With the final row present and
+a layer short, also avoid the final mark reduced modulo $N_{i+1}$ at
+that step, which still forbids at most $p_i-1$ lifts in all. This
+escapes the final row as well. The prescribed sequence recovers each
+chosen layer from its divisibility signature after removing the final
+period. Hence the lower count incurs no multiplicities for witnesses.
+The formal proof closes from a period $P>2$ divisible by $2$ but
+not by $3$, using $\{3,6\}$ for the last extension and $3P$ for the
+reserved row. Filtering the final set by divisibility into $P$ recovers
+the preceding set exactly.
+
+\paragraph{Formal route.}
+The specialized upper estimate, the finite count and the needed prime
+asymptotic are supplied as proved arguments to the lower-bound and
+comparison theorem. There is no assumption of a solution of (i).
+The formal equivalent is for $\log I(k)$, with $\log 0$ in the total
+real logarithm at small empty sizes irrelevant to the limit.
+\form{\lname{Count1189.asymptotic}, \lname{Count1189.finiteCounts},
+\lname{Count1189.primeLimit}, \lname{Erdos1189BBMST.bbmst_main},
+\lname{erdos_1189.parts.i}.}
+
+\paragraph{Exact counting identities.}
+For orientation, here is the underlying finite coefficient argument.
+Use $x\ge M(k)$ and $W=[0,x!-1]$ for $k\ge5$. For a label $d$ and
+$H\subseteq W$, let $b_d(H)$ count marks whose class is disjoint from
+$H$. For a label set $A$, inclusion-exclusion gives the number of
+covering placements
+\[
+ c(A)=\sum_{H\subseteq W}(-1)^{|H|}\prod_{d\in A} b_d(H).
+\]
+For $s(A)=\sum_{d\in A}c(A-d)$, the required indicator is
+$\bbone_{c(A)>0}\bbone_{s(A)=0}$. These two tests use separate counts
+because each deletion has its own choices. For bounded nonnegative
+integers $u\le B$ the zero test is
+$\prod_{i=1}^B(1-u/i)$. One can use $B=(x+1)x!$ for both counts.
+Expanding the product of the tests gives sums of products of
+single-label factors, with the deleted labels specified in each term.
+Sum by coefficient extraction using for each ordinary label a factor
+$1+z w^{a_d}b_d'$ for the resulting single-label weight $b_d'$,
+forcing membership of every prescribed deleted label by omitting the
+$1$ there and using only the applicable factors. Thus $[z^k]$ counts
+sets, and the optional powers $a_d=x!/d$ track reciprocal mass. See
+\cite[Section~3]{prior} for the integer-scaled implementation. These
+identities can have extraordinarily many terms. Our answer for
+$m(k)$ does not use this expansion.
+\form{\lname{erdos_1189_count}, \lname{coefficient_extrema},
+\lname{erdos_1189_reciprocal}, retained for comparison.}

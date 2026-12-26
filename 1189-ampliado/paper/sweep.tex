@@ -1,0 +1,127 @@
+\section[All heights together]{One affine elimination for all heights and all sizes}\label{sec:sweep}
+
+The matrix $C$ in \eqref{eq:flags} deliberately separates different
+supports. We now use $B$ itself. This will give a single exclusion
+vector valid for all heights up to $x$ and will lead to an evaluation
+which does not even have to build the rows of $B$.
+
+\subsection{Which labels to admit}
+Fix $k\ge 5$. Define
+\begin{equation}\label{eq:stock}
+ V_x=\{2\le d\le x:\ p\le k,\ p^{v_p(d)+1}\le x
+                      \text{ for each prime }p\mid d\},\qquad
+ q=\min\{p>k:p\text{ prime}\}.
+\end{equation}
+Use $\mathbb F_q$ throughout, so $q\le 2k$. By \eqref{eq:cost}
+every irreducible family of at most $k$ labels through height $x$
+lies in $V_x$. In particular $q$ is coprime to every period used.
+By contrast with the field in Theorem~\ref{th:smallprime}, this
+field can be fixed before the height is known.
+
+There is an optional additional reduction for a single box. Delete
+a label $i$ if for some $p\mid i$ fewer than $p$ remaining labels
+are multiples of $p^{v_p(i)}$. Continue to stability and call the
+remaining set $V_x^*$. Every irreducible under consideration survives
+every step by the same multiplicity bound. More generally, every
+stable subset survives, so the final set is independent of the order
+of deletions. It is the greatest stable subset. At most $|V_x|$
+strict rounds are required. No sufficiency for covering is claimed.
+\form{\lname{Sweep.stock}, \lname{present}, \lname{sizes}, \lname{permitted},
+\lname{Profile.inside_irreducible}, \lname{fixed_point},
+\lname{interval}, \lname{kept}.}
+
+\subsection{A certificate with a single vector}
+For a permitted pool $U\subseteq V_x$ use the rows of $B_r(U,k)$ in
+Section~\ref{sec:matrix}. Write $\delta(e)=\bbone_{\{e=0\}}$ and
+\[
+  D_w(e)=\delta(e)-\sum_{b:\ b_i\le e_i\le b_i+1} w_b .
+\]
+Unless indicated otherwise the sum uses $0\le b_i\le r$. The support
+bound on $b$ is automatic on these rows. We call $D_w$ the residual.
+Extend an index by zeros when viewing it on a larger pool.
+
+\begin{thm}[One vector]\label{th:one}
+Let $\calP$ be an inclusion antichain of winning subsets of $U$ of
+size at most $k$. It is the entire collection of irreducibles there
+through size $k$ if and only if for some $0\le r\le k+1$ there is
+a vector $w$ with
+\begin{equation}\label{eq:one}
+ D_w(e)=0\qquad
+     \text{whenever no }C\in\calP\text{ is contained in }\supp e .
+\end{equation}
+The number of nonzero entries of $w$ need never exceed the number
+of balanced rows. Success at any depth proves the assertion.
+\end{thm}
+\begin{proof}
+Every winner $A$ of size at most $k$ forces $D_w(e)\ne0$ for some
+balanced row supported in $A$, for \emph{every} $w$. Otherwise
+$B_r(A,k)w=\delta$ by restriction, contradicting the evaluation at
+the origin in Lemma~\ref{le:column}. Thus every irreducible must
+contain a member of $\calP$, hence must itself belong. No extra
+members are possible by the antichain condition. Conversely, if the
+collection is complete, the supports allowed in \eqref{eq:one}
+form a hereditary family with no winner. The filtered system is
+consistent at $r=k+1$ by Section~\ref{sec:matrix}. One can use only
+independent columns to obtain a sparse solution.
+\end{proof}
+At $U=V_x$, the criterion for $x=m(k)$ adds two tests to
+Theorem~\ref{th:one}. There must be a member of size $k$ and
+\emph{every} such member must contain $x$. To read the whole spectrum
+instead, take the set of maxima at each size. The same vector works
+for every earlier box by restriction. In particular no certificates
+for deleted sets, other than the one vector and the given positive
+marks, are needed.
+\form{\lname{Sweep.no_origin_reader}, \lname{independent_check},
+\lname{certify}, \lname{one_vector}, \lname{single},
+\lname{exact_threshold} and \lname{spectrum}.}
+
+\subsection{Constructing the vector without restarting}
+Start at height zero with no equations and no reported supports.
+Increase the height by one at a time, keeping both records. At a new
+height process just the balanced rows which were unavailable earlier.
+Order them by increasing size of support, breaking remaining ties
+arbitrarily. The row at the origin is present at height zero.
+Zero extension does not alter any earlier equation, since a
+new coordinate with $e_i=0$ forces $b_i=0$. Balance is independent
+of the common multiple. In particular all rows of any \emph{strictly}
+smaller support precede a row of larger support containing it.
+
+For a new row skip it if its support contains a reported set.
+Otherwise reduce $B(e,\cdot)$ together with its right side
+$\delta(e)$ against the current pivots. A new leading index gives
+a new pivot. Discard a zero row with zero right side. A zero row with
+\emph{nonzero} right side reports $\supp e$ and leaves the pivots
+unchanged. This completes the rule.
+
+\begin{thm}[First height]\label{th:firstheight}
+At $r=k+1$ the reported sets after every height $x$ are exactly
+the irreducibles in $V_x$ of cardinality at most $k$. Stop at the
+first occurrence of cardinality $k$ to get $m(k)$ and an optimizer.
+At any smaller $r$ the same conclusion through a given height holds
+if each reported set through that height has a covering placement.
+\end{thm}
+\begin{proof}
+The pivots remain consistent and any solution of their equations
+satisfies \eqref{eq:one} at the end of the height. The reports form
+an antichain by the order and skipping rule. This proves the
+conditional conclusion by Theorem~\ref{th:one}.
+
+For unconditional correctness at full depth, a report gives a row
+relation with nonzero coefficient at the current row, obtained from
+this row and earlier rows. Rows strictly above its support could
+not have appeared earlier. In columns of the current support only
+rows of that exact support can contribute to the relation.
+Lemma~\ref{le:block} therefore makes the report a true winner.
+Apply the conditional conclusion and the height test. Termination
+by $M(k)$ follows from the sharp maximum. No estimate for the first
+height is required by the rule.
+\end{proof}
+A traversal can refine a batch by the last newly added label,
+then by support size. It suffices that every proper sub-support come
+first. Between two heights the elimination state is retained.
+Computing the next batch can use the alphabet of the enlarged pool
+with an extra condition that some new label occur. No claim is made
+that the batch itself must be small.
+\form{\lname{Sweep.arrived}, \lname{no_retreat}, \lname{throughHeight_next},
+\lname{packet_scan}, \lname{validated}, \lname{all_emissions},
+\lname{early_optimum}, \lname{exact_at} and \lname{returns}.}

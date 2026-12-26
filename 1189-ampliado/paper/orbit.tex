@@ -1,0 +1,247 @@
+\section[Cyclic convolution]{An exact rational rule by cyclic convolution}\label{sec:orbit}
+
+This variant computes both height extrema, the reciprocal maximum and the count with
+the same two kinds of elimination as in Section~\ref{sec:pivot}.
+Its coefficients are rational. Summation over the final binary mask
+is ordinary addition, so no change of characteristic is needed for
+counting. We include the details in order to account for the sizes
+of both the matrices and their entries.
+
+\subsection{Two projections}
+Write $U$ for the set of sites, using the label $i$ itself as a site
+name. Put $G=\prod_{i\in U}\Z/i\Z$, $N=|G|=\prod_{i\in U}i$ and
+$L=\lcm U$. The letters at $i$ are now $(s_i,e_i)$, a mask bit and
+an exponent modulo $i$. For a fixed mask $s$ a rational program gives
+coefficients $c_s(e)$. The following operations on such programs suffice.
+\begin{itemize}
+\item Add and scale, with $\delta(e)=[e=0]$ as the unit for convolution.
+\item Convolve at a common mask,
+\[
+           (c\star b)_s(e)=\sum_{t\in G}c_s(t)b_s(e-t).
+\]
+At site $i$ use the sum over $0\le j<i$ of the tensor products
+of the two transitions for $(s_i,j)$ and $(s_i,e_i-j)$.
+Use tensor products at the ends. Distributivity proves the formula.
+\item With $W(e)=\sum_{j\in U}(L/j)e_j$, multiply a coefficient
+by $[i\mid W(e)]$ or by $[e_i=0]$. Call these operations $P_i$
+and $Q_i$. The former has a remainder register of size $i$ and
+the latter needs only a local filter.
+\end{itemize}
+For $T=P_i$ or $Q_i$ put
+\[
+       B_i(T,c)=\delta-
+       \mathop{\bigstar}_{r=1}^i
+                 \left(\delta-\frac{i}{r}Tc\right).
+\]
+Here the index set of this iterated convolution has size just $i$.
+
+Start with
+\[
+                  c_s(e)=\prod_{j\in U}
+                        \left([e_j=0]-\frac{s_j}{j}\right).
+\]
+Apply $B_i(P_i,\cdot)$ once per site. Complement by taking
+$\delta-c$. Apply $B_i(Q_i,\cdot)$ once per site. Replace the transitions
+at site $i$ by their sum over $e_i$ at each fixed $s_i$, giving a binary
+program $A$. Finally form
+\begin{equation}\label{eq:orbit}
+            C(s)=A(s)\prod_{i\in U}\big(1-s_i A(s\setminus i)\big).
+\end{equation}
+The bit at $i$ is set to zero in $s\setminus i$.
+These last products are pointwise.
+
+\begin{prop}[Two successive quantifiers]\label{pr:orbit}
+The program $A$ tests coverability of the mask, and $C$ tests
+irreducibility. The assertions hold through degree $k$ when the
+compression below is used.
+\end{prop}
+\begin{proof}
+First ignore truncation. For a primitive $L$-th root $\xi$ and
+$a\in G$ put
+\[
+         \widehat c_s(a)=\sum_{e\in G}c_s(e)
+                          \xi^{\sum_{j\in U}(L/j)a_je_j}.
+\]
+This change of coordinates is used only to prove the rule.
+Convolution becomes multiplication and $\delta$ becomes one.
+Initially $\widehat c_s(a)$ is one if no selected mark is zero
+and zero otherwise, by the finite geometric sum at each site.
+
+In the transformed coordinates $P_i$ averages over adding
+$tL/i$ to \emph{all} marks, and $Q_i$ averages over adding $t$
+to the mark at $i$ alone, in both cases for $0\le t<i$.
+Indeed the additional character factors average to the respective
+filters. On a Boolean input $iTc$ therefore transforms to an
+integer $m$ between zero and $i$, and
+\[
+                     1-\prod_{r=1}^i(1-m/r)=[m>0].
+\]
+Hence each step takes an OR over the indicated translates.
+
+The first sequence asks whether any simultaneous translate misses
+the origin. The steps $L/i$ generate all of $\Z/L\Z$, since their
+gcd with $L$ is one by the definition of the lcm. This includes
+$L=1$. Thus the complement tests coverage at \emph{all} integers.
+The second sequence now permits \emph{all} choices of the individual
+marks. After any number of its steps the bit is independent of every
+already eliminated mark, since translating it just permutes the
+options. At the end evaluation at $a=0$ gives precisely the binary
+program $A$. Equation~\eqref{eq:orbit} and Lemma~\ref{le:fresh}
+finish the proof without truncation.
+
+For compression charge one for every letter different from $(0,0)$.
+The important invariant for each mask is
+\[
+                c_s(e)\ne0\quad\Longrightarrow\quad
+                    e_i=0\text{ whenever }s_i=0 .
+\]
+It holds in the initial array and for $\delta$. It survives sums,
+scalar factors, either filter and convolution, since the permitted
+exponents form a subgroup. Thus, for any mask of degree at most $k$,
+discarding coefficients of charge greater than $k$ discards only
+zeros. No operation on the exponent programs mixes masks. Apply this
+truncation and the basis reduction after each convolution, also within
+the iterated product. On the binary programs discard degrees above
+$k$ after contraction and after each pointwise product. A deletion
+cannot increase the degree. This proves the remaining claim.
+\end{proof}
+\form{In \lname{Orbit}, see \lname{product}, \lname{gather_move},
+\lname{gather_vary}, \lname{disjunction}, \lname{seed_value},
+\lname{all_points}, \lname{forget_value}, \lname{reads}.
+The formal argument for the first projection uses confinement to
+$i\mid W(e)$ at all processed sites. For the second, evaluation
+at zero in the eliminated coordinates suffices. For truncation see
+\lname{Packed.tracks}, \lname{shrink}, \lname{block_ok},
+\lname{transform_ok}, \lname{correct}, \lname{contracted},
+\lname{deletions_ok} and \lname{Pivot.ready}.}
+
+\subsection{Reading the answer}
+To count, replace the binary transition at $i$ by
+$M_i(0)+z M_i(1)$ and contract, dropping powers above $k$.
+The coefficient of $z^k$ is the number of irreducibles of that
+degree. One may require selected bits to vanish by dropping their
+second summands. Thus, at the first successful ceiling in the
+doubling test, try to forbid the largest label, then the next
+largest and so on. Keep each prohibition which leaves a positive
+coefficient. The resulting set minimizes the largest label, since
+it first prefers omission at the largest difference. A fresh box
+at each height also gives the entire spectrum by taking the
+successive jumps of the count. At the sharp global ceiling we get
+$I(k)$ and, by the priced pass of Theorem~\ref{th:localbases}, $R(k)$.
+
+For an actual placement fix the winning mask and choose the marks in
+order. For each possible next mark, evaluate the transform after
+eliminating only the later sites with $Q_i$, setting their marks
+to zero. Take the first value that gives one. The OR identity
+ensures that there is a continuation, including on the last step.
+The evaluation uses one matrix product, summing transitions locally
+against their character factors before multiplying.
+\form{\lname{Orbit.evaluation}, \lname{next_ok}, \lname{recovered},
+\lname{Packed.exact_spectrum}, \lname{answer}, \lname{returns},
+\lname{beam}, \lname{Pivot.joint}. The last theorem uses constructed
+pivots for both alphabets. It includes a marked optimum, universal
+failure after each deletion, both largest-modulus extrema on the
+admissible range, the count and the maximum reciprocal sum.}
+
+\subsection{Accounting for rational arithmetic}
+Let $n=|U|$, $x\ge2$ and let $w\ge1$ bound all \emph{reduced}
+widths, including intermediate convolution products and the programs
+used to recover the marks. At a cut the rank is at most the square
+root of the full number of words. There is also a degree bound.
+Every nonzero entry of the cut matrix lies in a row or column of
+charge at most $b=\floor{k/2}$. The rank is at most the sum of the
+numbers of these rows and columns. With alphabet size at most $q$
+and a single free letter at each site, this gives
+\[
+          \min\left\{2^{n+1}q^b,\ 2(1+nq)^b\right\}.
+\]
+Indeed one can specify the occupied sites as a subset and use at most
+$b$ letters, or use $b$ padded slots each specifying one site and a
+letter or a blank. Apply this with $q=2x$ and $q=2$. In particular
+the bound on width for $x=O(k)$ is
+$\exp(\tfrac12 k\log k+O(k))$.
+
+\begin{prop}\label{pr:ratcost}
+The rational construction, including recovery, has an implementation
+with bit cost polynomial in $x+k+w$.
+\end{prop}
+\begin{proof}
+There are $O(1+\sum_{i\in U}i)$ basic program operations, saving the
+intermediate suffix projections for recovery. Each unreduced program
+has dimension at most $(x+k+1)^{O(1)}w^2$. This includes the remainder
+register, complements and the truncation counter. At most polynomially
+many entries in this dimension are needed to exploit the construction
+of Theorem~\ref{th:localbases}.
+
+To bound their bit lengths, consider the complete words of any
+array just before basis reduction. In transformed coordinates every
+partial product through $r$ in a projection, evaluated at an integer
+$m\in[0,i]$, is
+\[
+ \prod_{\ell=1}^r(1-m/\ell)=
+ \begin{cases}
+ 1 & m=0,\\
+ (-1)^r\binom{m-1}{r}&m>0.
+ \end{cases}
+\]
+The complete step gives a bit. Truncation sets all coefficients for
+a mask of degree above $k$ to zero and leaves all others unchanged,
+by the invariant. For the uncompressed factors inside a product we
+only need the identities at masks of degree at most $k$. Thus after
+the charge filter these transformed values are integers of absolute
+value at most $2^x$. By Fourier inversion $Nc_s(e)$ is a sum of
+these integers times roots of unity. It is both rational and an
+algebraic integer, hence an integer, and has absolute value at most
+$N2^x$. The binary stage just has bits on full words. Here
+$\log N\le n\log x$. These bounds apply to \emph{scores}, not to
+entries of arbitrary equivalent matrices.
+
+One can reset the entry lengths after each reduction. From bases
+of actual prefixes and suffixes choose at cut $i$ a nonsingular
+minor $H_i(A_i,B_i)$ of full rank. Represent a prefix by the
+values of its residual function on $B_i$. The new transition on a
+letter $a$ is
+\[
+     H_{i-1}(A_{i-1},B_{i-1})^{-1}
+                  \big(f(p a q)\big)_{p\in A_{i-1},\,q\in B_i}.
+\]
+Indeed the inverse recovers coefficients on the selected prefix
+rows. Use the actual evaluations at the empty prefix and the empty
+suffix at the ends. A zero function has a separate zero program.
+The minor formula for inverses now bounds entry lengths by a
+polynomial in $w,n,x$, independently of the preceding representation.
+To reach this normalization, all raw transitions of \emph{one}
+operation on normalized inputs have polynomial bit length. Clear
+denominators globally for that operation, using the product of the
+denominators. Propagated rows and columns on actual words have
+length bounded by a polynomial as well, by matrix multiplication
+along at most $n$ sites. Rank and minor selection use rational
+elimination with entries given by ratios of minors. For instance
+each entry of a remaining Schur complement is a bordered pivot
+minor divided by the pivot minor, by block elimination. These
+observations justify polynomial bit cost also \emph{during}
+normalization. A degree contraction introduces at most $2^n$
+summands, adding only $n$ bits to a common-denominator bound.
+
+Finally, the character factors used in recovering marks need not
+be manipulated in a field of degree comparable to $L$. For the
+usual exponential root approximate each \emph{local} character by a
+complex rational within $\varepsilon=1/(16\max(1,n)N)$, and perform
+the resulting matrix product exactly over complex rationals.
+Their arguments are multiples of $2\pi/i$ reduced to $[0,2\pi]$.
+Such accuracy uses polynomially many bits and operations, for
+example by the arctangent series at $1/5,1/239$ in Machin's formula
+and the exponential series on this bounded interval. On a Boolean
+transform $|c_s(e)|\le1$ by inversion. The total error is at most
+\[
+                 N\big((1+\varepsilon)^n-1\big)<1/4 .
+\]
+Rounding the real part therefore recovers the exact bit. There
+are only $\sum_i i$ trials. This proves the claimed bit bound.
+\end{proof}
+The normalization and precision analysis are implementation
+arguments on paper. Lean proves the width contract, the exact
+contractions and the result for exact characters. Polynomial
+dependence on the width can still be prohibitively expensive.
+The unconditional bit bound of Theorem~\ref{th:stream} uses a
+different evaluation.

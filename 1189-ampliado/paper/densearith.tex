@@ -1,0 +1,246 @@
+\section[Realizing the density]{Realizing the plan below the required height}\label{sec:densearith}
+
+We now realize the hypotheses of Theorem~\ref{th:cycles}. The
+asymptotic parameters are constants chosen before $X$ tends to
+infinity. They are allowed to depend on the target error.
+
+\subsection{Terminal counts}
+Use Lemma~\ref{le:prefixmass} with $\xi<\epsilon/8$ and choose
+a positive $\eta<\delta/(4r_*)$. Use a mesh of width below $\eta/10$.
+In a type of length $r$ write $a_i$ for the lower endpoints in
+exponent. Define $u_i$ as follows.
+\[
+ \begin{array}{ll}
+ r=2& u_1=u_2=1/2,\\[2pt]
+ r\ge3& u_i=a_i+\eta\ (i<r),\qquad
+              u_r=1-\sum_{i<r}u_i .
+ \end{array}
+\]
+Thus $\sum_i u_i=1$. For $r\ge3$ each $u_i-\lambda(p_i)$
+is bounded below by a positive constant, and so is
+$\lambda(p_i)-(u_i-\lambda(p_i))$. For the last index use
+$u_r-a_r=\tau(a_1,\ldots,a_r)-(r-1)\eta$ and
+\eqref{eq:premargin} at the endpoints. Only $i=1$ could be
+large and then $u_1<1/2$. For $r=2$ we have
+$\lambda(p_2)>1/4+\delta$ by the two margins at $1/2$ and at
+the stop, giving the same positive gaps.
+
+Choose $\theta>0$ small enough that $(1-\theta)^{r_*}>1-\epsilon/8$.
+Take
+\begin{equation}\label{eq:densecaps}
+ D_p=\floor{\sqrt X/p}\quad(p\text{ large}),\qquad
+ d_{v,p}^{\,*}=\floor{(1-\theta)X^{u_i}/p}\quad
+       (p\text{ in band }i\text{ of }v).
+\end{equation}
+These capacities grow at least as a fixed positive power of $X$,
+are $o(p)$, and for large leaves $d_{v,p}^{\,*}<D_p$.
+We will use $1\le d_{v,p}\le d_{v,p}^{\,*}$, varying them only in
+certain two-prime types. Thus \eqref{eq:terminalquota} holds and
+\[
+  D_S^*=\prod_{p\in S}d_{v,p}^{\,*}
+       =\big((1-\theta)^r+o(1)\big)X/V(S)
+       \le (1-\theta) X/V(S)
+\]
+uniformly. The spare factor on the right permits the marker
+conditions.
+
+\subsection{Sizes and availability of coordinates}
+Fix $0<z<\min(\delta/1000,1/1000)$ and choose a fixed integer
+$J>1/z$. For a coordinate of scale $X^t$ choose a prime between
+$X^t$ and $64X^t$. Each such interval supplies
+$\gg X^t/\log X$ primes for large $X$ by the Chebyshev estimates
+in Section~\ref{sec:arith} (one may also use the direct estimates
+there at the two real endpoints). We use the following scales.
+\[
+\begin{array}{@{}ll@{}}
+ \toprule
+ \text{coordinates} & \text{exponent }t\\ \midrule
+ \text{upper limit for the lower primes} &z\\
+ B_i & 2z\\
+ A,\ C_p,\ C\text{ of every kind} & 1/3-10z\\
+ G_v & 1/3\\
+ \bottomrule
+\end{array}
+\]
+The $G_v,A,C_p,C$ lie in the gap around $1/3$, and the
+$B_i$ below all leaf bands. For a large band with $n$ primes
+remaining take the smallest $m^J$ with $m=\floor{n^{1/J}}$.
+This loses $o(1)$ in reciprocal sum, since the discarded
+$o(n)$ primes have the smallest reciprocals and the whole sum
+is bounded. We have $m\le X^{1/(2J)}$, so $b_i>m$.
+A small band has at most $X^{1/3-100z}$ primes. By the margin
+on $\tau$ all extra primes will be at most $X^{1/3-50z}$,
+since $3\tau<1-2\delta$. This allows enough different
+coordinates for the small addresses, their private $C_p$ and
+the controls of extra primes.
+
+In a large band the sum of all $D_p$ is $O(\sqrt X)$ by
+\eqref{eq:mertband}. Divide the leaves into successive blocks
+by closing a block on first reaching $X^{1/3-11z}$ in the
+sum of $D_p$, and retain a final incomplete block if needed.
+Each $D_p\le X^{1/6}$, so there are $O(1+X^{1/6+11z})$ blocks,
+each of sum at most $2X^{1/3-11z}$. The same blocks work for
+every positive reduction in \eqref{eq:densecaps}, including the
+later adjustments, using separate coordinates for each type.
+These counts give a total of $o(X^{1/3-10z}/\log X)$ primes
+needed at that scale. They also show that all $c_p,c'$ meet
+the required strict inequalities and that the left side of
+\eqref{eq:gvspace} is $o(X^{1/3})$. Here the number of bands
+and types and $J$ are fixed.
+
+By the product over bands, rounding the large bands lost $o(X)$ in the sum of $X/V(S)$.
+Thus for large $X$ the total terminal capacity is at least
+$(c-\epsilon/2)X$. It is at most $(c+o(1))X$, since all
+$\floor{X/V(S)}$ labels per prefix are distinct in
+$\mathcal D_X$. The number of all other rows is $o(X)$.
+Indeed the rows on $(B_i,p)$, summed over all positions and
+leaves, number at most $X^{1-2\delta}$, by $p<X^{1/2-\delta}$.
+The rows on the reduction blocks with large primes number
+$O(\sqrt X)$. The other controls have $O(X^{1/3})$ coordinates
+of size $O(X^{1/3})$ and $O(X^{1/3})$ pairs to charge, with
+quota $O(X^{1/3})$ per pair. This also accommodates the
+fixed markers and the lower rows defined next.
+
+\subsection{Markers and the lower coordinates}
+Fix $0<\beta<\theta/4$. Choose the finitely many marker primes,
+independent of $X$, so that
+\begin{itemize}
+\item the sum of $1/q^2$ over them is less than $\beta$,
+\item the fraction of integers in one period divisible by fewer
+than two distinct marker primes in at least one cycle is less
+than $\beta$,
+\item at least half the primes up to each real bound are nonmarkers.
+\end{itemize}
+Indeed use only primes of even index in the ordered list, starting
+sufficiently far out. Their reciprocal sum diverges by
+\eqref{eq:mertband} and the alternating sum test. Under the uniform
+distribution modulo the product of the chosen primes, divisibility
+events are independent. In each cycle the mean number of divisors
+can be made arbitrarily large, with variance at most the mean.
+Chebyshev's inequality and the union bound suffice. Take all cycles
+of length at least three. Write $M$ for the product of the markers.
+
+Let $Y=X^z$ and $N$ be the lcm of all prime powers at most $Y$
+of nonmarker primes. Construct the lower rows by increasing prime
+$p$ and then increasing level $j=1,\ldots,\floor{\log_p Y}$.
+At each level take $p-1$ distinct labels
+\[
+                     p^j i
+\]
+where $i$ divides the product of the previous \emph{other} prime
+powers in $N$. Below the first marker use $1\le i<p$. Thereafter
+one can use products of two distinct earlier nonmarker primes,
+since there are $\gg p/\log p$ such primes and the first marker
+is sufficiently large. Thus all lower rows divide $N$, have
+size at most $Y^3$, are distinct by largest prime and level,
+and number at most $Y^2$. They can leave exactly the zero class
+modulo $N$ by using at each level all nonzero next digits, with
+the previous digits and the multiplier at zero. Under any new
+marks there is at least one surviving lower word. Each surviving
+partial word has $p$ extensions and each row of that level kills
+at most one. If a row is omitted there are at least two survivors
+from that level onwards.
+
+\subsection{Distinct terminal labels}
+Use the same increasing sequence of allowable multipliers $t$ in
+all types. Require that
+\begin{enumerate}
+\item at least two markers in each cycle divide $t$ and no marker
+square divides $t$,
+\item the part on lower primes divides $N$, and no square of a
+prime greater than $Y$ divides $t$,
+\item none of the address primes $B_i$ divides $t$.
+\end{enumerate}
+Here we use the name of a coordinate also for its prime size.
+For $H=X/V(S)\ge X^\delta$ these conditions leave at least
+$(1-2\beta-o(1))H$ choices up to $H$, uniformly. The periodic
+loss is at most $\beta H+O(M)$, and marker squares cost at most
+$\beta H$. For primes $p\le Y$ the sum of the reciprocals of
+their first powers above $Y$ is at most $\pi(Y)/Y=o(1)$.
+Larger squares cost a fraction at most $\sum_{n>Y}n^{-2}$.
+The finitely many exclusions in (3) cost $o(1)$ in relative
+terms. Thus the first $D_S$ allowable multipliers suffice.
+Use the distinct labels
+\[
+                   V(S)t,\qquad t\text{ among the first }D_S .
+\]
+Their prefix is recovered as in Section~\ref{sec:density}.
+Apart from the lower factors and markers, all primes of $t$
+are the extra primes read by this row. Indeed $H\le X^{1/3-50z}$
+excludes the remaining controls, and the band width and stop
+margin put these primes strictly below the entire smallest band.
+This determines $E_v$ and hence which extra controls to include.
+
+\subsection{Distinct auxiliary labels and transfer}
+On every remaining support of the upper plan take the product
+$W$ of its coordinate primes, including all markers read there.
+For quota $d>0$ we may use $d$ distinct divisors of $N$ of size
+at most $X^z d$. Indeed take products of $J$ distinct nonmarker
+primes below $(X^z d)^{1/J}$. Here $d=O(X^{1/2})$, so these
+primes are below $Y$. By Chebyshev's bound their products number
+$\gg_J X^z d/(\log X)^J\ge d$ for large $X$, uniformly. On one
+support joining $G_v$ to the markers include also every maximal
+prime power of $N$ among the $d=g_v-1$ multipliers, by reserving
+places first. There are fewer than $Y<d$ of them.
+
+Multiply $W$ by these factors. The height bound follows from
+$X^z dW\le X$. On $(B_i,p)$ we use
+$dW\le b_i p^2\ll X^{2z+1-2\delta}$. On a reduction support
+$(C,p)$ for large $p$ we use $dW\le c' pD_p\ll X^{1/3-10z+1/2}$.
+For supports on two of the other controls, or one control
+and a small prime, $dW\ll X^{1-20z}$, since both factors
+have scale at most $X^{1/3-10z}$ except possibly $G_v$, and
+the quota is at most the size of the smaller-scale coordinate
+when $G_v$ is present. For $G_v$ with the markers $dW\le M g_v^2$. The remaining
+supports have bounded size and quota.
+
+These labels are all distinct. Removing the lower part recovers
+the upper support, and on each auxiliary support the multipliers
+are distinct. Different auxiliary lines use different supports,
+with the shared digit rows counted once. In particular no auxiliary
+row reads two leaf primes, as every terminal does. Lower rows have
+no upper support.
+
+The intended placement uses zero modulo all lower multipliers.
+All other requirements of a row are on distinct primes. The Chinese
+remainder theorem therefore realizes the marks and gives a cover.
+Conversely take any reassignment on any covering subfamily.
+At each lower word missed by the lower rows project onto all
+upper primes, keeping only the present rows agreeing with that
+lower word on their lower parts. All upper words occur there, so
+Theorem~\ref{th:cycles} forces every upper row to be present
+and agreeing, including all rows reading the maximal powers
+of $N$. The missed lower word is consequently unique modulo
+$N$. The lower extension argument forces every lower row too.
+Thus the actual integer family is irreducible.
+
+\paragraph{Integer choices in the formal proof.}
+Take $X=n^{600D}$, $Y=n$, $J=600D$ and $\ell=s+1$ for $s$ types.
+The auxiliary primes are in the bands of indices $2,200D-10,200D$
+for digits, private controls including small addresses, and gates,
+respectively. The proof thins every band used to a $J$-th power
+in cardinality. A two-band type gets exponent $300D$ in $n$ on
+each side. For the other types start at $i+2$ on band $i$ and
+give the balance up to $600D$ to the smallest band. For exponent
+$u$ and fixed large $b$ use $(b-1)\floor{n^u/(bp)}$ as capacity.
+Large reductions of a given type share a control according to
+$\floor{p/n^{100D}}$. The number of primes in one such block
+is at most $n^{100D}$, each allowance at most $n^{100D-100}$.
+There are at most $1+n^{200D-100}$ indices. Thus both load and
+number of controls have a margin.
+
+The marker supply is obtained with two disjoint groups per cycle,
+requiring a divisor from each group. The lower multipliers of
+the $p-1$ rows use $a=2M$ and the explicit list
+\[
+        2^{i\bmod a}\bigl(a\floor{i/a}+1\bigr),\qquad 0\le i<p-1 .
+\]
+The odd factor is less than $p$ and avoids all markers. The
+power of two is bounded independently of $n$ and equals one for
+$p=2$. This gives the same lower extension argument.
+\form{In \lname{Dense}, see \lname{Good.split_bounds},
+\lname{Layer.cap_trim}, \lname{caps_limit}, \lname{supplyB},
+\lname{supplyGA}, \lname{dense_inputs}, \lname{dense_realize},
+\lname{enough_tags}, \lname{prefix_identify},
+\lname{Layout.Applied.distinct}, \lname{Layout.Applied.real},
+\lname{CanGrow.equip} and \lname{Rig.Active.sound}.}

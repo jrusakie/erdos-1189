@@ -1,0 +1,185 @@
+\section[An exact catalogue]{An exact catalogue at the scale of its output}\label{sec:catalogue}
+
+For this section only, the requested output includes the actual
+\emph{list} of sets of size $k$, organized without repetitions.
+This is a larger task than finding $m(k)$ alone. We turn the code in the
+formal upper bound of \cite{wijaya} into an algorithm. Its parameters
+can be selected by integer arithmetic before any candidates are tested.
+
+\begin{thm}[Exact listing]\label{th:output}
+There is a single deterministic rule which lists $\mathcal A_k$ and
+computes $I(k),E_k,R(k)$ for every $k$. For every fixed $\varepsilon>0$
+its bit cost is at most $I(k)^{1+\varepsilon}$ for all sufficiently
+large $k$. The input consists of $k$ alone. No bound of this order is
+claimed for the cost of computing the integer count relative to its
+own bit length.
+\end{thm}
+
+\subsection{The records}
+Use all periods $1\le N\le 2^k$ for which $1+f(N)\le k$.
+Fix parameters $M,K$ and put
+\[
+ c_0=\floor{\sqrt k}+2,\quad B=\floor{k/(M-1)},\quad S=\floor{k/K}.
+\]
+A large digit is a digit of $N$ for a prime $p\ge M$, with weight $p$.
+Write $V$ for these digits, $|V|\le B$. A description consists of $N$,
+a subset $W_*$ of $V$ and $S$ optional rounds. An included round has
+$B$ optional entries $(v,n)$, $v\in V$, $0\le n\le k$. Omit empty
+positions, retaining order. Empty included rounds are allowed.
+
+Each round describes positions in a list. For each entry $(v,n)$,
+emit $n$ positions with allowance $(W,v)$, where $W$ is the set
+of earlier digits \emph{of this round}. Then emit one position with
+allowance $(W,\varnothing)$ using all its digits. Here $\varnothing$
+in the second field means that there is no extra digit. Let $R$ be
+the number emitted so far over all rounds. Discard if $R>k$, otherwise
+append $k-R$ positions with allowance $(W_*,\varnothing)$.
+Number positions from zero. Require the following bounds on $W$,
+writing $w(W)=\sum_{v\in W}p_v$.
+\[
+    w(W)\le
+    \begin{cases}
+     t+Bc_0 & (0\le t<R),\\
+     R+B(c_0+K)+B^2 & (R\le t<k).
+    \end{cases}
+\]
+A valid description produces all words by independently taking in each
+position a divisor of $N$ reading no large digits outside its allowance
+$W$ and the optional extra digit. At this stage allow 1 and repetitions.
+
+\begin{lem}[Encoding, after \cite{wijaya}]\label{le:encode}
+For every $M\ge2$ and $K\ge1$ each $A\in\mathcal A_k$ occurs as the set
+of letters of at least one such word.
+\end{lem}
+\begin{proof}
+Use its own period and a covering placement. Each row has a private
+word. Fix an anchor row $H$ and its private word $z$. Expose a sequence
+of distinct large digits until all large digits read by $H$ are
+exposed. At a new digit $v$ take a group of rows other than $H$
+which, among the still unexposed large digits, read just $v$ and
+elsewhere agree with $z$ wherever they prescribe a letter. Take at
+most one per letter of $v$. Some digit allows at least $p_v-c_0$
+rows this way.
+
+Indeed, if not, every remaining large digit has more than $c_0$ letters
+avoiding all such rows. At one remaining digit read by $H$ avoid also
+its prescribed letter. Keep at least $c_0-1$ letters per digit and
+sample independently, using $z$ on all other coordinates. No row
+reading zero or one remaining digit can hit, by privacy, the exclusion
+of $H$, and the choice of lists. Each other row hits with probability
+at most $1/(c_0-1)^2$. This contradicts $k<(c_0-1)^2$.
+The groups obtained along one sequence are disjoint, since each reads
+its own digit and no later one.
+
+Maintain a set of rows already revealed. If an unrevealed anchor and
+its sequence reveal at least $K$ new rows including the anchor, make
+one round. Record the numbers of \emph{new} rows of the groups and
+put them in their indicated positions, followed by $H$. There are at
+most $S$ rounds. For any prefix of this round the earlier groups have
+disjoint union already accounted for, of size at most $t$. This
+proves the first weight bound.
+
+When no such round exists let $W_*$ be the large digits read by any
+unrevealed row. For each $v\in W_*$ choose such an anchor reading
+$v$, run its extraction and take the already revealed members of its
+group for $v$. There are at least $p_v-c_0-K$ of them. Two such
+groups, even from different extractions, share at most one row.
+Indeed the group for $v$ uses distinct letters there and the group
+for $u\ne v$ prescribes at most one value there. After removing
+shared rows at a loss of at most $B$ per group the sets are
+disjoint among the $R$ revealed rows. This proves the second bound.
+All unrevealed rows fit the tail positions. Forgetting the marks and
+permutation now gives the desired word.
+\end{proof}
+\form{In \lname{Erdos1189BBMST}, \lname{single_path_extract},
+\lname{iterated_round_decomp}, \lname{packet} and \lname{packet_ok}.
+The first two use the adapted source of \cite{wijaya}.}
+
+\subsection{Price, selection and the final test}
+For fixed parameters compute the greater of the following two integers.
+\begin{itemize}
+\item The number of descriptions before validation, summed over $N$.
+\item The total number of words over valid descriptions, with
+multiplicities. For each valid description multiply the $k$ counts
+of allowed divisors and add the resulting products.
+\end{itemize}
+This price can be computed without generating any word. Take the
+cheapest choice in
+\[
+  2\le M\le k+2,\qquad 1\le K\le k+1,\qquad (M-1)^2\ge k,\quad K^2\ge k.
+\]
+Use the first pair in lexicographic order in a tie. Write $V(k)$ for
+the resulting price. Decode only the winning choice and discard
+words with a repeated letter or with 1. Sort and remove duplicate
+sets. For each remaining $A$ run the unpriced first-uncovered-point
+procedure of Section~\ref{sec:pivotpoint} on one period of $A$ with budget
+$k$. Accept exactly when the collection of terminal covering supports
+is the singleton $\{A\}$. By completeness under taking subsets, a
+proper winning subset would produce a proper output, regardless of
+the marks witnessing $A$. Conversely an irreducible set produces
+precisely that singleton. By Lemma~\ref{le:encode}, the resulting
+list is exact. Count it, take the set of its maxima and maximize
+rational mass (zero if empty).
+\form{In \lname{Erdos1189.Catalogue}, \lname{one_iff},
+\lname{mem_exact}, \lname{exact_count}, \lname{heights_eq},
+\lname{mass_exact} and \lname{mass_agrees}.}
+
+\subsection{Why the cost is close to the output size}
+\begin{proof}[Completion of the proof of Theorem~\ref{th:output}]
+Since $B^2,S^2\le k$, the number of descriptions for any menu choice
+is at most
+\[
+   2^k\,2^B \left(1+(1+B(k+1))^B\right)^S=\exp(O(k\log k)).
+\]
+Generating all descriptions and all bills has this same bound, even by
+trial division up to $2^k$. Each bill has polynomially many bits, by
+the trivial bound $2^{k^2}$ on words per description. Enumerating
+allowed words by independent positions has cost at most $V(k)$
+times $\exp(O(k\log k))$. Sort by merging sorted runs. Per candidate
+the pivot tree has at most $\sum_{i=0}^k k!/(k-i)!\le e\,k!$ nodes,
+since a path is specified by a sequence of different labels.
+Each period divides the generating $N$, so even literal examination of
+the period costs only $\exp(O(k))$ per node. These factors give
+$V(k)\exp(O(k\log k))$ for large $k$.
+
+Here is a short estimate of the price using just the leading-order
+knapsack function $F$ of Appendix~\ref{sec:prices}. With $L=\log k$
+take $M=1+\ceil{\sqrt{k}L^{1/4}}$ and $K=\ceil{\sqrt{k}}$.
+These are in the menu eventually. Put $\Delta=B(c_0+K)+B^2=o(k)$.
+The contribution to the logarithm of the divisor count from primes
+below $M$ is $o(\sqrt{k/L})$ uniformly in $N$. Indeed primes below
+$M/L^2$ cost at most $O((M/L^2)\log(k+1))$ in this logarithm.
+There are $O(\sqrt{k}/L^{3/4})$ remaining primes below $M$ by
+Chebyshev, with total exponents $O(kL^2/M)$ by the budget on
+$f(N)$. Padding by zeros up to this prime-count bound and applying
+concavity of $\log(1+u)$ gives
+$O(\sqrt{k}\log L/L^{3/4})$.
+
+For a position with allowance $W$, put $e_p=\#\{v\in W:p_v=p\}$.
+The large-prime choices number at most $2\prod_p(1+e_p)$, since the
+extra digit at most doubles the product. The logarithm of that product
+is bounded by $F(t+\Delta)$ by taking the first $e_p$ items at each
+prime. Hence the logarithm of the number of words per description
+is bounded by
+\[
+  \sum_{t=0}^{k-1} F(t+\Delta)+o(k\sqrt{k/L})
+    \le J(k+\Delta)+o(k\sqrt{k/L})\sim J(k).
+\]
+Here only the leading estimates \eqref{eq:loss}--\eqref{eq:J} are used.
+Description and operation factors have logarithm $O(k\log k)=o(J(k))$.
+Theorem~\ref{th:answers}(i) and $V(k)\ge I(k)$ conclude the proof.
+\end{proof}
+The formal proof uses a different comparison choice in the same menu,
+the analytic parameters from \cite{wijaya}. For each fixed $D\in\N$
+and $\varepsilon>0$ it proves eventually
+\[
+   I(k)\le V(k),\qquad V(k) k^{Dk}\le I(k)^{1+\varepsilon}.
+\]
+This covers the numerical scale of every overhead just described.
+The bit-operation accounting itself is on paper. This enumeration is
+still expensive. In particular it should not be used to replace the
+much cheaper calculation of the first height in Theorem~\ref{th:cost}.
+\form{In \lname{Erdos1189BBMST}, \lname{price_le},
+\lname{candidates_ok}, \lname{schedule_bound}, \lname{plan_analytic},
+\lname{packet_bound} and \lname{volume_bound}. In
+\lname{Erdos1189.Catalogue}, \lname{size_bound} and \lname{output_power}.}

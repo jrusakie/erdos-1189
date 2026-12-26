@@ -1,0 +1,95 @@
+\section[Finding the first height]{An exact test and the first successful height}\label{sec:hunt}
+
+For fixed $k,x$ start with $\calP=\varnothing$, $U=U_x$. At each
+round perform the following steps.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Form $\calD(U,\calP)$ by \eqref{eq:clip}. For each top $D$ of
+size at least $k$, test whether $\lambda_k(D)$ is finite. If all fail,
+return \emph{no} together with $\calP$.
+\item Choose one successful $D$, take one minimizing support $S$ in it
+and apply the moves of Proposition~\ref{pr:prime} in the \emph{whole}
+box $(k,x)$ until they stop. Write $C$ for the result.
+\item If $|C|=k$, return \emph{yes} together with $C$. Otherwise insert
+$C$ in $\calP$ and repeat.
+\end{enumerate}
+For definiteness the formal rule chooses by degree and then the sorted
+list of labels. It tries a deletion before a lift and uses the least
+available label, then the least eligible prime. Tie choices do not
+affect the truth value.
+
+\begin{thm}[Learning short covers]\label{th:learn}
+The rule terminates. Its answer is affirmative if and only if $E_k$
+meets $[1,x]$. In that case the returned support is an actual member of
+$\mathcal A_k$ of height at most $x$. If $\calP_*$ is the collection
+learned in this execution and $b=\sum_{C\in\calP_*}|C|$, the number of
+tops tested, counting repeated rounds, is at most
+\[
+  (1+|\calP_*|)\min\{2^{|U|},2^{b^2}\}.
+\]
+\end{thm}
+\begin{proof}
+Every promotion ends at a basis member with $C\pto S\pto D$.
+As $D$ was free, $C$ is new. Thus there are at most as many
+insertions as there are basis members of degree below $k$, in
+particular at most $2^x$. An output of degree $k$ is irreducible.
+For a negative answer suppose $A$ were a counterexample of degree
+$k$. Then $A\subseteq U$ by Theorem~\ref{th:cut} and $A$ is free.
+It leads to a top $D$ by Lemma~\ref{le:regions}. Transfer gives
+a winning $k$-subset of $D$, contradicting the failed tests.
+Finally use \eqref{eq:regions} at each round, since every learned
+cover is irreducible. Each call incurs additional work.
+\end{proof}
+The argument rules out every smaller-height family in a single negative
+test. It never asserts that an arbitrary deletion preserves the old
+assignment, or that a successful top must itself be irreducible.
+In particular $\lambda_k(D)<k$ does not entitle us to discard $D$.
+We use its short certificate to refine the free intervals.
+
+\begin{thm}[Two-sided certificate]\label{th:pair}
+For $k\ge5$ and $t\ge1$, $m(k)=t$ if and only if there are a label
+set $A$ and a finite collection $\calP$ satisfying the following tests.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $|A|=k$, $\max A\le t$, $A$ wins, and every $A-d$ fails
+the full covering test.
+\item Each $C\in\calP$ wins with $|C|<k$. For every
+$D\in\calD(U_{t-1},\calP)$ with $|D|\ge k$, $\lambda_k(D)=\infty$.
+\end{enumerate}
+\end{thm}
+\begin{proof}
+Part (a) proves attainment up to $t$ by Lemma~\ref{le:fresh}. The
+negative argument of Theorem~\ref{th:learn} proves that (b) excludes
+every height below $t$. Thus the height of $A$ is exactly $t$.
+Conversely apply the rule at $t$ and $t-1$, keeping the positive output
+of the first and the short list of the second.
+\end{proof}
+The verifier can accept arbitrary short winners in (b). It need not
+establish their maximality under lifting or reconstruct the learning
+process. There is no assumption that this certificate has polynomial
+length or that its verification has polynomial cost.
+
+\begin{thm}[Pointwise answer]\label{th:hunt}
+Return no value if $k<5$. Otherwise start at $x=k+1$ and double
+until the first affirmative answer to Theorem~\ref{th:learn}.
+Bisect the integer interval $[k+1,x]$, keeping the lower closed half
+on success at its midpoint and the strict upper half on failure.
+Return its unique remaining integer, $\mathrm{Hunt}(k)$. This is
+$m(k)$ for every admissible $k$.
+\end{thm}
+\begin{proof}
+The truth of the test means that the height ceiling is at least the
+least member of $E_k$. There is such a member by Theorem~\ref{th:cut}.
+It is at least $k+1$ by distinctness. At most $k$ doublings suffice
+since $M(k)\le2^{k-1}$. The first successful height is less than
+$2m(k)$, including the case of success at the starting height.
+Bisection preserves the least member and takes at most
+$1+\floor{\log_2 x}$ steps. No threshold from the asymptotic
+construction is an input.
+\end{proof}
+
+\form{In \lname{Transport}, \lname{report_ok}, \lname{result_ok},
+\lname{learnHit_iff}, \lname{accept_iff}, \lname{accept_value},
+\lname{expand_ok}, \lname{bisect_ok}, \lname{hunt_exact},
+\lname{hunt_none}. The decision code has no
+call to a catalogue, a minimum taken over the unknown objects, or
+the earlier coefficient. The proof of correctness can use the least
+element principle after nonemptiness is proved.}

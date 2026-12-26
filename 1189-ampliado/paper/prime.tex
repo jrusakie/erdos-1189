@@ -1,0 +1,45 @@
+\subsection{One small prime suffices}\label{sec:smallprime}
+\begin{thm}[Exact modular elimination]\label{th:smallprime}
+Take $L=\lcm U$. The full tests using $B$, including the hereditary
+test above, and all the flags using $C$ are exact over any field in
+which $L\ne0$. At smaller depths, membership of the origin vector in
+the column space of $B$ still certifies failure, also after a hereditary
+restriction containing the empty set. For the entire pool $U_x$ and
+all its subpools, we may use the prime field of order
+\[
+  \ell=\min\{p\text{ prime}:\lfloor\sqrt{x}\rfloor<p\}
+   \ \le\ 2\max(1,\lfloor\sqrt{x}\rfloor).
+\]
+Thus \eqref{eq:binary} needs just one elimination per box with
+$O(\log(2+x))$ bits per field element.
+\end{thm}
+\begin{proof}
+A field with $L\ne0$ has an extension with a primitive $L$-th root.
+Indeed $X^L-1$ splits there with $L$ distinct roots, forming a cyclic
+subgroup. Use that root in the projection argument of
+Appendix~\ref{sec:degree}. Its geometric sum only divides by $L$.
+The degree argument works over every field. The same proofs of
+block independence, of the relation at winning supports and of the
+test with restricted rows now apply in this extension. All the
+entries on which we start elimination are zero or one. A linear
+system over a field has a solution in an extension precisely if
+it does over the field itself, by ordinary pivoting. This also applies
+to a dependence required to be nonzero at a given coordinate, by
+normalizing that coordinate to one.
+
+The prime divisors of $\lcm U_x$ are exactly the primes $p$ with
+$p^2\le x$, by the definition of the pool and the presence of $p$
+itself in that case. The bound on $\ell$ follows by Bertrand's
+postulate. The least eligible prime can be found by trial division
+over this bounded interval. Form the entries directly in the
+prime field before eliminating. The theorem concerns the answers
+to these tests. It does not assert preservation of the ranks of
+arbitrary submatrices, of every small-depth rank, or of rational
+intermediate pivots. Appendix~\ref{sec:bad} gives a failure at every
+depth when the characteristic divides $L$.
+\end{proof}
+\form{\lname{Span.accepts_over}, \lname{Phase.invertible_length},
+\lname{Modular.change_space}, \lname{plain}, \lname{flag},
+\lname{early}, \lname{criterion}, \lname{prime_spec},
+\lname{bad_primes}, \lname{flags_eq}, \lname{choices_eq},
+\lname{solve_eq} and \lname{returns}.}

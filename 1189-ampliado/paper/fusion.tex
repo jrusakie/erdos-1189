@@ -1,0 +1,95 @@
+\section[Products of classes]{A different arithmetic construction of the basis}\label{sec:fuse}
+
+This construction needs neither a bit per point of the period nor a
+loop choosing all residues on a given support. Instead it joins
+requirements on adjacent intervals and repairs illegal unions. It can
+still have many states, and the bound in Theorem~\ref{th:cost}
+uses the scalar algorithm.
+
+Let $U\subseteq[2,x]$ be closed under taking divisors greater than
+one. An atom $(d,r)$ is the class $r\bmod d$ with $d\in U$,
+$0\le r<d$. We order atoms by inclusion of classes. For two atoms
+$a=(d,r),b=(e,s)$ a common super-class must have modulus dividing
+\[
+                        g=\gcd(d,e,|r-s|).
+\]
+If $g>1$, their least common super-class is $(g,r\bmod g)$, by the
+congruence and divisibility conditions. If $g=1$, none is allowed.
+
+Write $A\preccurlyeq B$ for sets of atoms if every atom of $A$ is
+contained in some atom of $B$. Here the same atom of $B$ may be
+used several times. A \emph{legal} set uses at most $j$ atoms with
+different moduli. A list describes an interval if all its members
+are legal and cover the interval, and every legal set covering
+the interval is above a list member. One may discard nonminimal
+members for this preorder, keeping at least one of any equivalent class.
+
+\begin{lem}[Repair]\label{le:repair}
+For any atom set $A$ the following branching algorithm produces a
+list of legal sets above $A$ such that every legal set above $A$
+is above at least one output. Stop at a legal set. Otherwise use
+the following available operations on distinct atoms.
+\begin{itemize}
+\item Replace two by their least common super-class if it exists.
+\item If two have equal moduli, replace one of them by its reduction
+modulo $d/p>1$ for a prime $p\mid d$, branching over both atoms and
+all such primes.
+\end{itemize}
+A dead branch gives no output.
+\end{lem}
+\begin{proof}
+Both operations move upward and strictly decrease the sum of moduli.
+Given a legal upper bound $B$, choose a containing atom for each
+requirement. If $|A|>j$, two requirements go to the same atom, and
+their least common super-class is contained there. If two distinct
+atoms of modulus $d$ conflict, at least one is contained in an atom
+of strictly smaller modulus $c$ of $B$. Indeed containment at equal
+modulus forces equality of the marks. A prime divisor of $d/c$ allows
+a step to $d/p$ still divisible by $c>1$. Thus at least one branch
+preserves the given upper bound.
+\end{proof}
+
+For the interval $[0,1)$ take all singleton sets $\{(d,0)\}$ for
+divisibility-maximal $d\in U$, or the empty list when $j=0$.
+This describes the interval because any atom hitting zero contains
+one such class. Suppose the list describes $[0,t)$. Translate a copy
+of it by $t$, reducing each shifted mark modulo its label. This
+describes $[t,2t)$ since translation is invertible and preserves the
+order. Take one set from each list, form the union, repair it and
+pool the outputs, with optional pruning. This describes $[0,2t)$.
+In fact each output covers the interval, and any legal cover
+dominates a union before repair and hence a repaired output.
+
+After $1+\floor{\log_2 L_U}$ products the interval contains a
+period. Run the procedure separately for $0\le j\le k$ and retain
+only the sets of labels of the outputs.
+\begin{prop}\label{pr:weak}
+For $U=U_x$ the resulting family represents $(k,x)$.
+\end{prop}
+\begin{proof}
+All outputs win. Take any winner in the box and choose an irreducible
+subset $S$ of size $j$. Mark it to obtain a legal cover $B$. The
+corresponding run gives an output $A\preccurlyeq B$ with at most
+$j$ atoms. Choose a containing atom in $B$ for each atom of $A$.
+The image covers because $A$ does. Thus its labels are all of $S$
+by irreducibility. The map is surjective onto $j$ rows and hence
+bijective. On labels it gives the required \emph{injective} arrow.
+Using the budget $k$ alone for every such $S$ would not justify
+this last step.
+\end{proof}
+
+For $U\subseteq U_x$ the number of products for a fixed degree is
+$O(\sqrt x)$, by the period bound of Section~\ref{sec:cost}. At
+$x=O(k)$ there are $O(k^2)$ atoms. One possible implementation
+marks each union of two list members and explores the graph of
+repairs with a visited set. The size of an intermediate set is at
+most $2k$ and the outdegree is polynomial in $k$. There are at most
+$\exp(2k\log k+O(k))$ such sets, by summing binomial coefficients.
+The legal outputs number at most $\exp(k\log k+O(k))$, so even
+pairwise pruning of these outputs and forming all initial unions
+fit the former bound. This accounts for the cost of the products,
+which need not be small even when there are few of them.
+\form{In \lname{Fusion}, see \lname{common_iff}, \lname{repair_lift},
+\lname{normal_complete}, \lname{product_rule}, \lname{power_ok},
+\lname{whole_ok}, \lname{product_count}, \lname{salvage},
+\lname{represents}, \lname{same_basis} and \lname{exact_at}.}

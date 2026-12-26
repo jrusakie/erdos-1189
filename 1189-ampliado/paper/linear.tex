@@ -1,0 +1,171 @@
+\section[Every large size]{Filling every size and obtaining the linear bound}\label{sec:linear}
+
+\begin{thm}[Joint construction]\label{th:linear}
+There is a constant $C$ such that for every sufficiently large integer
+$k$ some $A\in\mathcal A_k$ satisfies
+\[
+  \max A\le Ck,\qquad
+  \sum_{d\in A}\frac1d\ge\frac{\log k}{960000}.
+\]
+Consequently $m(k)=\Theta(k)$ and $R(k)=\Theta(\log k)$.
+\end{thm}
+
+\begin{proof}
+We give the parameter choices in an order that avoids any dependence
+of the fixed costs on the subsequent exact adjustment.
+
+\paragraph{Choose the scale.}
+For given $k$, take $n$ to be the least power of $32$ with
+$40000^2k\le n^{200}$. Put $c_0=32^{200}\cdot40000^2$.
+For all sufficiently large $k$ the supply lemma holds at $n$ and
+\begin{equation}\label{eq:scale}
+ n^{199}\le k,\qquad 40000^2k\le n^{200}\le c_0 k .
+\end{equation}
+Indeed the preceding power fails the scale test, and eventually
+$n\ge c_0$. This last inequality is used only to simplify exponents.
+
+\paragraph{Fix all primes.}
+Use the following disjoint ranges. The row with the smallest exponents
+gives extra factors of lower origin, not new upper coordinates.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Use & Band of primes\\
+\midrule
+Factors from Section~\ref{sec:arith} & $\mathcal P_{38}(n)$\\
+Parents and children of both groups & $\mathcal P_{40}(n)$\\
+Two rectangle alphabets $P,Q$ & $\mathcal P_{51}(n)$\\
+Left and right leaves, respectively & $\mathcal P_{70}(n),\mathcal P_{72}(n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On each side partition the available leaf primes into blocks of exactly
+$h=n^{39}$, discarding fewer than $h$ primes. Keep every full block,
+one per child. There is at least one by Lemma~\ref{le:bands}.
+There are at most $n^{75}$ retained leaves and at most $n^{36}$
+children per group. Thus $2+2n^{36}$ distinct selector primes suffice
+and the supply bound provides them, as well as two distinct rectangle
+primes. All upper coordinates get different primes above $L=n^{39}$.
+
+\paragraph{The adjustable weights.}
+Let the retained leaf primes be $u_i,v_j$ and allow the independent
+integer ranges
+\[
+  1\le d_i\le\floor{n^{100}/u_i},\qquad
+  1\le e_j\le\floor{n^{100}/v_j}.
+\]
+They are nonempty, with upper endpoints at most $n^{30}$.
+Before discarding, the sum of the upper endpoints in each band is
+at least $n^{100}/4800$ by \eqref{eq:bands}. The discarded part costs
+at most $n^{39}n^{30}=n^{69}$ per side, leaving at least
+$n^{100}/9600$. Every integer between the sums of lower and upper
+endpoints occurs, by increasing the entries one at a time. In particular
+the weights $\sum_i d_i=x+1$, $\sum_j e_j=y+1$ can be chosen for any
+$x,y$ each satisfying
+\begin{equation}\label{eq:allowed}
+ n^{75}\le x,\qquad 9600(x+1)\le n^{100}.
+\end{equation}
+
+Take $R=n^{69}$ and $b=n^{60}$. Conditions \eqref{eq:room} hold
+because selector primes exceed $n^{40}$ and leaf primes exceed
+$n^{70}$. Also $d_i e_j\le b$ and
+$4(|\mathcal L|+|\mathcal R|)b\le8n^{135}\le R^2$.
+Hence Theorem~\ref{th:product} holds throughout these ranges.
+
+\paragraph{Substitute on a single row.}
+The parent unary quota on the left is positive. Substitute the
+critical rectangle with parameters $P,Q,e=\delta+1$, where
+$0\le\delta<n^{51}<Q$, for \emph{one} of these unary rows.
+This leaves the final pair supports untouched. By Lemma~\ref{le:graft}
+the adjusted plan is critical. Its supports are nonempty and different
+across types. In particular each new type includes the left parent and
+a different nonempty subset of the two new coordinates.
+
+To count rows, for a group with $s$ children put
+\[
+ B=(p-s)+\sum_{\ell=1}^{s}(q_\ell-h-1)+s+\sum_i u_i
+\]
+using that group's primes. Its original within-group total is
+$B-\sum_i d_i$. Write $B_1,B_2$ for the two fixed numbers. Adding the
+cross pairs gives $B_1+B_2+xy-1$. Substitution contributes
+$P+Q+\delta-2$ net new rows. Including the lower labels, the total is
+\begin{equation}\label{eq:tally}
+ A_0+xy+\delta,\qquad A_0=|B_L|+B_1+B_2+P+Q-3 .
+\end{equation}
+All terms of $A_0$ were fixed before choosing $x,y,\delta$.
+Each $B_i\le4n^{150}$ by the count and size bounds, $|B_L|\le n^{78}$
+and $P,Q\le n^{52}$. In particular $0\le A_0\le n^{151}$.
+
+\paragraph{Exact integer adjustment.}
+Put $r=k-A_0$ and choose
+\[
+  s=\floor{\sqrt r},\qquad
+  t=\floor{\sqrt{(s+1)^2-r-1}},\qquad
+  x=s-t,\qquad y=s+2+t .
+\]
+Then $t^2\le2s$ and $xy=(s+1)^2-(t+1)^2$. Thus
+\begin{equation}\label{eq:delta}
+ \delta=r-xy=(t+1)^2-\bigl((s+1)^2-r-1\bigr)-1,\qquad
+ 0\le\delta\le2t .
+\end{equation}
+The subtraction of one inside the root includes the endpoint one below
+the next square. By \eqref{eq:scale},
+$n^{98}\le s\le n^{100}/40000$ for all large $n$. Therefore
+$t\le2n^{50}$, both $x,y$ satisfy \eqref{eq:allowed}, and
+$\delta\le4n^{50}<n^{51}$. Equation~\eqref{eq:tally} now gives
+exactly $k$ rows.
+
+\paragraph{Check every modulus.}
+All quotas are at most $n^{75}$. A child--leaf type has quota at
+least $n^{70}-n^{30}\ge L$ so it can include every factor $1,\ldots,L$.
+The bounds on the product of quota and volume are as follows.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Type & Upper bound on $d_S V(S)$\\
+\midrule
+Unary selector or link & $n^{82}$\\
+Child and leaf & $n^{75} n^{41} n^{75}=n^{191}$\\
+Cross pair & $(d_i u_i)(e_j v_j)\le n^{200}$\\
+Substituted rectangle type & $2n^{52}n^{41}n^{104}=2n^{197}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All bounds are at most $n^{200}$. Choose the distinct extra factors
+\emph{after} adjustment, as in Section~\ref{sec:arith}. Proposition
+\ref{pr:packing} now gives $k$ distinct irreducible labels of height
+at most $9600n^{200}\le9600c_0 k$.
+
+\paragraph{Reciprocal mass.}
+The lower labels contain every product $pi$ with
+$p\in\mathcal P_2(n)$ and $1\le i\le n$. They are all distinct.
+By \eqref{eq:bands}, $\sum_{p\in\mathcal P_2(n)}1/p\ge1/4800$.
+Summing gives at least $(\log n)/4800\ge(\log k)/960000$.
+In the opposite direction any $k$ distinct labels have sum of
+reciprocals at most $\sum_{i=1}^k 1/i\le 1+\log k$. Finally at least
+$k+1$ is needed for the largest label. These bounds prove the theorem.
+\end{proof}
+\form{In \lname{Supply}, see \lname{portfolio}, \lname{layout},
+\lname{adjust_weights}, \lname{compatible}, \lname{adjusted_cost},
+\lname{reads_all}, \lname{fill}, \lname{tune}, \lname{finite_construction},
+\lname{scales}, \lname{construction} and \lname{joint}. The row identity
+is \lname{Box.Group.adjusted_total}. See also \lname{least_linear},
+\lname{pointwise_linear}, \lname{minimum_theta}, \lname{greatest_reciprocal}
+and \lname{erdos_1189.parts.iii}.}
+
+The upper bound on $m(k)$ extends to all $k\ge5$ on enlarging the
+constant, by the finite initial segment and Theorem~\ref{th:cut}.
+This is an existence argument for a uniform bound. The exact algorithm
+does not require a numerical onset or a table below that onset.
+
+\begin{cor}[Height formulation]\label{co:height}
+The greatest sum of reciprocals over irreducible sets of labels at
+most $x$, of unrestricted size, is $\Theta(\log x)$.
+\end{cor}
+\begin{proof}
+The upper bound is harmonic. For all large $x$ take
+$k=\floor{\sqrt x}$. Then $Ck\le x$ and $\log k\ge(\log x)/4$.
+Use Theorem~\ref{th:linear}. The class is finite and nonempty for
+those $x$, so its supremum is attained.
+\end{proof}
+\form{\lname{height_greatest}, \lname{height_bounds}.}

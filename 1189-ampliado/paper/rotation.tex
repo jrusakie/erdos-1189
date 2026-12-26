@@ -1,0 +1,170 @@
+\section[Two subspaces]{An exact recurrence using two subspaces}\label{sec:rotation}
+
+Here is a short route to the least height. The input is just $k$.
+First fix a ceiling $x$ and remove the forbidden labels as at the end of
+Section~\ref{sec:cut}. In detail, discard any $d$ with a prime divisor
+$p>k$ or $p^{v_p(d)+1}>x$, then repeat the test of fewer than $p$
+available multiples until stable. Denote the remaining increasing list by
+$u=(d_1,\ldots,d_n)$ and put $L=\lcm u$. No subset we seek has
+been removed. A \emph{site} represents
+one distinct label $d_i$. Its letters are
+\[
+                   0,\ 1,\ldots,d_i .
+\]
+Zero omits the label. Letter $1+a$ puts the mark $a$ on it.
+The degree of a word is the number of admitted labels, meaning its
+nonzero sites. Later we will also use a binary \emph{mask} to allow
+a set of sites, independently of any choice of letters.
+
+\subsection{The program on marked words}
+A program over $\mathbb F_2$ assigns to a word $a$ the scalar
+\begin{equation}\label{eq:marked}
+                  \alpha\,M_1(a_1)\cdots M_n(a_n)\,\beta .
+\end{equation}
+All dimensions may depend on the cut. The width is the largest of them.
+One may pad with zeros to a common dimension. A tensor product at
+each site and at the ends multiplies the two scores on the same word.
+Direct sum adds scores. In particular complement adds the constant one.
+Changing a letter locally just reindexes a list of matrices. These
+operations are followed by the elimination of Section~\ref{sec:pivot},
+which uses just the input matrices of that operation.
+
+Start with the program
+\[
+            P=[\deg a\le k]\left(1-\prod_i [a_i\ne1]\right).
+\]
+Here and below brackets denote bits. The product uses scalar
+transitions. The degree filter uses a counter with states $0,\ldots,k$
+and the zero vector on overflow. Thus $P$ tests the origin.
+Let $\tau_h$ add $h$ modulo $d_i$ to every active \emph{mark} and
+leave every zero letter alone. Starting at $D=L$, choose a prime
+$p\mid D$, put $h=D/p$ and make the successive replacements
+\begin{equation}\label{eq:shifts}
+         P(a)\ \longleftarrow\ P(a)\,P(\tau_{2^j h}a),
+       \qquad 0\le j<\ceil{\log_2 p}.
+\end{equation}
+Set $D=h$ and continue until $D=1$. The formal order uses the
+prime factors of $L$ in increasing order with repetition. The
+filter may be reapplied after each product. The required intermediate
+identities at degree at most $k$ are unchanged.
+
+\begin{lem}[Placement program]\label{le:place}
+The resulting program $P$ is one precisely on the marked words of
+degree at most $k$ which cover the integers.
+\end{lem}
+\begin{proof}
+Before a stage at $D$ we have required hits at all multiples of $D$.
+This holds initially modulo $L$. A shift of the marks tests a shift
+of the point with the opposite sign. After $b$ replacements the
+cosets tested are $-jh+D\Z$ for $0\le j<2^b$. This follows by
+appending a translate of the previous interval of indices. When
+$2^b\ge p$ the union is $h\Z$. Repeated tests are harmless since a bit
+squares to itself. This proves the assertion, including for negative
+integers. For $L=1$ the initial check already suffices.
+\end{proof}
+\form{\lname{Rotation.starting}, \lname{rotated}, \lname{doubled},
+\lname{across}, \lname{complete_line}, \lname{places}, \lname{works}.
+The field may be arbitrary. The compressed version used below is binary.}
+
+\subsection{Processing a site once for all reassignments}
+For a subspace $V$ of columns to the right of site $i$ define
+\[
+    Z_i V=M_i(0)V,\qquad
+    J_i V=\sum_{a=0}^{d_i}M_i(a)V .
+\]
+The sum denotes the linear sum of subspaces. In particular it includes
+the option of omitting the label.
+
+Start with degree zero and the pair $(F,D)=(\langle\beta\rangle,0)$.
+Read sites from right to left. At site $i$ take the two alternatives
+\begin{equation}\label{eq:twospaces}
+ \begin{array}{c|c|c}
+  \text{mask decision}&\text{new pair}&\text{degree increment}\\ \hline
+  \text{omit}&(Z_i F,Z_i D)&0\\
+  \text{admit}&(J_i F,J_i D+Z_i F)&1 .
+ \end{array}
+\end{equation}
+Discard degrees above $k$ and pairs with $F=D$. At each degree and
+pair keep one cheapest representative, recording the decision that
+led to it. Initially the price is zero. On admission replace the
+price $h$ by $\max(h,d_i)$. At the end keep only degree $k$ and
+\begin{equation}\label{eq:flagaccept}
+        \alpha F\ne0,\qquad \alpha D=0 .
+\end{equation}
+Take a representative of least price, or report failure if none
+survives. Each operation on a subspace uses a basis. For example, to
+form $J_i V$ extend each basis vector by one letter in every possible
+way and use elimination on the resulting columns.
+
+\begin{thm}[Pointwise recurrence]\label{th:twospaces}
+For $k<5$ return no value. For $k\ge5$ start at $x=k+1$ and double
+$x$ until the first success of \eqref{eq:flagaccept}. Return the
+price of the cheapest success, denoted by $\mathrm{Flags}(k)$.
+Then
+\[
+                   m(k)=\mathrm{Flags}(k).
+\]
+The retained decisions give a minimizing set. The same matrices recover
+a covering assignment. No integer smaller than the returned price
+can be the height of any member of $\mathcal A_k$.
+\end{thm}
+
+\begin{proof}
+Fix a suffix of mask decisions with admitted set $S$, before pruning.
+The large space $F$ is spanned by all columns obtained from $\beta$
+using marked words on \emph{subsets} of $S$. The small space $D$
+is spanned by those from \emph{proper subsets}. This holds for
+$S=\varnothing$ with no sites read. On admitting a site a proper
+omission has either occurred already or occurs at this site.
+The latter possibility needs all of the old $F$. This proves
+\eqref{eq:twospaces} by linearity, with $D\subseteq F$ at every step.
+
+A linear form vanishes on a span exactly when it vanishes on
+\emph{each} generator. At the end the second test rules out every
+proper subset with \emph{all} its markings. The first test then forces a
+winning marking on $S$ itself. Conversely every irreducible family of
+degree $k$ in the box passes the tests. In particular there is no
+parity test on the number of witnesses.
+
+Equality of the two spaces persists in both transitions, so its early
+rejection loses nothing. Equal pairs of equal degree have identical
+continuations. Appending the same decisions to a cheaper representative
+cannot increase the final price relative to the original. Thus even
+after pruning, each irreducible family in the box has a successful
+representative of at most its price. Every retained success is itself
+irreducible. This proves both optimality and the failure test within
+the box.
+
+Theorem~\ref{th:cut} guarantees success after at most $k$ doublings.
+Any improvement on the reported answer would be in the very box
+where it was reported, contradicting optimality there. For recovery
+restrict $P$ to nonzero letters precisely at the selected sites.
+At each cut retain a basis of actual suffix columns, carrying one
+word for each. Extending just these by one letter spans the next
+space. Some final column has nonzero pairing with $\alpha$, giving
+the asserted marks.
+\end{proof}
+\form{\lname{Flags.test}, \lname{minimal}, \lname{irreducible},
+\lname{represent}, \lname{optimal_final}, \lname{negative_box},
+\lname{Rotation.recovered} and \lname{Flags.answer}. The last theorem includes
+the universal reassignment test, both extrema and equality to the
+completed answer slot. It does not depend on the existential
+program of Section~\ref{sec:bitmask}.}
+
+The same proof works with any price updated monotonically in the
+previous price on taking each label. For the greatest reciprocal
+sum use $h\mapsto h-1/d_i$ and negate the minimum. To obtain the
+\emph{global} maximum of the sum by this method take
+$x=3\cdot2^{k-3}$. The first successful box for height need not
+suffice for a different objective.
+
+For counting, propagate instead an integer weight from initial
+weight one, adding the weights at every coincidence of states.
+Each admitted set follows exactly one path. More generally multiply
+by $X_{d_i}$ on admission. The sum of the terminal weights is then
+the squarefree enumerator of the irreducible sets in the box.
+These operations take place outside the binary field.
+\form{\lname{Rotation.heights}, \lname{Rotation.sums},
+\lname{Flags.richest}. Weight accumulation on this particular graph is
+a paper argument. \lname{Pivot.joint} proves both numerical evaluations
+by a rational program in Appendix~\ref{sec:orbit}.}

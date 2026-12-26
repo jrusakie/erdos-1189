@@ -1,0 +1,242 @@
+\section[Two signed certificates]{An arithmetic answer by two signed certificates}\label{sec:patterns}
+
+Here is one route to the minimum which uses no negative tests of
+individual placements. In particular it addresses both universal
+quantifiers in Lemma~\ref{le:fresh}. We first give a short proof of
+the criterion. We will then give a second proof that bounds the
+alphabet independently of the moduli and finds all the minimal sets
+in one elimination.
+
+\subsection{A strengthening of the integral-subsum condition}
+
+Let $U$ be any finite set of labels. Allow supports belonging to a
+family $\mathcal D\subseteq 2^U$ closed under taking subsets and
+containing $\varnothing$. Usually we impose $|S|\le k$ and possibly
+freeness from some short winners. Assign to each $i\in U$ a positive
+integer $a_i$. A \emph{pattern} in $a$ consists of
+\[
+  (S,a|_S),\qquad \varnothing\ne S\in\mathcal D,\qquad
+                  \sum_{i\in S}\frac{a_i}{i}\in\Z .
+\]
+In particular a pattern does not record any weights outside $S$.
+A \emph{price} is a rational number for each possible pattern. It
+can be negative. We ask for the identity
+\begin{equation}\label{eq:prices}
+       \sum_{\text{patterns in }a} c(S,a|_S) = 1
+       \qquad\text{for every }a.
+\end{equation}
+Zhang's necessary condition uses all weights one. Sun's extension
+requires an integral subsum for each choice of weights
+\cite[Theorem~1.3(i)]{sunzero}. For the strength of the identities
+available when a placement is given, see also
+\cite[Theorem~4.1, (4.3)]{sunzero}. The question here is whether
+\emph{unknown rational prices} can do the job with no marks specified.
+
+\begin{thm}[Prices]\label{th:prices}
+Some $S\in\mathcal D$ wins if and only if \eqref{eq:prices} has a
+solution. It suffices to test $1\le a_i\le i$ for each $i$.
+If all allowed sets have size at most $k$, it also suffices to test
+$1\le a_i\le k+2$ for all $i$. With just the budget restriction
+$|S|\le k$, the uniform bound $k+1$ suffices.
+\end{thm}
+
+\begin{proof}[Proof for unrestricted weights and for the alphabet of size $i$]
+Suppose first that $A\in\mathcal D$ covers with marks $r_i$.
+For every $z\in\Z$ the product
+\[
+  \prod_{i\in A}\left(1-\exp(2\pi\mathrm i a_i(z-r_i)/i)\right)
+\]
+is zero. Expand and average over a period. A term survives precisely
+when its subsum is integral. After isolating the constant term we
+obtain prices supported on $S\subseteq A$, with value
+\[
+  (-1)^{|S|+1}\exp\left(-2\pi\mathrm i\sum_{i\in S}a_i r_i/i\right).
+\]
+These complex prices depend only on $a_i\bmod i$ on their support.
+The resulting finite rational linear system has a rational solution
+by elimination. Repeat it periodically.
+
+Conversely, test only $1\le a_i\le i$. Regard the price for each
+$S$ as a function $c_S$ on $\prod_{i\in S}\Z/i\Z$ by taking the
+positive representatives and extending by zero outside integral
+subsums. Choose $S$ maximal with $c_S$ nonzero. Its Fourier
+coefficient at any $b=(b_i)_{i\in S}$ with every $b_i\ne0$ must
+vanish. Indeed, take the coefficient of \eqref{eq:prices} in the
+full product, using zeros off $S$. Only supersets of $S$ can
+contribute. The right side has zero coefficient since $S\ne\varnothing$.
+
+On the other hand, $\widehat c_S(b+\bbone)=\widehat c_S(b)$.
+The extra character is one wherever $c_S$ is nonzero. Some
+coefficient is nonzero by finite Fourier inversion. At its index $b$
+and at every $b+z\bbone$ some coordinate must therefore be zero.
+This says exactly that the residues $-b_i$ cover. In particular
+\emph{every} such maximal support wins. The uniform bounds will
+follow in Section~\ref{sec:matrix} and Appendix~\ref{sec:degree}.
+\end{proof}
+\form{The formal proof goes through the finite column criterion.
+See \lname{Pattern.prices}, \lname{integer_subtotal},
+\lname{irreducible}, \lname{finite_test} and \lname{exhaustive}.
+The direct Fourier argument and the alphabet of size $i$ above
+give a separate paper proof.}
+
+\subsection{Eliminating all smaller heights at once}
+Fix any finite alphabets for the weights. A \emph{signed certificate}
+on $(U,\mathcal D)$ is a list of complete weight assignments $a$
+with rational coefficients $w_a$ satisfying
+\begin{equation}\label{eq:signed}
+  \sum_a w_a=1,\qquad
+  \sum_{a\text{ containing }(S,b)} w_a=0
+                       \quad\text{for each possible pattern }(S,b).
+\end{equation}
+It certifies impossibility, by multiplying \eqref{eq:prices} by
+$w_a$ and summing. Conversely, if the finite price equations have
+no solution, their right side lies outside the column span. Separate
+it by a rational functional of value one. This gives
+\eqref{eq:signed}.
+
+For weights $1,\ldots,r+1$ one may keep just those assignments
+differing from the all-ones vector on a set in $\mathcal D$. There
+are $\sum_{S\in\mathcal D}r^{|S|}$ such assignments. To see this,
+put the right side and the pattern incidences into a single row.
+If the changed set is $J\notin\mathcal D$, form the alternating sum
+over changing only $T\subseteq J$. The constant cancels. Each
+incidence ignores some coordinate of $J$, so it also cancels.
+The original row is a combination of rows with fewer changes.
+Iterate. One may also keep at most one more assignment than the
+number of pattern columns by solving on an independent set of rows.
+
+\begin{thm}[Two arithmetic records]\label{th:signed}
+For $k\ge5$, $m(k)=t$ if and only if all of the following can be
+supplied.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A set $A$ of $k$ distinct labels with $\max A=t$, and marks
+covering with $A$.
+\item One signed certificate on $A$ allowing supports of size
+at most $k-1$.
+\item A list $\calP$ of short winners ($|C|<k$) with their marks,
+and one signed certificate on $U_{t-1}$ allowing all \emph{free}
+supports of size at most $k$.
+\end{enumerate}
+For verification arbitrary positive weights suffice. For existence
+we can take alphabets $1,\ldots,k+1$ in (b) and $1,\ldots,k+2$ in
+(c). In (b) even $1,\ldots,k$ suffices.
+\end{thm}
+\begin{proof}
+Part (b) excludes a cover on any proper subset of $A$, including
+one with completely new marks. Every smaller-height irreducible
+$k$-set would lie in $U_{t-1}$ by \eqref{eq:pool} and would
+be free by Lemma~\ref{le:transport}. Part (c) excludes it.
+
+Conversely take a minimizer. It gives (a) and admits (b) by
+Theorem~\ref{th:prices}. For (c) we can take the shorter members
+of any representation of $(k,t-1)$. A free winner of size at most
+$k$ in this pool would contain an irreducible subset. A shorter
+subset would contradict freeness and one of size $k$ would
+contradict minimality of $t$. Apply the same theorem with the
+hereditary restriction of (c).
+\end{proof}
+Only positive claims about the supplemental list need checking.
+There is no requirement that this list exhaust the short winners
+or that its members themselves be irreducible. Positive marks can
+be checked by inclusion--exclusion. The density of the intersection
+of a nonempty collection of classes is zero unless every two marks
+agree modulo the gcd of their labels, in which case it is the
+reciprocal of their lcm. A union of density one covers by periodicity.
+\form{\lname{Pattern.pair}, \lname{exact_minimum}, \lname{lower_record},
+\lname{deletion_record}, \lname{denies}, \lname{no_pricing},
+\lname{sparse_test}. The statement of \lname{exact_minimum} uses
+$k+1$ weights for (b). The tighter option follows by
+\lname{finite_test}.}
+
+\subsection{Two small tests of the criterion}
+\begin{eg}[Six rows]\label{eg:triples}
+The following is a short proof of $m(6)=24$.
+Use $A=\{2,3,4,6,8,24\}$ with marks $(1,0,0,2,2,22)$.
+The odd integers are covered. Of the even integers, after rows
+$3,4,6$ the only surviving residues modulo $24$ are $10,22$.
+The last two marks finish. For the shorter list use just
+$D=\{2,3,4,6,12\}$ with $(1,0,0,2,10)$, which covers by the
+same calculation modulo $12$.
+
+Write $a(H)$ for weight two on $H$ and one elsewhere. In each
+line below there are three assignments $a(H_1),a(H_2),a(H_3)$.
+The only nonempty integral subsums in the first two have supports
+$S,T$ respectively. In the third they have supports $S,T,S\cup T$,
+with the earlier weights on $S,T$ respectively.
+\[
+\begin{array}{c|ccc|cc}
+  U&H_1&H_2&H_3&S&T\\ \hline
+  A&\{3\}&\{3,4,8\}&\{3,4\}&\{3,6,8,24\}&\{2,4\}\\
+  U_{23}&\{6,9\}&\{2,9\}&\{2,6\}&\{3,4,6,12\}&\{2\}
+\end{array}
+\]
+To reproduce these small checks, put
+$U_{23}=\{2,3,4,6,8,9,12,16,18\}$. Start a list with
+$(0,\varnothing)$. At row $i$ append a copy with $a_i L/i$
+added to the first coordinate modulo $L$ and $i$ adjoined to
+the second. Read the nonempty sets at zero, using $L=24,144$
+respectively. This takes at most $512$ entries per list.
+
+On each line the coefficients $(1,1,-1)$ therefore give a signed
+certificate whenever $S\cup T$ is forbidden. On $A$ this excludes
+all proper subsets at once. In the second line $S\cup T=D$.
+Every winning subset of $U_{23}$ contains $D$, so no
+irreducible six-set has height below $24$. In particular this
+proof does not require the classification of five-sets.
+\end{eg}
+\form{\lname{Pattern.forced_face}, \lname{upper_views}, \lname{lower_views},
+\lname{top_cover}, \lname{lower_cover}, \lname{all_before} and
+\lname{exact_six}. The two independent scripts \lname{patterns.py}
+and \lname{verify_signed.py} produce and check the restricted certificates.}
+
+\begin{eg}[Existence of subsums is weaker]\label{eg:nine}
+Take
+\[
+             U=\{3,4,6,8,9,12,18,24,36\}.
+\]
+For \emph{every} choice of positive weights there is a nonempty
+integral subsum, yet $U$ is not a winner.
+
+To prove the first assertion work modulo $72$ with entries $72a_i/i$.
+Of the two entries for $8,24$ some nonempty subsum is even,
+hence a multiple of six. Of the three for $9,18,36$ some nonempty
+subsum is divisible by three, hence also by six. This uses the
+pigeonhole principle on prefix sums including zero. These two
+disjoint packets and the entry for $12$ thus give three arbitrary
+residues modulo $12$ after division by six. The other three
+entries, for $3,4,6$, give multiples of $4,3,2$ respectively.
+
+If no zero has yet been obtained, multiply by a unit modulo $12$
+to normalize the latter three to $4,b,c$ with $b=3$ or $6$
+and $c$ nonzero and even. This is possible by independence
+modulo three and four. Discard triples already giving a zero.
+For the remaining triples the three packet values and all their
+nonempty sums would have to belong to
+$H=(\Z/12\Z)\setminus -(\{0,4\}+\{0,b\}+\{0,c\})$.
+The last column lists unordered pairs in $H$ whose sum stays in $H$.
+\[
+\begin{array}{cc|c|c}
+ b&c&H&\text{pairs}\\ \hline
+ 3&2&1,2,4,11&(1,1),(2,2),(2,11)\\
+ 3&4&2,3,6,7,10,11&\text{both }3\bmod 4\\
+ 3&6&1,4,7,10&\varnothing\\
+ 3&10&1,3,4,6&(1,3),(3,3)\\
+ 6&4\text{ or }10&\text{odd residues}&\varnothing
+\end{array}
+\]
+No triple survives, allowing repetitions. For instance in row two
+its sum would be one modulo four.
+
+For the obstruction, on the last seven labels use weights
+$(1,1,1,1,2,2,3)$. On $3,4$ take successively $(2,2),(1,3),(2,3)$.
+The contribution from the last seven modulo $72$ is
+$6e+9f+8g$ with $0\le e\le5$, $0\le f\le1$, $0\le g\le2$.
+To be divisible by six requires $f=g=0$. In units of six the first
+two labels can contribute pieces $(8,6),(4,9),(8,9)$ respectively.
+The first assignment needs just the piece $8$ with $e=4$ and the
+second just $9$ with $e=3$. The third has the disjoint union of
+these patterns, including their weights. Equation~\eqref{eq:prices}
+would require $1+1=1$. The argument even rules out complex prices.
+\end{eg}
+\form{\lname{Pattern.plain_insufficient}, \lname{many}, \lname{no_room},
+\lname{nine_not}, \lname{no_price}.}

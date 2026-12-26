@@ -1,0 +1,186 @@
+\section[Two groups]{A critical product of two groups}\label{sec:box}
+
+We turn to $m(k)=O(k)$. The purpose of the construction is to work
+at every sufficiently large integer $k$ with a \emph{single} constant.
+This theorem is independent of the exact minimax formula. It bounds
+the height reached when the formula is evaluated.
+
+\subsection{Rows in a product}
+Take a finite collection of coordinates, each with a finite nonempty
+alphabet. A row of support $S$ hits the words agreeing with its chosen
+letters on every coordinate in $S$. A type consists of a support and
+an integer quota. Up to that many rows of the type may be marked
+independently. The plan is \emph{critical} if a covering placement
+exists and every covering placement uses every quota in full. One can
+discard duplicate prescriptions on a support since they have identical
+effects. In particular criticality prohibits any such waste in a cover.
+
+\begin{lem}[Substitution]\label{le:graft}
+Given critical plans $P,Q$ on disjoint coordinates, take a type of
+positive quota in $P$ with support $S$. Remove one copy and append
+the types of $Q$, extending each of their supports by $S$. The
+new plan is critical and has $|P|+|Q|-1$ rows, where $|\cdot|$
+denotes the sum of quotas.
+\end{lem}
+\begin{proof}
+Use a covering placement of $P$ and replace the removed copy by a
+cover of $Q$, all copies using the removed mark on $S$. Conversely
+start with any covering placement of the new plan. The unextended
+rows leave a nonempty set $H$ of words on the old coordinates by
+criticality of $P$. At each $x\in H$ the extended rows agreeing with
+$x$ on $S$ cover the whole new product. By criticality of $Q$, all
+extended rows must be present and agree with $x$ on $S$. Fix any one
+of them. Its mark on $S$ covers all of $H$, so restoring just this
+mark gives a cover of $P$. Thus all other old rows are present as well.
+Here $Q$ has a positive number of rows since it covers a nonempty product.
+\end{proof}
+
+We will use the rectangle on alphabets of sizes $P,Q$ with
+$P\ge2$, $1\le e\le Q$, having $P-2$ and $Q-e$ unary rows and
+$2e$ point rows. Choose the unary marks to leave a $2$ by $e$
+rectangle, then fill it. Under any reassignment the uncovered
+rectangle before the points has at least $2e$ cells, and more if
+any unary row is missing. This is a critical plan of size $P+Q+e-2$.
+\form{\lname{Box.Critical}, \lname{Box.graft_critical},
+\lname{Box.rect_critical}, \lname{Box.rect_total}.}
+
+\subsection{Simultaneous avoidance}
+The next estimate deals with the dependence between requirements on
+pairs sharing a coordinate. It will be applied \emph{after} two target
+letters have been fixed.
+\begin{lem}[Pair avoidance]\label{le:avoid}
+For finite nonempty alphabets $A_i$, let
+$B_{ij}\subseteq A_i\times A_j$, $i\ne j$, be forbidden pairs, with
+$B_{ji}$ the transpose of $B_{ij}$. If
+\[
+  \sum_{j\ne i}w_{ij}\le\tfrac14
+  \quad\text{for each }i,\qquad
+  w_{ij}=\frac{|B_{ij}|}{|A_i||A_j|},
+\]
+there is a word avoiding all forbidden pairs.
+\end{lem}
+\begin{proof}
+Write $F(S)$ for the fraction of assignments avoiding all pairs internal
+to $S$. For $i\notin S$,
+\[
+ F(S+i)\ge F(S)-\sum_{j\in S}w_{ij}F(S-j).
+\]
+Indeed a spoiled extension at edge $ij$ must still avoid all internal
+pairs on $S-j$. Dropping all other requirements bounds the fraction by
+the product in that summand because the coordinates are disjoint.
+Use the union bound. By induction on $|S|$, $F(S+i)\ge F(S)/2$.
+For the step, $F(S-j)\le2F(S)$ by the induction hypothesis. For the
+empty set $F(\varnothing)=1$. Iterating proves positivity.
+\end{proof}
+
+\subsection{Selecting a designated leaf}
+A group has a parent with alphabet size $p$, children $j$ in a nonempty
+set of size $s$ with alphabet sizes $q_j$, and $h\ge1$ leaves under
+each child. Write $i=(j,\ell)$ for a leaf. It has alphabet size $u_i$
+and a parameter $d_i\ge1$. All these coordinates are different.
+We assume, with $R\ge1$ and $b\ge1$,
+\begin{equation}\label{eq:room}
+ p>s,\qquad q_j>h,\qquad
+ 2(d_i+2)\le u_i,\qquad 2(R+b)\le u_i.
+\end{equation}
+Use the following rows within each group.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Support & Quota on that support\\
+\midrule
+Parent & $p-s$\\
+Child $j$ & $q_j-h-1$\\
+Parent and child $j$ & $1$\\
+Child $j$ and its leaf $i=(j,\ell)$ & $u_i-d_i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the intended placement number letters from zero. The unary rows
+leave $s$ parent choices naming children, and $h+1$ choices at each
+child naming its leaves and one extra symbol. Each parent--child
+link hits the parent naming that child and the child taking its extra
+symbol. On the last support use the child letter naming $i$ and all
+letters $d_i,\dots,u_i-1$ at $i$. Therefore a word not yet hit has
+some leaf $i$ with letter below $d_i$.
+
+\begin{lem}[Pointing]\label{le:point}
+Consider \emph{any} placement within the given quotas. For any designated
+leaf $z$, one can set the parent and all children and leave sets of
+letters $X_i$ at the leaves such that every choice from these sets
+avoids all rows in the group. Furthermore
+\[
+ |X_z|\ge d_z,\qquad |X_i|\ge R+b\quad(i\ne z).
+\]
+The first inequality is strict if any quota on the path to $z$ is
+short, including either unary type, the link or the last support.
+\end{lem}
+\begin{proof}
+Call a child letter heavy for leaf $i$ if it forbids more than
+$u_i/2$ letters there. There is at most one such letter per leaf
+since the last quota is at most $u_i$. After the unary rows at least
+$s$ parent letters remain. Avoid the parent projections of the $s-1$
+links to children other than the child of $z$. With more than $s$
+letters available, avoid all links. For a child other than that of
+$z$, at least $h+1$ letters are available, so avoid the at most $h$
+heavy letters there.
+
+At the child of $z$ there are still at least $h$ letters after its
+unary rows and the possible active link. Avoid the heavy letters for
+the $h-1$ other leaves. The remaining alphabet at $z$ has size at
+least $d_z$ by the quota itself, strictly more if this last quota is
+short. If a parent unary, the relevant child unary or the relevant
+link is missing, there are at least $h+1$ choices at this child
+after the link. Then also avoid the heavy letter for $z$ to get at
+least $u_z/2>d_z$. Every other leaf always has at least
+$u_i/2\ge R+b$ available. Taking all remaining letters gives the
+assertion for their full Cartesian product.
+\end{proof}
+
+\subsection{The complete array between two groups}
+Take two such groups on disjoint coordinates, with leaf sets
+$\mathcal L,\mathcal R$ and parameters $u_i,d_i$ and $v_j,e_j$,
+respectively. On every cross pair $i,j$ add $d_i e_j$ final rows.
+Assume
+\begin{equation}\label{eq:budget}
+ d_i e_j\le b,\qquad 4(|\mathcal L|+|\mathcal R|)b\le R^2 .
+\end{equation}
+\begin{thm}[Criticality of the product]\label{th:product}
+Subject to \eqref{eq:room} and \eqref{eq:budget} the two groups with
+the final rows form a critical plan.
+\end{thm}
+\begin{proof}
+Use the intended placements in the groups. On each final pair fill
+the product of the two initial intervals of lengths $d_i,e_j$. This
+hits every word left by the two groups.
+
+Now fix an arbitrary covering placement, possibly using less than the
+quotas. Choose any target pair $z,w$. Apply Lemma~\ref{le:point} in
+both groups to obtain $X_i,Y_j$. Let $B_{ij}$ be the marked pairs of
+the final rows on $i,j$. We claim that
+\begin{equation}\label{eq:forcedpair}
+ |X_z|\,|Y_w|\le |B_{zw}|\le d_z e_w .
+\end{equation}
+Otherwise fix letters in $X_z\times Y_w$ avoiding $B_{zw}$. In every
+other $X_i$ discard the letters that form a forbidden pair with the
+fixed letter at $w$, and similarly in every other $Y_j$ using $z$.
+Each alphabet loses at most $b$ letters, hence retains at least $R$.
+Between any two remaining coordinates use the pair restrictions
+intersected with the reduced alphabets, with no restriction within a
+group. Each incident fraction is at most $b/R^2$, so the sum is at most
+$1/4$ by \eqref{eq:budget}. Lemma~\ref{le:avoid} extends the two
+letters simultaneously. This gives a word missed by every row,
+contradicting covering.
+
+Both factors on the left of \eqref{eq:forcedpair} are positive and
+at least $d_z,e_w$. Thus equality holds throughout. The final type
+has full quota and neither path can be short. As the target pair was
+arbitrary and both groups are nonempty, every type occurs in full.
+\end{proof}
+\form{\lname{RecuentoPares.avoid}, \lname{Binary.escape},
+\lname{Box.Group.point}, \lname{all_paths}, \lname{product_critical}.
+The last two names are in \lname{Box.Group}. The formal proof removes the full
+projections of incident restrictions from the other sites. It keeps two
+auxiliary alphabets of size $R$ in the avoidance lemma, then replaces
+their letters by the prescribed pair.}

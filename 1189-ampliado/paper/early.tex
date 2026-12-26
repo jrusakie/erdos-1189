@@ -1,0 +1,199 @@
+\section[Early reconstruction]{Reconstruction below the guaranteed degree}\label{sec:early}
+
+The graph calculation in Appendix~\ref{sec:recover} suggests a
+stopping rule. Insisting on the specific graphs used there could
+make us increase the degree unnecessarily. Instead, we allow an
+arbitrary choice of shifts, even ones for which the full relation
+fails to be a graph.
+
+\subsection{Two rank tests}
+Let $U$ now be \emph{any} set of $k$ labels, $L=\lcm U$, and
+choose a field $K$ with an element $\omega$ of order $L$. Use any
+depth $r\ge0$. Let $B=B_r(U,k)$ and $V$ be the space of row
+coordinates modulo its columns, over $K$. Write $v_e$ for the
+class of the row unit vector at $e$, and $n=\dim V$. A zero $v_0$
+already disproves coverability. Otherwise, make the following tests.
+\begin{enumerate}
+\item For $\delta$ a difference of two rows, keep the shift if
+the $v_e$ for which $e+\delta$ is also a row span $V$. From
+these $v_e$ take a basis. On that basis alone specify a linear map
+by $M_\delta v_e=v_{e+\delta}$. Other pairs need not obey it.
+\item For each prime $q\mid L$ take $Q=q^{v_q(L)}$, fix an
+anchor $h=h(q)\in U$ divisible by $Q$, and put
+$I_q=\{i\in U\setminus\{h\}:q\mid i\}$. Require that the retained
+shifts, restricted to $I_q$, have rank $|I_q|$ modulo $q$.
+It suffices to keep a subcollection attaining all these ranks.
+\end{enumerate}
+
+\begin{thm}[Early stop]\label{th:early}
+If the tests pass, all placements up to translation are recovered
+by linear algebra over $K$, arithmetic modulo prime powers and
+checking at most $n$ proposed placements. This holds even for a
+reducible or losing $U$. On an irreducible $U$ the tests pass
+at $r=k+1$. If they pass already at $r\ge k$ on this support,
+there are exactly $n$ classes.
+\end{thm}
+
+\begin{proof}
+A placement on $U$ gives a linear functional $\lambda$ on $V$
+by evaluation at $t_i=-\omega^{-(L/i) r_i}$, with
+$\lambda(v_0)=1$. This uses the column identities, valid at every
+depth. All $t_i$ are nonzero. Put
+$D_\delta=(-1)^{\sum_i\delta_i}M_\delta$. Then
+\begin{equation}\label{eq:clean}
+ \lambda D_\delta=\omega^{-\sum_i\delta_i(L/i)r_i}\lambda.
+\end{equation}
+It suffices to check this on the chosen basis. We have
+$\sum_i\delta_i(L/i)\equiv0\bmod L$, so every reading is unchanged
+by translation.
+
+Set $r_h=0\bmod Q$ simultaneously for the anchors, using one
+translation modulo $L$. For $j\in I_q$, write
+$d=q^{v_q(j)}$ and $L/j=(Q/d)u_j$ with $q\nmid u_j$.
+Choose a square basis matrix $S$ of the restricted shifts.
+It is invertible modulo $Q$ as its determinant is a unit.
+Take
+\[
+           w=-u_j^{-1}\,(\text{row }j\text{ of }S^{-1})\pmod Q
+\]
+with nonnegative representatives. Use the endomorphism
+\[
+       D_{q,j}=\prod_{\delta\text{ in }S}
+                            D_\delta^{(L/Q)w_\delta}
+\]
+in any fixed order. The coefficient of $r_i$ in its exponent
+in \eqref{eq:clean} is $0\bmod L$ for nonanchors $i\ne j$ and
+$L/d\bmod L$ for $i=j$. Indeed for $i\notin I_q$ other than $h$
+we have $Q\mid L/i$. The sum of all the coefficients is zero
+modulo $L$, so the anchor coefficient is $-L/d\bmod L$.
+Thus the eigenvalue reads
+$(\omega^{L/d})^{r_j-r_h}$. These congruences on coefficients
+also give a short check on the whole recipe without inverting
+the matrix again.
+
+Start with $V^*$ and intersect each surviving space with
+the left eigenspaces of $D_{q,j}$ for the $d$ values
+$(\omega^{L/d})^a$, $0\le a<d$. Discard intersections on
+which evaluation at $v_0$ is identically zero. Inside any parent
+the remaining spaces are independent since the eigenvalues are
+distinct. Thus their dimensions sum to at most $n$ at each stage.
+No commutation or diagonalizability assumption is needed. No
+genuine $\lambda$ is lost. After processing every digit, the
+Chinese remainder theorem gives one normalized word per surviving
+branch. Distinct branches give distinct words. Keep exactly
+the words covering by the rational density test of
+Section~\ref{sec:patterns}. This proves the first assertion.
+
+At $r=k+1$ on an irreducible support every pair $b,c$ used
+in \eqref{eq:graph} gives a retained $\delta=b-c$.
+Indeed each nonzero first entry there is a row class with a
+matching second row, and they span. Take $i=h$ in
+\eqref{eq:decoder}. Adding the exponent differences of its
+factors with the indicated signs gives
+$(h/d)e_h-(j/d)e_j$ by telescoping. Its restriction to $I_q$
+is a unit multiple of $e_j$ modulo $q$. Hence all the required
+ranks are attained. The last assertion follows from
+Theorem~\ref{th:orbits} and the preceding proof.
+\end{proof}
+
+
+\paragraph{Formal version.}
+For a pair $b,c$ of equal charge modulo $L$, write $F$ for
+the balanced window, $R$ for the column space, $W$ for the
+whole window, and $P_b(w)=\Pi X^bw$. The first test has
+the more flexible sufficient form
+\[
+           F\subseteq P_c(W\cap P_b^{-1}(F+R))+R.
+\]
+Indeed, for each $x\in F$ lift it this way and choose any $y\in F$
+congruent to $P_b(w)$ modulo $R$. In the row test take
+$b=\delta^+$, $c=\delta^-$ and lift a basis row using
+$w=X^{e-c}$. Linearity gives the inclusion. All genuine evaluations
+are eigenfunctionals for $x\mapsto y$, with the appropriate
+ratio. The cardinality bound even allows nonlinear choices of
+lifts. Given finitely many distinct eigenvalue tuples with
+normalized functionals, isolate one by starting at the origin
+unit and eliminating each other tuple in turn. Use
+$x\mapsto(Mx-\alpha x)/(\beta-\alpha)$ for an operator where
+that other tuple reads $\alpha$ and the desired one reads
+$\beta\ne\alpha$. The resulting vectors separate the functionals,
+which all vanish on $R$.
+\form{Within \lname{Spectral} see \lname{spanning_iff},
+\lname{admissible}, \lname{lift_test}, \lname{separate},
+\lname{budget}, \lname{short_bound}, \lname{guarantee},
+\lname{read_digit}, \lname{digits} and \lname{branch_limit}.
+These prove the inclusion test, identification, counts,
+availability of lifts at the guaranteed degree, and extraction
+from certified integer coefficients for any list of digits.
+The selection of bases, modular inversion and concrete implementation
+of the splitting are given on paper and in Python.}
+
+\subsection{Application to the minimum}
+Use the two greedy scans of Section~\ref{sec:matrix} at depth
+$r=0,1,\ldots,k+1$, starting over on failure to confirm a decision.
+An exclusion is always conclusive by Theorem~\ref{th:smallprime}.
+A survivor $A$ of the decreasing scan must be free and have size
+at most $k$, or we retry at higher degree. If shorter, attempt
+the increasing scan for $G\pto A$. Require $G$ to have the same size
+as $A$. For $|A|=k$ use $G=A$. Accept a positive outcome only on
+recovering and checking an actual placement on $G$, using the
+reader at that support with budget $|G|$. On any inconclusive
+outcome increase the outer depth. The last depth suffices, using
+the already proved scans and the argument for the guaranteed
+depth of Theorem~\ref{th:early}. That argument also works at
+every greater depth by Theorem~\ref{th:orbits} and interpolation.
+
+To see why guesses at smaller depths do no harm, a verified winner
+$G$ gives a winner $A$ by transfer. Every failed attempt to remove
+a retained label was a valid exclusion on a larger pool. It still
+excludes all eligible subsets after subsequent deletions. Hence
+$A$ is irreducible and of least possible height among the eligible
+winners. The same first-difference argument applies to $G$.
+No new short winner duplicates a learned one, by freeness.
+Doubling the height, we may retain all the certified shorter
+winners as blockers even if some cease to be generators in the
+larger box. The successful support and the learned short winners
+may then be used to produce the two signed obstructions of
+Theorem~\ref{th:signed}. No rejection by the modular computation
+needs to be trusted by their verifier.
+
+\paragraph{Cost.}
+For $N$ rows at a fixed support, forming all $N^2$ ordered pairs
+suffices. For each distinct difference keep an independent basis
+of at most $n$ first components, carrying the second components
+through the same operations. With the rows in a dictionary this
+takes at most $O(N^2(k+n^2))$ arithmetic and index operations
+apart from dictionary lookups, after the quotient is known.
+One may keep a shift only if it increases at least one of the
+prime ranks, so at most $\sum_{q\mid L}|I_q|$ are needed.
+The remaining work uses polynomially many field operations
+in $n,k,L$ and the matrix dimensions, including binary powering
+and kernel intersections. The final density checks use at most
+$n2^k$ subsets. The number of trials of a single scan is at most
+$k+2$. These bounds count field operations. The Python reader
+obtains the field separately by testing $\ell\equiv1\bmod L$
+for primality and checking the order of its root. Such a prime
+exists even by the elementary cyclotomic argument. For $L>1$
+a prime factor of $\Phi_L(2L)$ does not divide $2L$, and $2L$
+has order exactly $L$ there by separability of $X^L-1$.
+Here $\Phi_L(2L)>1$ by the complex root product. Trial division
+through the chosen prime and search for the root take time
+polynomial in the \emph{value} of that prime. This extra cost
+is absent from the small-prime formula for the support alone.
+
+\begin{eg}[Two controls]
+For $W_8$ in Section~\ref{sec:small}, use $L=72$, $\ell=73$
+and $r=1$. The $103$ by $256$ matrix has rank $99$.
+Six basis maps give ranks $5$ and $4$ at $2$ and $3$ with anchors
+$24$ and $36$. We obtain the four classes
+\[
+       (1,a,2,4,3b,6b,8a,0),\qquad  a,b\in\{1,2\}.
+\]
+In contrast, for $(2,3,6)$ at $r=0$ a candidate survives
+splitting and fails coverage. For the full optimization starting
+at $k=6$, the code uses $84$ rank tests in boxes of heights $14$
+and $28$, learning only $D$ of Example~\ref{eg:read}.
+It returns $24$ with two independently checkable signed triples.
+See \lname{check_modular.py} and \lname{verify_signed.py}.
+\end{eg}
+

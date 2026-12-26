@@ -1,0 +1,143 @@
+\section[Direct evaluation and a dual formula]{Evaluating the minimum with only shorter certificates}\label{sec:direct}
+
+There is a shortcut to the value of \eqref{eq:minimax}. It needs
+neither the list of degree-$k$ basis members nor the list of endpoints.
+It can stop before it knows all shorter basis members.
+The only optimization it asks of the transfer is to find \emph{one}
+shortest cover in a specified pool.
+
+\subsection{Separation by a single injection}
+For fixed $k$ call a collection $\calP$ \emph{positive} if it consists
+of winners of cardinality strictly less than $k$. We continue to use
+\emph{free} relative to $\calP$. In a pool $D$ consider winning subsets
+$Y$ with $|Y|\le k$, ordered by the pair
+\[
+                        (\max Y,|Y|)
+\]
+in lexicographic order. Ties in both entries can be settled arbitrarily.
+Without the freeness restriction an optimum is obtained by taking the
+first nonempty result of the transfer in the prefixes $D_{\le d}$ for
+$d\in D$ in increasing order. The first successful height is attained,
+and the transfer minimizes cardinality at that height. The formal
+version takes a best answer over the prefixes. If there is no success
+the result is empty.
+
+Define a procedure $S_{\calP}(D)$ as follows.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Get an unrestricted optimum $Y$ as above. If there is none,
+return no answer.
+\item Try to match each $C\in\calP$ into $Y$. If all attempts fail,
+return $Y$.
+\item Otherwise take any one successful injection. Let $J$ be its
+image. Call $S_{\calP}(D-d)$ for $d\in J$ and return a best answer
+among the successes, or no answer if all fail.
+\end{enumerate}
+
+\begin{lem}[One free optimum]\label{le:one-free}
+The result is a best free winner in $D$ of degree at most $k$, or no
+answer exactly when none exists. Every returned set is irreducible.
+With memoization, the number of distinct pools for a fixed $\calP$
+and initial pool $U$ is at most
+\[
+   2^{\,|U\cap\bigcup_{C\in\calP}\low C|}.
+\]
+\end{lem}
+\begin{proof}
+Any free set omits a member of $J$, since otherwise the same injection
+blocks it. Thus the children keep every free choice between them.
+Pool size strictly decreases, and all deletions come from the union in
+the exponent. This proves correctness by induction and gives the count.
+If a proper subset of the output won, with any new marks, it too would
+be free. Its maximum would be no larger and its degree strictly smaller.
+\end{proof}
+
+Two small failures explain details of the rule. In
+$D=\{2,3,4,6,8,12,24\}$ with $k=6$, the divisors of 12 above one
+constitute a short cover. Removing only its first label 2 leaves no
+cover. Removing 3 leaves an irreducible six-set. Also
+$\{2,3,4,6,8,9,24\}$ is a winner of minimum height in its own pool,
+yet removing 9 still leaves a winner. Minimum height alone would thus
+allow a false success at $k=7$. See Section~\ref{sec:checks} for the
+small-height arguments.
+\form{\lname{Small.need_branch}, \lname{Small.need_degree}. In
+\lname{Transport.Direct}, \lname{optimum_info}, \lname{strike_branch},
+\lname{cut_complete}, \lname{survey_spec} and \lname{survey_reassign}.}
+
+\paragraph{Implementing the matching tests.}
+No enumeration of subsets in \eqref{eq:hall} is needed. Given an
+injection $f$ for the rows $M$ already matched, insert a row $a$.
+Keep a reached set $R$, initially $\{a\}$. For each $u\in R$ store
+a matching $g_u$ of $(M+a)-u$ onto $f(M)$, agreeing with $f$
+outside $R$. Start with $g_a=f$. If some $u\in R$ has a neighbour
+outside $f(M)$, extend $g_u$ by that edge. Otherwise if $u\in R$
+is adjacent to $f(b)$ for $b\in M\setminus R$, remove the edge out
+of $b$ in $g_u$ and match $u$ to $f(b)$ instead. This gives $g_b$.
+Insert $b$ into $R$ and repeat. If neither operation is possible
+the neighbourhood of $R$ lies in $f(R-a)$, a strict deficiency.
+There are at most $|M|+1$ passes at each insertion. Two scans of
+pairs per pass and copying partial maps cost polynomial time in the
+pool and row counts and bit lengths.
+\form{\lname{Transport.Direct.rerouted}, \lname{stuck},
+\lname{augment_ok}, \lname{dispatch_ok}, \lname{yes_iff}.}
+
+\subsection{Recovering both sides at once}
+In the box $(k,x)$ start with $\calP=\varnothing$ and repeat.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Compute $S_{\calP}(U_x)$. If empty, return failure at this
+height. If the result $Y$ has $k$ rows, return $Y$ and $\calP$.
+\item Otherwise promote $Y$ in the full box by
+Proposition~\ref{pr:prime}, insert the result in $\calP$ and repeat.
+\end{enumerate}
+
+\begin{thm}[Direct evaluation]\label{th:direct}
+There are exactly $1+|\calP_*|$ rounds for the final collection
+$\calP_*$. Failure means $m(k)>x$ for admissible $k$. Success gives
+$\irr(Y)$, $|Y|=k$, $\max Y=m(k)$, even if $x$ was too large.
+Starting at $x=k+1$ and doubling on failure gives the same value as
+\eqref{eq:minimax}.
+\end{thm}
+\begin{proof}
+Lemma~\ref{le:one-free} gives irreducibility. Every promotion here
+produces a basis member of the same degree as $Y$, since it leads to
+$Y$. Freeness ensures it was not learned earlier. This proves the
+round count and termination. Every irreducible $k$-set of height at
+most $x$ is in the pool and remains free throughout, so neither
+failure nor the height of a success can exclude a better solution.
+As the collection grows the optimal pairs are nondecreasing. Doubling
+terminates as in Theorem~\ref{th:minimax}.
+\end{proof}
+
+For a positive $\calP$ let $v_k(\calP)$ be the minimum height of
+\emph{any} free winner on at most $k$ labels, without a ceiling. For
+$k\ge5$ this exists, since every member of $\mathcal A_k$ is free.
+The following dual has no irreducibility constraint in its objective.
+\begin{equation}\label{eq:interdict}
+               m(k)=\max_{\calP\text{ positive}} v_k(\calP).
+\end{equation}
+Indeed $v_k(\calP)\le m(k)$ for every such $\calP$. At a successful
+return $Y$, the collection just learned attains equality. Any smaller
+free winner, even if outside $U_x$, contains an irreducible free
+winner of no greater height. This last set belongs to $U_x$, which
+would contradict the choice of $Y$. In particular the maximum over
+finite collections in \eqref{eq:interdict} can be attained using only
+basis members in the last box.
+
+Here are two independent checks of a proposed value $t$.
+\begin{enumerate}[label=\textup{\arabic*.}]
+\item Supply a set $A$ of $k$ labels of maximum $t$.
+Check $\lambda_k(A)=k$. This one transfer certifies that $A$ covers
+and every smaller subset fails under arbitrary reassignments.
+\item Supply a finite positive $\calP$. Check positivity and
+$S_{\calP}(U_{t-1})$ empty. For such $\calP$ this means that every
+winner of degree at most $k$ and height below $t$ admits an injection
+from a member of $\calP$, by the same reduction to an irreducible subset.
+\end{enumerate}
+Both checks pass for the output and collection of one successful
+execution in any box. Conversely the first implies attainment and
+the second excludes every smaller value. The certificates can be
+checked independently of how the collection was produced. There is
+no claim that they always have polynomial length or verification time.
+\form{\lname{Transport.Direct.assess_ok}, \lname{optimal},
+\lname{equal_minimax}, \lname{decisive}, \lname{hits_all},
+\lname{dual_exact}, \lname{learned_pair}, \lname{certificate}
+and \lname{answers}.}

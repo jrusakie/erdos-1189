@@ -1,0 +1,126 @@
+\section[Proof of the column lemma]{A bounded-degree proof of the column lemma}\label{sec:degree}
+
+We use a product of linear factors and an elementary elimination
+argument. The degree bound is important. An unbounded ideal
+membership result alone would not give the stated binary matrix.
+
+\subsection{Challenges over a field}
+Let $Z$ be a finite set and assign a nonzero scalar $a(z,i)$ in a
+field $K$ to every $z\in Z$, $i\in U$. A solution chooses at most
+$k$ labels, with one scalar $t_i$ per chosen label, so that each $z$
+has a chosen label with $t_i=a(z,i)$. The application will use
+one scalar per congruence class. Work in
+\[
+ R_k=K[X_i:i\in U]\big/\big(X^e:|\supp e|>k\big),
+ \qquad P_z=\prod_{i\in U}(X_i-a(z,i)).
+\]
+Admissible monomials form a basis, with the multiplication rule of
+Section~\ref{sec:matrix}. Write $R_k[m]$ for the vector space of
+polynomials of degree at most $m$ \emph{in each variable}.
+
+\begin{thm}[Full span]\label{th:span}
+If there is no solution and $m\ge k$, then
+\[
+  R_k[m+1]=\sum_{z\in Z} P_z R_k[m].
+\]
+If there is a solution, even the constant one is outside the sum
+for every $m$.
+\end{thm}
+The second assertion follows by evaluation, with $t_i=0$ on all
+unchosen labels. We give the proof of the first, including its
+degree descent.
+
+\paragraph{Exactness with no bounds.}
+Take finite sums of lists of elements of $Z$ with coefficients in
+$R_k$, including the empty list. Define $\partial$ to be zero on
+the empty list, and otherwise by
+\[
+ \partial [z_1,\ldots,z_h]=
+ \sum_{j=1}^h (-1)^{j-1} P_{z_j}
+             [z_1,\ldots,\widehat z_j,\ldots,z_h].
+\]
+Lists may have repetitions. Pairing the two orders of deletion gives
+$\partial^2=0$. Thus the quotient of cycles ($\partial x=0$)
+by boundaries ($x=\partial y$) is an $R_k$-module. Each $P_z$
+kills it, since
+$\partial(z::x)=P_z x-z::\partial x$.
+
+If the quotient has a nonzero element, start with one and process
+$Z$ in any order. For $z$ multiply the current element successively
+by the factors $X_i-a(z,i)$, stopping just \emph{before} the first
+multiplication that would give zero. Such a factor exists. The new
+element is still nonzero, and $X_i$ acts on it by the scalar
+$a(z,i)$. All previously obtained scalar actions persist by
+commutativity. At the end the same label cannot have two different
+scalars. The product of the variables acting by prescribed scalars
+acts by a nonzero scalar, so there are at most $k$ distinct such
+variables. This gives a solution. In particular with no solution
+every cycle is a boundary. This argument needs neither an
+algebraic closure nor a choice of a zero of a polynomial system.
+
+\paragraph{Bounding all degrees together.}
+Under the same nonsolvability assumption take $T\subseteq U$ and
+$m\ge k$. We claim that every cycle $x$ with degree at most $m+1$
+in each variable in $T$ equals $\partial y$ with degrees at most
+$m$ in $T$. Induct first on $k$, then on $|T|$. At $k=0$ all
+variables vanish. For $T=\varnothing$ use unbounded exactness.
+
+Take $i\in T$ and start with a preimage $y$ bounded on
+$T\setminus\{i\}$. Suppose its degree $N$ in $i$ exceeds $m$.
+The coefficient $a$ of $X_i^N$ is a chain in the smaller system
+with labels $U-i$, budget $k-1$ and the same challenges. In positive
+degrees in $i$, exactly $k-1$ other variables are allowed as a
+support bound. Write $\partial'$ for the smaller boundary. The
+coefficient of $X_i^{N+1}$ in $\partial y$ is $\partial'a$,
+since the factor for $i$ contributes its leading term. Hence
+$\partial'a=0$. The smaller system has no solution. Apply the
+outer induction at $m-1\ge k-1$ on $T\setminus\{i\}$, obtaining
+$a=\partial' b$ with the other protected degrees at most $m-1$.
+Replace
+\[
+                  y\ \longleftarrow\
+                     y-\partial(X_i^{N-1} b).
+\]
+Here $N-1\ge1$, so the smaller chain is embedded with exactly the
+required support bound. The replacement preserves $\partial y$,
+cancels the top power of $X_i$ and raises no other protected
+degree above $m$. Repetition finishes the induction.
+
+Apply the claim to a polynomial on the empty list, with $T=U$.
+Its preimage contributes to the empty list only via lists of length
+one. Reading their coefficients proves Theorem~\ref{th:span}.
+We record a useful variant. If there are no solutions with fewer
+than $k$ labels, then the degree reduction still applies to every
+\emph{boundary} of the full system. Indeed we can start with a
+preimage, and each smaller system is still unsolvable.
+\form{\lname{Span.square_zero}, \lname{Live.by_product}, \lname{select_factor},
+\lname{Live.cover}, \lname{unbounded}, \lname{leading},
+\lname{lower_degree}, \lname{reduce_degree}, \lname{exact_degree},
+\lname{span_boundary}, \lname{certificate_iff}, \lname{Row.all_cells}
+and \lname{Fibre.in_range}.}
+
+\subsection{Removing all period points from the matrix}
+Take $K=\mathbb C$, $Z=\{0,\ldots,L-1\}$, $\omega$ of order $L$
+and $a(z,i)=-\omega^{-(L/i)z}$. Equal letters in a coordinate are
+exactly equal residues. Any selected scalar that serves no challenge
+can be omitted. Thus solvability is equivalent to covering by a
+subset within budget.
+
+Write $D_z(X^e)=\omega^{zW(e)} X^e$. The nonzero scalar factors in
+\[
+  D_z\left(X^b\prod_{i\in U}(1+X_i)\right)
+       =\omega^{z(W(b)+\sum_{i\in U}L/i)} X^b P_z
+\]
+do not affect spans. Projection to $W(e)\equiv c\bmod L$ is
+$L^{-1}\sum_z\omega^{-cz}D_z$, by a geometric sum.
+On that projection $D_z$ acts by the scalar $\omega^{cz}$.
+Consequently the projected span of all $X^bP_z$ with multiplier
+degree at most $m$ is exactly the span of the corresponding
+projected cubes. Also each projected cube itself belongs to the
+unprojected span. Apply Theorem~\ref{th:span}, and transfer the
+rank statement to $\mathbb Q$. This proves Lemma~\ref{le:column},
+including the shifted version. It explains why one need not even
+form an array with one column for each point of the period.
+\form{\lname{Phase.encoded}, \lname{letter_inj}, \lname{rescale},
+\lname{character_sum}, \lname{average}, \lname{rank_iff},
+\lname{whole}, \lname{Span.accepts_iff}.}

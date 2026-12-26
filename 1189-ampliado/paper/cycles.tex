@@ -1,0 +1,332 @@
+\section[Separating types]{Separating and forcing the prime prefixes}\label{sec:cycles}
+
+We work first in the product model of Section~\ref{sec:box}. The
+coordinates called primes have alphabets of the indicated prime
+sizes. An auxiliary coordinate has an alphabet of the size specified
+for it, also a prime in the eventual application. All auxiliary
+coordinates are distinct unless explicitly shared. In this section,
+a row always means a separate copy that can choose its own letters.
+
+\subsection{Data and quotas}
+Take only the bands occurring in a type of Lemma~\ref{le:prefixmass},
+with each type listed once. Order the
+types by increasing smallest band, with arbitrary tie breaking.
+We may thin the prime sets first, provided all bands used remain
+nonempty. A prime in one of these sets is called a leaf. It is
+\emph{small} below $X^{1/3}$ and \emph{large} above it. For each
+type $v$ and each leaf $p$ in one of its bands fix a positive
+integer $d_{v,p}$. On an entire prefix $S$ of this type take
+\begin{equation}\label{eq:terminalquota}
+          D_S=\prod_{p\in S}d_{v,p}
+                 \ \le X/V(S) \le X^{-\delta}\min S
+\end{equation}
+terminal rows. In addition to $S$, each such row reads certain
+marker coordinates and possibly some small primes, called its
+extra primes. For a type $v$ let $E_v$ be exactly the union of
+these extra primes over its rows. They must be below $X^{1/3}$ and \emph{below the
+whole smallest band} of $v$. An extra prime can itself be a leaf
+in other types. An extra prime that is not a leaf is simply a
+further prime coordinate. No auxiliary coordinate or marker can
+be an extra prime or a leaf.
+
+For large leaves choose a common allowance $D_p$ for the band
+mechanism, with $d_{v,p}\le D_p=o(p)$, uniformly. For small leaves
+assume $d_{v,p}=o(p)$ uniformly. The number of types, all lengths
+and the number $J$ used below are bounded as $X$ grows.
+
+\subsection{Markers}
+Let $s$ be the number of types. Choose $\ell\ge1$ with $2^\ell>s$.
+Take $\ell$ disjoint cycles of markers of lengths at least three.
+Every terminal row must read at least two different markers in
+\emph{each} cycle. Put $q-2$ unary rows on a marker of size $q$
+and one row on every adjacent pair of the cycle.
+
+\begin{lem}[Two choices in a cycle]\label{le:cycles}
+The intended marks can leave exactly the two constant binary words.
+With any marks, even with omissions, there are two surviving words
+differing in all but at most one position. If a quota is short,
+there are at least three surviving words.
+\end{lem}
+\begin{proof}
+Leave two letters per vertex, named $0,1$, and forbid $10$ at each
+directed edge. This gives the intended assertion. For arbitrary
+marks first restrict each vertex to two surviving letters. On a
+path, two complementary words avoiding the edges can be built from
+one end. At each edge at most one of the two ways of continuing
+the complementary pair is bad. If an edge imposes no condition,
+this suffices. Otherwise each edge forbids one pair. If at every
+vertex the two incident edges use different letters, take the
+word avoiding all outgoing letters and the one avoiding all
+incoming letters. If two incident edges use the same letter at
+some vertex, give both words the other letter there and use the
+path construction on the rest.
+
+With a missing edge there are at least three words on the path,
+since on the first two vertices at least three pairs survive and
+each extends. With an extra letter at one vertex, if there were
+only two surviving words in total we could exclude the value of
+one of them there and still choose two letters per vertex. This
+contradicts the first assertion for the restricted alphabets.
+\end{proof}
+
+All of the following rows with a marker requirement, except the
+terminals, read \emph{every} marker. Add $2^\ell-s$ rows on
+just the markers. Finally give each type $v$ a coordinate $G_v$ of size $g_v$ with
+$g_v-1$ rows reading $G_v$ and all markers. No other rows than
+those specified so far read markers.
+
+The desired placement gives one of the $2^\ell$ surviving marker
+words to each type, one to each of the remaining
+marker-only rows. The $g_v-1$ rows use the word of $v$
+and leave one letter at $G_v$, called its on letter. Each terminal
+uses the projection of its type's word to its own markers.
+
+\subsection{Controls for a type}\label{sec:densecontrol}
+The following lists are the remaining rows of the plan. A line
+with zero quota can be omitted. The notation $(U,V):d$ specifies
+$d$ rows reading exactly those two coordinates.
+
+\paragraph{Small leaves.}
+For each small band of $v$ containing $n$ leaves use a private
+address $A$ of size $a>n$. Give each leaf $p$ in it a private
+coordinate $C_p$ of size $c_p>2p$, local to this use. Add
+\[
+  (G_v,A):a-n,\qquad
+  (A,C_p):c_p-1,\qquad
+  (C_p,p):p-d_{v,p}.
+\]
+In the on letter of $G_v$ restrict $A$ to $n$ letters naming the
+leaves. In the address naming $p$, leave only letter zero of $C_p$.
+At that letter restrict $p$ to its first $d_{v,p}$ letters.
+
+\paragraph{Large leaves.}
+For each large band take exactly $m^J$ leaves and a single
+\emph{shared} list of $J$ address coordinates $B_i$ of sizes
+$b_i>m$. The integer $m$ may depend on the band. For every $v$
+using the band add $(G_v,B_i):b_i-m$ for each $i$. They restrict
+each address to the same $m$ letters when $G_v$ is on.
+
+For the band itself, once in total, distribute $p-D_p$ rows as
+evenly as possible over $(B_i,p)$, for every leaf $p$. Assign
+the $m^J$ tuples bijectively to the leaves. On the tuple naming
+$p$ exclude all but its first $D_p$ letters, by partitioning
+the excluded letters among the $J$ positions and using there
+the corresponding digit of the tuple.
+
+To reduce the allowance for $v$, partition the leaves with
+$D_p>d_{v,p}$ into nonempty blocks. For each block take a private
+coordinate $C$ of size $c'>2\sum_{p\text{ in block}}(D_p-d_{v,p})$.
+Add
+\[
+                (G_v,C):c'-1,\qquad (C,p):D_p-d_{v,p}
+                      \quad(p\text{ in block}).
+\]
+When $G_v$ is on, force $C$ to zero. At zero exclude the last
+$D_p-d_{v,p}$ letters of the allowance.
+
+\paragraph{Extra primes.}
+For every $p\in E_v$ take a separate $C$ of size $c'>2p$. Add
+\[
+                     (G_v,C):c'-1,\qquad(C,p):p-1 .
+\]
+When $G_v$ is on force $C$ and then $p$ to zero. This last group
+is the only place where a leaf can serve as an extra prime
+controlled by a different type.
+
+\paragraph{Space at the controls.}
+For each $v$ assume that
+\begin{equation}\label{eq:gvspace}
+ \sum_{A}(a-n)+\sum_{B_i}(b_i-m)
+       +\#\{C\text{ joined directly to }G_v\}<g_v/2,
+\end{equation}
+where the sums range over the address coordinates used by $v$.
+No restriction on the sum of the $c'$ is intended.
+
+The prescribed placement covers. Indeed at the marker word of $v$,
+a word avoiding all controls has every extra prime of $v$ zero,
+and in each of its bands some leaf in its first $d_{v,p}$ letters.
+On each $S$ fill the whole product of these initial sets using its
+$D_S$ terminals, putting zero on every extra prime read. Other
+marker words are taken care of by the marker-only rows. This explains why one can share the addresses of large
+leaves even though their allowances depend on the type.
+
+\subsection{Avoidance with a bounded number of fixed primes}
+Here is the estimate needed for the converse. Constants in lower
+bounds on alphabet fractions can be arbitrarily small, but fixed.
+\begin{lem}\label{le:denseavoid}
+Suppose at most $r_*$ leaves are fixed, and each other leaf has an
+available alphabet of at least $\kappa p$ letters for a fixed
+$\kappa>0$. Any collection of terminals whose prefixes each contain
+at least one unfixed leaf can be avoided simultaneously on the
+unfixed leaves, irrespective of all other letters, for large $X$.
+\end{lem}
+\begin{proof}
+Ignore requirements outside each prefix and on fixed leaves.
+For the remaining nonempty supports $U$ use weights $w_U$ equal to
+the number of projected rows on $U$, counted with multiplicity,
+divided by the product of available alphabet sizes there. For any
+unfixed $p$,
+\[
+                 \sum_{U\ni p}w_U=O_{\kappa,r_*}(X^{-\delta})
+\]
+with a constant also depending on the bands. Indeed each original
+prefix containing $p$ has at most $pX^{-\delta}$ rows by
+\eqref{eq:terminalquota}. The denominator contributes $\kappa p$
+there. There are boundedly many choices of the other fixed leaves
+in the prefix. Sum over the other unfixed leaves using
+$\sum_q1/q=O(1)$ over the bands by \eqref{eq:mertband}.
+
+Let $F(T)$ be the avoiding fraction for supports contained in $T$,
+under the product of the uniform distributions. For $p\notin T$,
+\[
+ F(T+p)\ge F(T)-
+ \sum_{p\in U\subseteq T+p}w_U F(T\setminus U).
+\]
+The reason is the same disjoint-coordinate bound as in
+Lemma~\ref{le:avoid}. Inductively $F(T\setminus U)\le
+2^{|U|-1}F(T)$ in this sum. The incident estimate and $|U|\le r_*$
+now give $F(T+p)\ge F(T)/2$. Start with $F(\varnothing)=1$.
+\end{proof}
+
+\subsection{Forcing every row}
+\begin{thm}[Criticality across types]\label{th:cycles}
+With the data above, for sufficiently large $X$ this is a critical
+plan, including all its controls and all marker requirements.
+\end{thm}
+\begin{proof}
+Fix an arbitrary covering after possible omissions. All available
+letters below are relative to these \emph{new} marks. Fix a surviving
+marker word $w$. Call $G_v$ restricted there if fewer than $g_v/2$
+letters survive its rows with the markers. This can happen at only
+one $w$ per type since it uses more than half the quota.
+
+\paragraph{Turning a type off.}
+If $G_v$ is unrestricted, choose it so that it has no effect on
+any address and leaves at least $c'/2$ letters at every direct
+neighbour $C$. Indeed each address row rules out at most one
+choice of $G_v$. For each $C$ at most one choice blocks more than
+$c'/2$ letters, by the quota $c'-1$. Apply \eqref{eq:gvspace}.
+At each such $C$ there is now a letter avoiding the projections
+of \emph{all} its rows with primes, since their number is less
+than $c'/2$. At each private small address $A$ avoid the at most
+$n$ letters blocking more than $c_p/2$ letters at some $C_p$.
+Then choose every $C_p$ to avoid its rows with $p$ in the same
+way. Thus these controls impose no condition whatsoever on any
+prime or shared address. This choice works simultaneously for
+all unrestricted types.
+
+\paragraph{The shared addresses.}
+For a large leaf $p$, call a tuple tight if fewer than $p/(4J)$
+letters survive its rows with the $B_i$, before applying the
+allowance reductions. At most one tuple is tight for $p$.
+Indeed fewer than $p/(4J)$ copies of the original quota can be
+missing or inactive there, and for large $X$ each of the $J$
+quotas exceeds $p/(2J)$. A strict majority of each quota must
+therefore agree with the corresponding digit.
+With all addresses free, avoid the at most $m^J$ tight tuples.
+With only the restrictions from a single type using the band,
+there are at least $m^J$ choices. To point at a specified $p$,
+avoid the tight tuples of the other $m^J-1$ leaves. If any address
+has more than $m$ choices, avoid all tight tuples.
+
+\paragraph{Counting marker words.}
+If no type is restricted at $w$, turn all types off and avoid all
+tight tuples. All leaves retain a fixed positive fraction of their
+letters. By Lemma~\ref{le:denseavoid} all terminals can be avoided.
+Thus $w$ must have a marker-only row. We have at most
+\[
+             s+(2^\ell-s)=2^\ell
+\]
+surviving words. Lemma~\ref{le:cycles} gives at least that many,
+and strictly more if a marker quota is short. Equality forces all
+cycle rows, each marker-only row and one
+different word $w_v$ for each restricted $G_v$. No other type is
+restricted at $w_v$. Moreover these words together are precisely
+a product of pairs of words supplied by Lemma~\ref{le:cycles}.
+Since each terminal reads two markers in each cycle, it can
+contribute at \emph{at most one} of these words.
+
+\paragraph{Induction over the types.}
+We prove in the specified order that every terminal of $v$ is
+present and agrees with $w_v$ on its markers, and all controls
+belonging to $v$ are full. At $w_v$ all preceding terminals
+are thus inactive. Every current or later prefix avoids $E_v$,
+by the ordering. Turn the other types off. Fix any surviving
+letter of $G_v$ (there is at least one). For the allowance
+reductions and extra primes choose any surviving letters of the
+direct neighbours $C$ (there is again at least one each). At
+each extra prime fix any remaining letter. These extra letters
+are outside the prefixes still to be considered.
+
+Choose an arbitrary target prefix $S$ of $v$. In a small band
+point at its leaf $p$ by choosing from at least $n$ available
+letters of $A$ one that avoids the at most $n-1$ heavy letters
+for the other leaves, as in turning a type off. The other
+$C_q$ can be made harmless. At $C_p$ at least one letter
+survives. At any such letter at least $d_{v,p}$ letters of $p$
+survive. If the quota on $(C_p,p)$ is short the latter bound
+is strict. If $C_p$ has two choices we can also make it strict,
+since blocking $p-d_{v,p}>0$ letters at both is impossible.
+If $A$ has more than $n$ choices, avoid all heavy letters instead.
+
+In a large band point at the target leaf $p$ as above. Before
+the allowance reduction at least $D_p$ letters survive, and
+after it at least $d_{v,p}$. A missing copy on a digit or in
+the reduction makes the bound strict. A non-tight tuple for
+$p$ also makes it strict for large $X$. All other leaves retain
+at least $q/(4J)-D_q\ge q/(8J)$ letters in that band. In large
+bands outside the type avoid all tight tuples.
+
+Denote the remaining sets on the target by $H_p$. Let $N_S$ count
+the present terminals on $S$ agreeing with the fixed markers and
+extras. We claim
+\begin{equation}\label{eq:denseforce}
+  D_S\le\prod_{p\in S}|H_p|
+       \le N_S
+       \le D_S.
+\end{equation}
+If the middle inequality failed, fix a tuple missed by those
+terminals. Every other current or later prefix has a leaf
+outside $S$ by the antichain property, and none uses a leaf
+fixed as an extra prime of $v$. On the union of the leaves
+of these prefixes outside $S$ we have a fixed positive
+fraction of each alphabet. Apply Lemma~\ref{le:denseavoid}
+on this union, ignoring the extra requirements of other
+types. This completes a missed word. The same proof of the
+lemma applies on the union since discarded coordinates occur
+in no prefix under consideration.
+
+Equality in \eqref{eq:denseforce} proves the assertion about
+all terminals of $v$ as $S$ varies. It also forces every
+target alphabet to have exactly its lower bound for \emph{all}
+the choices just made. Consequently the digit quotas and the
+small leaf quotas are full. Each small $C_p$ has a single choice
+when pointed at, forcing every $(A,C_p)$ quota. All addresses
+have exactly the minimum allowed number of choices, forcing
+every address quota out of $G_v$ at the chosen letter.
+Since at least one such quota is positive and the letter
+was arbitrary, $G_v$ has just one surviving letter and all
+$g_v-1$ rows with the markers are present.
+
+For a nonempty reduction block, fixing any leaf of the block
+as target forces its whole positive reduction quota at
+\emph{every} available letter of the block coordinate $C$.
+Thus there is just one such letter and the rows from $G_v$
+to $C$ are full. Finally each $p\in E_v$ is read by at least
+one terminal by definition. That terminal is required at every
+allowed choice of the letter at $p$ by \eqref{eq:denseforce}.
+Hence there is only one choice, forcing the $p-1$ rows there
+at every available letter of its control $C$. This again
+forces a single letter of $C$ and the entire quota from $G_v$.
+This completes the induction. Every shared band is used, so
+the argument accounts for all rows of the plan.
+\end{proof}
+\form{In \lname{Dense.Dc} the data and numerical inequalities are
+in \lname{Data.Sound}. See \lname{cycle_pair}, \lname{cycle_exact},
+\lname{Data.Sound.signals}, \lname{Test.simultaneous} and
+\lname{Data.Sound.occupied}. The key inequality is
+\lname{Data.Stage.triangle}. See \lname{Data.Stage.induct},
+\lname{Data.Stage.extra_unique}, \lname{Data.Sound.needs},
+\lname{Data.Sound.can} and \lname{Data.Sound.critical}. These are
+finite statements. The incidence bound used by the avoidance
+argument is supplied by \lname{Dense.load_bound}.}
